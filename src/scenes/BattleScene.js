@@ -1,3 +1,4 @@
+import { forestBattleBonus } from '../data/forestRpg.js';
 import { BIOME_BOSS_PLANS } from '../data/bosses.js';
 import { activePlayMode } from '../data/adventure.js';
 import { recordAnswer, getLearning } from '../data/progress.js';
@@ -116,19 +117,20 @@ export class BattleScene extends Phaser.Scene {
     this.monsterMaxHP = this.plan.length;
     this.weapon = getWeapon();
     this.effect = weaponEffect(this.weapon);
-    this.playerMaxHP = (this.boss ? BOSS_PLAYER_HP : PLAYER_HP) + (this.effect === 'heart' ? 1 : 0);
+    this.forestBonus=forestBattleBonus(this.locationKey,!!this.tower);
+    this.playerMaxHP = (this.boss ? BOSS_PLAYER_HP : PLAYER_HP) + (this.effect === 'heart' || this.forestBonus.heart ? 1 : 0);
     this.monsterHP = this.monsterMaxHP;
     // Новый забег начинается с полным здоровьем; между этажами переносим остаток.
     this.playerHP = this.tower > 1 && Number.isFinite(data.towerHP)
       ? Phaser.Math.Clamp(data.towerHP, 0, this.playerMaxHP)
       : this.playerMaxHP;
     const baseTimer = this.playMode !== 'challenge' ? 0 : this.arsenal ? Math.max(ARSENAL_TIMER, rules.timer) : rules.timer;
-    this.timerMax = baseTimer ? baseTimer + (this.effect === 'time' ? TIME_BONUS : 0) : 0;
+    this.timerMax = baseTimer ? baseTimer + (this.effect === 'time' || this.forestBonus.time ? TIME_BONUS : 0) : 0;
     this.timerLeft = 0;
     this.timerFrozen = false;
     this.petHelper = PETS.find(pet => pet.id === getPet() && getOwnedPets().has(pet.id));
-    this.shieldReady = this.effect === 'shield' || this.petHelper?.effect === 'shield';
-    this.removeReady = this.effect === 'remove' || this.petHelper?.effect === 'remove';
+    this.shieldReady = this.effect === 'shield' || this.petHelper?.effect === 'shield' || this.forestBonus.shield;
+    this.removeReady = this.effect === 'remove' || this.petHelper?.effect === 'remove' || this.forestBonus.remove;
   }
 
   preload() {
@@ -315,7 +317,7 @@ export class BattleScene extends Phaser.Scene {
       y += 84;
     });
     if (this.removeReady) {
-      this.removeButton = this.createIconButton(56, y, this.effect === 'remove' ? weaponSprite(this.weapon) : this.petHelper.sprite, () => {
+      this.removeButton = this.createIconButton(56, y, this.effect === 'remove' ? weaponSprite(this.weapon) : this.petHelper?.effect === 'remove' ? this.petHelper.sprite : 'item_torch', () => {
         if (!this.removeReady || this.locked) return;
         if (this.removeWrongOption()) {
           this.removeReady = false;
@@ -378,7 +380,7 @@ export class BattleScene extends Phaser.Scene {
   }
 
   get superAt() {
-    return this.effect === 'super' ? STREAK_FOR_SUPER_WEAPON : STREAK_FOR_SUPER;
+    return this.effect === 'super' || this.forestBonus.super ? STREAK_FOR_SUPER_WEAPON : STREAK_FOR_SUPER;
   }
 
   refreshStreak() {

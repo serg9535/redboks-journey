@@ -60,7 +60,7 @@ const config = {
 async function waitForFont() {
   if (!document.fonts) return;
   const timeout = new Promise((resolve) => setTimeout(resolve, 2000));
-  await Promise.race([Promise.all([document.fonts.load('800 20px Nunito'), document.fonts.load('700 20px Nunito')]), timeout]);
+  await Promise.race([Promise.all([document.fonts.load('800 20px Nunito'), document.fonts.load('700 20px Nunito')]).catch(() => undefined), timeout]);
 }
 
 waitForFont().then(() => {

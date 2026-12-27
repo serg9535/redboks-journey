@@ -24,6 +24,7 @@ const KEYS = {
   lesson: 'redbok_lesson',
   story: 'redbok_story',
   storyBook: 'redbok_story_book',
+  forestRpg: 'redbok_forest_rpg',
   breakfast: 'redbok_breakfast',
   rehearsed: 'redbok_rehearsed',
   learning: 'redbok_learning',
@@ -110,6 +111,8 @@ export const countOpenedChests = (biomeKey) => [...readSet(KEYS.chests)].filter(
 export const getDefeatedBosses = () => readSet(KEYS.bosses);
 export const getBossEncounters = () => new Set([...readSet(KEYS.storyBook), ...getDefeatedBosses()]);
 export const markBossEncounter = key => addToSet(KEYS.storyBook, key);
+export const getForestRpg = () => read(KEYS.forestRpg, {});
+export const saveForestRpg = state => write(KEYS.forestRpg, state);
 export const isTrialCleared = (id) => readSet(KEYS.trials).has(id);
 export const markTrialCleared = (id) => addToSet(KEYS.trials, id);
 export function markBossDefeated(biomeKey) {
@@ -210,7 +213,7 @@ export function placePlant(surface, cropId = null) {
   return true;
 }
 
-export const getMastery = (sprite) => read(KEYS.mastery, {})[sprite] ?? 0;
+export const getMastery = (sprite) => read(KEYS.mastery, {})?.[sprite] ?? 0;
 export function markMastery(sprite) {
   if (!sprite) return;
   const m = read(KEYS.mastery, {});

@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { forestRpgStatus, equipForestRpg } from '../data/forestRpg.js';
 import { getKeys, getOwnedItems, getPlants, getPotions, getWeapon, hasTorch, setWeapon } from '../data/progress.js';
 import { CROPS, cropSprite, RIPE_STAGE } from '../data/garden.js';
 import { POTIONS, WEAPONS, weaponSprite } from '../data/items.js';
@@ -28,6 +29,8 @@ export class InventoryScene extends Phaser.Scene {
     this.message = this.add.text(w / 2, h - 24, 'Оружие покупай у Пузыря, а трофеи добывай у Боссов', outlinedTextStyle(19)).setOrigin(0.5);
     new Button(this, { x: 500, y: 36, width: 220, height: 40, label: this.tab === 'plants' ? 'Снаряжение' : 'Растения', fontSize: 18,
       onClick: () => this.scene.restart({ tab: this.tab === 'plants' ? 'gear' : 'plants' }) });
+    new Button(this,{x:266,y:36,width:160,height:40,label:this.tab==='forestRpg'?'Сумка':'Навыки',fontSize:18,variant:'good',onClick:()=>this.scene.restart({tab:this.tab==='forestRpg'?'gear':'forestRpg'})});
+    if (this.tab === 'forestRpg') return this.showForestRpg();
     if (this.tab === 'plants') return this.showPlants();
 
     this.add.text(36, 84, 'Оружие (надень одно)', outlinedTextStyle(21)).setOrigin(0, 0.5);
@@ -45,6 +48,21 @@ export class InventoryScene extends Phaser.Scene {
     const bx0 = w / 2 - 2 * (CELL + 8);
     bag.forEach((it, i) => this.createBagItem(it, bx0 + i * (CELL + 8), 490));
     this.refresh();
+  }
+
+  showForestRpg() {
+    const state=forestRpgStatus();
+    this.message.setText('Бонусы действуют только на Лесной поляне. Оружие остаётся прежним.');
+    this.add.text(480,104,'Лесные навыки: '+state.mastered+' / 7 слов',outlinedTextStyle(30)).setOrigin(.5);
+    const make=(item,x,y,width)=>{
+      drawPanel(this.add.graphics(),x-width/2,y-80,width,159,{radius:20});
+      this.add.text(x,y-48,item.name,textStyle(25)).setOrigin(.5);
+      this.add.text(x,y-3,item.available?item.info:item.requirement,textStyle(20,COLORS.ink,{wordWrap:{width:width-18},align:'center'})).setOrigin(.5);
+      new Button(this,{x,y:y+52,width:width-28,height:42,label:item.available?(item.selected?'Снять':'Выбрать'):'Пока закрыто',fontSize:20,variant:item.selected?'muted':'good',onClick:()=>{if(item.available){equipForestRpg(item.slot,item.selected?null:item.id);this.scene.restart({tab:'forestRpg'});}}}).setEnabled(item.available);
+    };
+    state.skills.forEach((item,i)=>make(item,190+i*290,237,254));
+    this.add.text(480,365,'Дополнительное снаряжение',outlinedTextStyle(24)).setOrigin(.5);
+    state.gear.forEach((item,i)=>make(item,298+i*362,470,320));
   }
 
   showPlants() {
