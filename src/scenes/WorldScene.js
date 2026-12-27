@@ -21,6 +21,7 @@ import {
   isDoorOpen,
   isTrialCleared,
   markDoorOpen,
+  markBossEncounter,
   markTrialCleared,
   resetProgress,
   saveAdventure,
@@ -1003,6 +1004,7 @@ export class WorldScene extends Phaser.Scene {
         },
       } });
     }
+    if (boss) markBossEncounter(this.locationKey);
     this.scene.start('Battle', {
       biomeKey: this.locationKey,
       wordEntry: monster.entry,

@@ -23,6 +23,7 @@ const KEYS = {
   adventure: 'redbok_adventure',
   lesson: 'redbok_lesson',
   story: 'redbok_story',
+  storyBook: 'redbok_story_book',
   breakfast: 'redbok_breakfast',
   rehearsed: 'redbok_rehearsed',
   learning: 'redbok_learning',
@@ -107,6 +108,8 @@ export const markChestOpened = (biomeKey, i) => addToSet(KEYS.chests, `${biomeKe
 export const countOpenedChests = (biomeKey) => [...readSet(KEYS.chests)].filter((k) => k.startsWith(`${biomeKey}:`)).length;
 
 export const getDefeatedBosses = () => readSet(KEYS.bosses);
+export const getBossEncounters = () => new Set([...readSet(KEYS.storyBook), ...getDefeatedBosses()]);
+export const markBossEncounter = key => addToSet(KEYS.storyBook, key);
 export const isTrialCleared = (id) => readSet(KEYS.trials).has(id);
 export const markTrialCleared = (id) => addToSet(KEYS.trials, id);
 export function markBossDefeated(biomeKey) {

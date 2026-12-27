@@ -43,6 +43,9 @@ export class CollectionScene extends Phaser.Scene {
       this.scene.stop(); this.scene.launch('Workshop', { biomeKey: 'review' });
     } });
 
+    new Button(this, { x: 680, y: 36, width: 172, height: 40, label: 'Истории', fontSize: 18, variant: 'primary', onClick: () => {
+      this.scene.stop(); this.scene.launch('StoryBook');
+    } });
     this.ruText = this.add.text(w / 2, h - 18, 'Коснись монстра, чтобы услышать слово. ★ — мастерство', outlinedTextStyle(18)).setOrigin(0.5, 1);
 
     if (pages > 1) {
