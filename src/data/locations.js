@@ -1,3 +1,4 @@
+import { EXPANSION_PALETTES } from './expansion.js';
 // Единый реестр всех локаций игры: боевые биомы (слова из vocab.js) и мирные
 // локации (NPC из npcs.js). Сцены работают только через getLocation(), не
 // различая источники данных по имени.
@@ -26,8 +27,15 @@ const PALETTES = {
   arena: { wall: 0x7a4fc0, top: 0xb08ae8, face: 0x55358c, edge: 0x2a1748, speck: 0xffc93c },
 };
 
+for (const [key, colors] of Object.entries(EXPANSION_PALETTES)) {
+  PALETTES[key] = Object.fromEntries(['wall', 'top', 'face', 'edge', 'speck'].map((name, i) => [name, colors[i]]));
+}
+
 const PEACEFUL = {
   village: { label: 'Деревня', background: 'background_village' },
+  redbok_house: { label: 'Дом Редбока', background: 'background_home', palette: 'home' },
+  redbok_kitchen: { label: 'Кухня Редбока', background: 'background_home', palette: 'home' },
+  redbok_playroom: { label: 'Игровая', background: 'background_home', palette: 'home' },
   meadow: { label: 'Цветочная поляна', background: 'background_meadow' },
   garden: { label: 'Огород', background: 'background_garden' },
   arena: { label: 'Арена', background: 'background_meadow' },
@@ -45,19 +53,21 @@ export function isPeaceful(key) {
   return key in PEACEFUL;
 }
 
-export function getLocation(key) {
+export function getLocation(key, variant = getClears(key)) {
   const peaceful = isPeaceful(key);
   const info = peaceful ? PEACEFUL[key] : BIOMES[key];
   return {
     key,
     peaceful,
     label: info.label,
+    mission: info.mission,
+    bossName: info.bossName,
     background: info.background,
     words: peaceful ? [] : info.words,
     // Босс биома — «король» из его же монстров (BIOMES[key].boss или первый).
     bossEntry: peaceful ? null : info.words.find((w) => w.sprite === info.boss) ?? info.words[0],
-    palette: PALETTES[key] ?? PALETTES.forest,
-    map: peaceful ? MAPS[key] : biomeMap(key, getClears(key)),
+    palette: PALETTES[info.palette ?? key] ?? PALETTES.forest,
+    map: peaceful ? MAPS[key] : biomeMap(key, variant),
     // Тёмная локация: без факела туман видно только на 1 клетку.
     dark: key === 'cave',
   };

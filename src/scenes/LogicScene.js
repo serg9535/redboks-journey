@@ -4,7 +4,7 @@ import { addStars, getRecord, submitRecord } from '../data/progress.js';
 import { COLORS, fitSprite, outlinedTextStyle } from '../ui/theme.js';
 import { drawPanel } from '../ui/widgets.js';
 import { speak } from '../ui/speech.js';
-import { againButton, arenaPlayed, buildOverlay } from '../ui/overlay.js';
+import { againButton, arenaPlayed, buildOverlay, finishTrial } from '../ui/overlay.js';
 
 const CARD = 140;
 const ROUNDS = 10;
@@ -17,6 +17,11 @@ const LOOK_MS = 3500;
 export class LogicScene extends Phaser.Scene {
   constructor() {
     super('Logic');
+  }
+
+  init({ trial }) {
+    this.trial = trial;
+    this.roundLimit = trial?.steps ?? ROUNDS;
   }
 
   create() {
@@ -40,9 +45,9 @@ export class LogicScene extends Phaser.Scene {
 
   next() {
     if (this.closed) return;
-    if (this.round >= ROUNDS) return this.finish();
+    if (this.round >= this.roundLimit) return this.finish();
     this.round += 1;
-    this.score.setText(`Раунд ${this.round}/${ROUNDS}   Верно ${this.points}   Рекорд ${getRecord('logic')}`);
+    this.score.setText(this.trial ? '' : `Раунд ${this.round}/${ROUNDS}   Верно ${this.points}   Рекорд ${getRecord('logic')}`);
     this.message.setText('');
     if (this.round % 2 === 1) this.oddRound();
     else this.missingRound();
@@ -71,10 +76,10 @@ export class LogicScene extends Phaser.Scene {
   oddRound() {
     this.title.setText('Что здесь лишнее?');
     speak('Which one is different?');
-    const biome = Phaser.Utils.Array.GetRandom(Object.keys(BIOMES));
-    const own = Phaser.Utils.Array.Shuffle(this.uniqueWords(BIOMES[biome].words)).slice(0, 3);
-    const homeWords = new Set(BIOMES[biome].words.map((e) => e.word));
-    const odd = Phaser.Utils.Array.GetRandom(ALL_ENTRIES.filter((e) => !homeWords.has(e.word)));
+    const biome = this.trial?.words ?? Phaser.Utils.Array.GetRandom(Object.values(BIOMES)).words;
+    const own = Phaser.Utils.Array.Shuffle(this.uniqueWords(biome)).slice(0, 3);
+    const homeWords = new Set(biome.map((e) => e.word));
+    const odd = Phaser.Utils.Array.GetRandom(ALL_ENTRIES.filter((e) => !homeWords.has(e.word) && !e.quantity));
     this.answerWord = odd.word;
     this.locked = false;
     this.cards = this.layout(Phaser.Utils.Array.Shuffle([...own, odd]), 300, (card) => this.choose(card));
@@ -103,19 +108,28 @@ export class LogicScene extends Phaser.Scene {
 
   choose(card) {
     speak(card.entry.word);
-    if (this.locked) return;
+    if (this.locked || this.closed) return;
     this.locked = true;
     const right = card.entry.word === this.answerWord;
     card.draw(right ? COLORS.leaf : COLORS.berry);
     if (!right) this.cards.find((c) => c.entry.word === this.answerWord)?.draw(COLORS.leaf);
     if (right) this.points += 1;
     this.message.setText(right ? 'Верно!' : `Это ${this.answerWord.toUpperCase()}!`);
+    if (this.trial && !right) {
+      this.time.delayedCall(1500, () => {
+        this.cards.forEach((option) => option.draw(COLORS.creamShade));
+        this.message.setText('Попробуй ещё');
+        this.locked = false;
+      });
+      return;
+    }
     this.time.delayedCall(1500, () => this.next());
   }
 
   finish() {
     this.board.removeAll(true);
     this.title.setText('');
+    if (this.trial) return finishTrial(this);
     const stars = Math.floor(this.points / 2);
     if (stars) addStars(stars);
     const record = submitRecord('logic', this.points);

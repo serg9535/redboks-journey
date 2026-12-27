@@ -1,10 +1,10 @@
 import Phaser from 'phaser';
 import { ALL_ENTRIES } from '../data/vocab.js';
 import { addStars, getLearnedSprites, getRecord, submitRecord } from '../data/progress.js';
-import { COLORS, fitSprite, outlinedTextStyle, textStyle } from '../ui/theme.js';
+import { COLORS, fitSprite } from '../ui/theme.js';
 import { Button, drawPanel } from '../ui/widgets.js';
 import { speak } from '../ui/speech.js';
-import { arenaPlayed } from '../ui/overlay.js';
+import { arenaPlayed, buildOverlay, finishTrial } from '../ui/overlay.js';
 
 const CARD = 140;
 const GAP = 24;
@@ -19,15 +19,16 @@ export class MemoryScene extends Phaser.Scene {
     super('Memory');
   }
 
+  init({ trial }) {
+    this.trial = trial;
+  }
+
   create() {
     const w = this.scale.width;
     const h = this.scale.height;
-    this.add.rectangle(0, 0, w, h, COLORS.night, 0.85).setOrigin(0, 0).setInteractive();
-    drawPanel(this.add.graphics(), 12, 10, w - 24, 52, { radius: 16 });
-    this.add.text(32, 36, 'Сундук памяти', textStyle(26, COLORS.berryShade)).setOrigin(0, 0.5);
-    this.scoreText = this.add.text(w / 2 + 40, 36, '', textStyle(20)).setOrigin(0.5);
-    new Button(this, { x: w - 92, y: 36, width: 140, height: 40, label: 'Закрыть', fontSize: 18, variant: 'bad', onClick: () => this.close() });
-    this.message = this.add.text(w / 2, h - 50, '', outlinedTextStyle(24)).setOrigin(0.5);
+    const { score, message } = buildOverlay(this, 'Сундук памяти', { backgroundAlpha: 0.85, messageY: h - 50 });
+    this.scoreText = score.setX(w / 2 + 40);
+    this.message = message;
     this.againBtn = new Button(this, { x: w / 2, y: h - 50, width: 220, height: 54, label: 'Ещё раз', fontSize: 22, variant: 'good', onClick: () => this.start() }).setVisible(false);
     this.board = this.add.container(0, 0);
     this.start();
@@ -37,6 +38,10 @@ export class MemoryScene extends Phaser.Scene {
     this.againBtn.setVisible(false);
     this.seq = [];
     this.layout(4);
+    if (this.trial) {
+      this.seq = Array.from({ length: this.trial.steps }, () => Phaser.Math.Between(0, this.cards.length - 1));
+      return this.playSequence();
+    }
     this.nextRound();
   }
 
@@ -44,7 +49,7 @@ export class MemoryScene extends Phaser.Scene {
   layout(count) {
     this.board.removeAll(true);
     const learned = getLearnedSprites();
-    let pool = ALL_ENTRIES.filter((e) => learned.has(e.sprite));
+    let pool = this.trial?.words ?? ALL_ENTRIES.filter((e) => learned.has(e.sprite));
     if (pool.length < count) pool = ALL_ENTRIES;
     const entries = [];
     for (const e of Phaser.Utils.Array.Shuffle([...pool])) {
@@ -89,9 +94,13 @@ export class MemoryScene extends Phaser.Scene {
       this.seq = Array.from({ length: len }, () => Phaser.Math.Between(0, 5));
     }
     this.seq.push(Phaser.Math.Between(0, this.cards.length - 1));
+    this.playSequence();
+  }
+
+  playSequence() {
     this.input_ = 0;
     this.locked = true;
-    this.scoreText.setText(`Длина ${this.seq.length}   Рекорд ${getRecord('memory')}`);
+    this.scoreText.setText(this.trial ? `Запомни: ${this.seq.length}` : `Длина ${this.seq.length}   Рекорд ${getRecord('memory')}`);
     this.message.setText('Смотри и слушай!');
     this.seq.forEach((cardIndex, k) => this.time.delayedCall(700 + k * SHOW_MS, () => this.light(cardIndex)));
     this.time.delayedCall(700 + this.seq.length * SHOW_MS, () => {
@@ -101,12 +110,13 @@ export class MemoryScene extends Phaser.Scene {
   }
 
   tap(i) {
-    if (this.locked) return;
+    if (this.locked || this.closed) return;
     if (i !== this.seq[this.input_]) return this.fail(i);
     this.light(i, COLORS.leaf);
     this.input_ += 1;
     if (this.input_ >= this.seq.length) {
       this.locked = true;
+      if (this.trial) return finishTrial(this);
       this.message.setText('Верно!');
       this.time.delayedCall(1100, () => this.nextRound());
     }
@@ -120,6 +130,14 @@ export class MemoryScene extends Phaser.Scene {
     this.cards[right].draw(COLORS.leaf);
     speak(this.cards[right].entry.word);
     this.cameras.main.shake(150, 0.006);
+    if (this.trial) {
+      this.message.setText('Посмотрим ещё раз');
+      this.time.delayedCall(950, () => {
+        this.cards.forEach((card) => card.draw(COLORS.creamShade));
+        this.playSequence();
+      });
+      return;
+    }
     const stars = Math.max(0, score - 1);
     if (stars) addStars(stars);
     const record = submitRecord('memory', score);
@@ -131,8 +149,4 @@ export class MemoryScene extends Phaser.Scene {
     });
   }
 
-  close() {
-    this.scene.stop();
-    this.scene.resume('World');
-  }
 }

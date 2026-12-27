@@ -53,7 +53,10 @@ export function drawHat(g, id, w) {
 }
 
 // Шапка на спрайте Redbok'а: верх «помидора» примерно на 20% высоты кадра.
-export function placeHat(hat, sprite) {
+export function placeHat(hat, sprite, scaleX = 1, scaleY = scaleX) {
   if (!hat) return;
-  hat.setPosition(sprite.x, sprite.y - sprite.displayHeight * 0.3).setScale(sprite.flipX ? -1 : 1, 1);
+  const offset = sprite.displayHeight * 0.3;
+  const angle = sprite.rotation;
+  hat.setPosition(sprite.x + offset * Math.sin(angle), sprite.y - offset * Math.cos(angle))
+    .setRotation(angle).setScale(sprite.flipX ? -scaleX : scaleX, scaleY);
 }

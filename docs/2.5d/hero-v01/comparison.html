@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="map-front.png">
+<title>Редбок · Модель 01</title>
+<style>
+  * { box-sizing:border-box }
+  :root { --ink:#253e37; --muted:#586859; --paper:#f8f4e8; --panel:#fffcf5;
+    --line:#dcdccb; --accent:#9a4029; --active:#284f41; --selected:#fffdf6 }
+  :root.night { color-scheme:dark; --ink:#fff5da; --muted:#bfcbcf; --paper:#152339;
+    --panel:#1b3047; --line:#3a4d5e; --accent:#ffbe83; --active:#fcde9a; --selected:#162a3d }
+  body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.45 "Segoe UI",sans-serif }
+  main { width:min(1136px,94%); margin:auto; padding:24px 0 }
+  h1, h2 { font: bold 44px/1 Georgia,serif; margin:0; letter-spacing:-.03em }
+  h2 { font-size:26px }
+  header, nav, .title, .sub, footer { display:flex; align-items:center; gap:14px; flex-wrap:wrap }
+  header, .sub, footer { justify-content:space-between }
+  header { margin:0 0 18px }
+  .title small, .sub small { color:var(--muted); font-weight:600 }
+  .title small { align-self:end; margin-bottom:3px }
+  .title svg { width:42px; height:44px }
+  button { font:inherit; font-weight:600; cursor:pointer; color:inherit; background:none; border:none }
+  :focus-visible { outline:3px solid #e89138; outline-offset:3px }
+  nav { padding:4px; background:var(--panel); border:1px solid var(--line); border-radius:32px; gap:2px }
+  nav button { padding:8px 15px; border-radius:26px; font-size:14px }
+  nav button[aria-pressed=true] { color:var(--selected); background:var(--active) }
+  .gallery { display:grid; grid-template-columns:repeat(3,1fr); overflow:hidden; background:var(--panel);
+    border:1px solid var(--line); border-radius:24px }
+  figure { margin:0; padding:4px 4px 14px; text-align:center; min-width:0 }
+  figure:nth-child(n+4) { border-top:1px solid var(--line) }
+  figure:not(:nth-child(3n)) { border-right:1px solid var(--line) }
+  figure button { display:block; padding:0; width:100%; cursor:zoom-in }
+  figure img { display:block; margin:auto; width:min(100%,26vh,288px); aspect-ratio:1; object-fit:contain }
+  .pixel { image-rendering:pixelated }
+  /* Match visible heights in the gallery. The map below uses the full 62px frames. */
+  figure .pixel { transform:scale(.885) }
+  figcaption { font-size:16px; font-weight:600 }
+  figure:first-child figcaption, figure:nth-child(3) figcaption { color:var(--accent) }
+  .sub { margin:24px 0 14px }
+  .maps { display:grid; grid-template-columns:1fr 1fr; gap:14px }
+  .strip { display:flex; justify-content:space-evenly; align-items:center; gap:2px; padding:15px 6px;
+    background:#fffef9; border:1px solid #dcdccb; border-radius:16px }
+  .strip:last-child { background:#10233b; border-color:#20394f }
+  .strip img { display:block; width:62px; height:62px; object-fit:contain }
+  .strip i { width:1px; height:46px; background:#83877e70 }
+  footer { margin-top:20px; font-size:14px; color:var(--muted); gap:8px 18px }
+  a { color:inherit; text-underline-offset:3px }
+  a:hover, summary:hover { color:var(--accent) }
+  details { width:100%; margin-top:6px; line-height:1.55 }
+  summary { cursor:pointer; font-weight:600 }
+  pre { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px; white-space:pre-wrap;
+    overflow-wrap:anywhere; color:var(--ink); font:14px/1.6 Consolas,monospace }
+  dialog { padding:0; border:0; background:var(--panel); border-radius:24px; max-width:94vw }
+  dialog::backdrop { background:#070e1bcc }
+  dialog button { cursor:zoom-out; display:block; padding:0 }
+  dialog img { display:block; width:min(92vw,86vh,512px); aspect-ratio:1; object-fit:contain }
+  @media(max-width:970px) {
+    .maps { grid-template-columns:1fr }
+    .strip { justify-content:center; gap:clamp(2px,2vw,20px) }
+  }
+  @media(max-width:680px) {
+    main { padding:18px 0 }
+    h1 { font-size:36px }
+    .title { gap:8px }
+    .title svg { width:32px }
+    .title small { display:none }
+    nav button { padding:7px 10px }
+    .gallery { grid-template-columns:repeat(2,1fr) }
+    figure:nth-child(n) { border:0 }
+    figure:nth-child(n+3) { border-top:1px solid var(--line) }
+    figure:nth-child(odd) { border-right:1px solid var(--line) }
+    figcaption { font-size:14px }
+    .sub { gap:6px }
+    .sub small { width:100% }
+    .strip { display:grid; grid-template-columns:repeat(3,62px); gap:4px 20px; padding:10px }
+    .strip i { display:none }
+  }
+  @media(max-width:400px) {
+    h1 { font-size:32px }
+    nav button { padding:6px 9px; font-size:13px }
+    .title svg { display:none }
+  }
+</style>
+<main>
+  <header>
+    <div class="title">
+      <svg viewBox="0 0 44 46" aria-hidden="true">
+        <path fill="#759b32" d="M22 18Q24 1 43 2Q43 17 22 18"/>
+        <path fill="#a0bc47" d="M23 20Q20 5 2 6Q4 20 23 20"/>
+        <path d="M22 22Q20 12 25 4" stroke="#68822e" stroke-width="4" stroke-linecap="round" fill="none"/>
+        <path fill="#db5136" d="M22 18C-3 10-1 44 21 44C43 44 47 10 22 18"/>
+        <path fill="#ffb468" d="M11 28Q10 22 18 22Q17 27 11 28"/>
+      </svg>
+      <h1>Редбок</h1><small>Модель 01 &nbsp;·&nbsp; 2.5D</small>
+    </div>
+    <nav aria-label="Фон для сравнения">
+      <button aria-pressed="true">Светлый</button>
+      <button aria-pressed="false">Тёмный</button>
+    </nav>
+  </header>
+  <section class="gallery" aria-label="Оригинал и камера Front"></section>
+  <section aria-label="Проба на карте">
+    <div class="sub"><h2>На карте</h2><small>Кадр 62 × 62 px &nbsp;·&nbsp; Сначала спрайт, затем камера Map под углом 12°</small></div>
+    <div class="maps">
+      <div class="strip" role="group" aria-label="На светлом фоне"></div>
+      <div class="strip" role="group" aria-label="На тёмном фоне"></div>
+    </div>
+  </section>
+  <footer>
+    <span>Сверху силуэты выровнены по высоте. Нажмите на кадр, чтобы увидеть его без подписи.</span>
+    <span><a href="../../../public/assets/sprites/redbok_back_00.png">Спрайт со спины</a> &nbsp;·&nbsp;
+      <a href="../../../docs/2.5d/mockups/Art/3.png">Прощание в сказке</a> &nbsp;·&nbsp;
+      <a href="Redbok-v01.blend" download>Модель&nbsp;Blender</a></span>
+    <details>
+      <summary>Как открыть позы и повторить сборку</summary>
+      <p>В Blender выберите кадр 1 для вида спереди, 2 для поворота влево, 3 для спины, 4 для поворота вправо и 5 для прощания.
+        Четыре ракурса получены поворотом Redbok_Root вокруг оси Z. Камера Front и свет остаются на месте.
+        Каждый из пяти больших кадров сохранён в PNG RGBA 512 × 512.</p>
+      <p>Запустите <a href="../../../scripts/build_redbok.py">скрипт</a> в PowerShell из папки <code>game/</code>.
+        Для повторного запуска укажите новую папку после <code>--output</code>.</p>
+      <pre>&amp; '../tools/blender-4.5.18-windows-x64/blender.exe' -b docs/2.5d/studio/Redbok-Studio.blend --python-exit-code 1 -P scripts/build_redbok.py -- --output raw/redbok-rebuild</pre>
+    </details>
+  </footer>
+</main>
+<dialog aria-label="Кадр без подписи"><button aria-label="Закрыть"><img alt=""></button></dialog>
+<script>
+  const views = [
+    ['../../../public/assets/sprites/redbok_00.png', 'Спрайт из игры'],
+    ['front.png', 'Спереди'], ['goodnight.png', 'Спокойной ночи'],
+    ['left.png', 'Влево'], ['back.png', 'Со спины'], ['right.png', 'Вправо']
+  ];
+  const gallery = document.querySelector('.gallery');
+  const dialog = document.querySelector('dialog');
+  const zoom = dialog.querySelector('img');
+  for (const [index, [path, title]] of views.entries()) {
+    const frame = document.createElement('figure');
+    const button = document.createElement('button');
+    const image = new Image();
+    image.src = path;
+    image.alt = title;
+    if (!index) image.className = 'pixel';
+    const label = document.createElement('figcaption');
+    label.textContent = title;
+    button.append(image);
+    button.onclick = () => {
+      zoom.src = path;
+      zoom.className = image.className;
+      zoom.alt = title;
+      dialog.showModal();
+    };
+    frame.append(button, label);
+    gallery.append(frame);
+  }
+  dialog.onclick = () => dialog.close();
+  for (const strip of document.querySelectorAll('.strip')) {
+    for (const index of [0,1,3,4,5,2]) {
+      const [path, title] = views[index];
+      const image = new Image();
+      image.src = index ? 'map-' + path : path;
+      image.alt = image.title = title;
+      if (!index) image.className = 'pixel';
+      strip.append(image);
+      if (!index) strip.append(document.createElement('i'));
+    }
+  }
+  const buttons = document.querySelectorAll('nav button');
+  buttons.forEach((button, i) => button.onclick = () => {
+    document.documentElement.classList.toggle('night', i === 1);
+    buttons.forEach(b => b.setAttribute('aria-pressed', b === button));
+  });
+</script>
+</html>

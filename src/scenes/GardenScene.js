@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
-import { CROPS, RIPE_STAGE, cropSprite, getCrop } from '../data/garden.js';
-import { addStars, getPlot, markHarvested, setPlot } from '../data/progress.js';
+import { CROPS, GROWTH_LABELS, RIPE_STAGE, cropSprite, getCrop } from '../data/garden.js';
+import { addStars, getPlot, harvestPlot, setPlot } from '../data/progress.js';
 import { COLORS, fitSprite, outlinedTextStyle, textStyle } from '../ui/theme.js';
 import { Button, drawPanel, drawSpeakerIcon } from '../ui/widgets.js';
 import { speak } from '../ui/speech.js';
@@ -29,9 +29,10 @@ export class GardenScene extends Phaser.Scene {
     this.add.rectangle(0, 0, w, h, COLORS.night, 0.8).setOrigin(0, 0).setInteractive();
     drawPanel(this.add.graphics(), w / 2 - 330, 60, 660, 520, { radius: 24 });
     this.title = this.add.text(w / 2, 100, 'Грядка', textStyle(30, COLORS.leafShade)).setOrigin(0.5);
-    this.prompt = this.add.text(w / 2, 145, '', textStyle(20)).setOrigin(0.5);
+    this.prompt = this.add.text(w / 2, 151, '', textStyle(20, COLORS.ink, { align: 'center', wordWrap: { width: 610 } })).setOrigin(0.5);
     this.result = this.add.text(w / 2, 470, '', outlinedTextStyle(28, COLORS.sun)).setOrigin(0.5);
     this.doneBtn = new Button(this, { x: w / 2, y: 530, width: 200, height: 54, label: 'Готово ▶', fontSize: 24, variant: 'good', onClick: () => this.close() }).setVisible(false);
+    new Button(this, { x: w / 2 + 260, y: 100, width: 100, height: 38, label: 'Назад', fontSize: 18, onClick: () => this.close() });
     this.content = [];
 
     const plot = getPlot(this.plotIndex);
@@ -67,7 +68,7 @@ export class GardenScene extends Phaser.Scene {
     speak(crop.word);
     setPlot(this.plotIndex, { crop: crop.id, stage: 0 });
     this.clearContent();
-    this.showWatering({ crop: crop.id, stage: 0 }, `Посадили ${crop.word.toUpperCase()} (${crop.ru})! Теперь полей.`);
+    this.showWatering(getPlot(this.plotIndex), `Посадили ${crop.word.toUpperCase()} (${crop.ru})!`);
   }
 
   // --- растёт: полить ---
@@ -75,45 +76,41 @@ export class GardenScene extends Phaser.Scene {
     const w = this.scale.width;
     const crop = getCrop(plot.crop);
     this.title.setText(`Растёт ${crop.word.toUpperCase()}`);
-    this.prompt.setText(message ?? 'Растению нужна вода — полей его!');
+    this.prompt.setText(message ?? `${GROWTH_LABELS[plot.stage]} • Пройди ещё ${RIPE_STAGE - plot.stage} биом(а)`);
     this.plantImg = fitSprite(this.add.image(w / 2, 300, cropSprite(crop.id, plot.stage)), plot.stage === 0 ? 110 : 190);
     const waterBtn = new Button(this, {
       x: w / 2,
       y: 440,
-      width: 220,
+      width: 270,
       height: 58,
-      label: 'Полить',
-      fontSize: 26,
+      label: plot.watered ? 'Уже полито' : 'Полить • WATER',
+      fontSize: 24,
       variant: 'info',
       onClick: () => {
         waterBtn.setVisible(false);
         this.water(plot);
       },
     });
+    waterBtn.setEnabled(!plot.watered);
+    this.content.push(this.add.text(w / 2, 385, `${plot.stage}/${RIPE_STAGE} • Победа над боссом — одна ступень роста`, textStyle(17)).setOrigin(0.5));
+    this.doneBtn.setVisible(true);
     this.content.push(this.plantImg, waterBtn);
   }
 
   water(plot) {
     const w = this.scale.width;
+    if (getPlot(this.plotIndex)?.watered) return;
+    speak('Water. Grow, plant!');
     // капли воды падают на растение
     for (let i = 0; i < 9; i++) {
       const drop = this.add.ellipse(w / 2 - 60 + Math.random() * 120, 170, 10, 16, COLORS.sky).setStrokeStyle(2, COLORS.ink);
       this.tweens.add({ targets: drop, y: 300 + Math.random() * 40, alpha: 0, delay: i * 70, duration: 520, onComplete: () => drop.destroy() });
     }
-    const next = { crop: plot.crop, stage: plot.stage + 1 };
+    const next = { ...plot, watered: true };
     setPlot(this.plotIndex, next);
     this.time.delayedCall(800, () => {
       this.clearContent();
-      if (next.stage < RIPE_STAGE) this.showWatering(next, 'Растёт! Полей ещё разок.');
-      else {
-        const img = fitSprite(this.add.image(w / 2, 300, cropSprite(next.crop, next.stage)), 200);
-        this.content.push(img);
-        this.tweens.add({ targets: img, scale: img.scale * 1.15, duration: 220, yoyo: true });
-        this.time.delayedCall(700, () => {
-          this.clearContent();
-          this.showHarvest(next);
-        });
-      }
+      this.showWatering(next, 'Полили! Растение подрастёт после победы над боссом.');
     });
   }
 
@@ -121,6 +118,7 @@ export class GardenScene extends Phaser.Scene {
   showHarvest(plot) {
     const w = this.scale.width;
     this.target = getCrop(plot.crop);
+    this.doneBtn.setVisible(false);
     this.title.setText('Урожай созрел!');
     this.prompt.setText('Что выросло? Выбери слово');
     const img = fitSprite(this.add.image(w / 2, 250, cropSprite(plot.crop, RIPE_STAGE)), 170);
@@ -139,6 +137,7 @@ export class GardenScene extends Phaser.Scene {
 
   harvest(crop) {
     if (this.answered) return;
+    if (!harvestPlot(this.plotIndex)) return;
     this.answered = true;
     const correct = crop === this.target;
     const stars = correct ? STARS_RIGHT : STARS_WRONG;
@@ -147,10 +146,9 @@ export class GardenScene extends Phaser.Scene {
       else if (c === crop) btn.setVariant('bad');
     });
     speak(this.target.word);
-    setPlot(this.plotIndex, null);
-    markHarvested(this.target.id);
     addStars(stars);
-    this.prompt.setText(`${this.target.word.toUpperCase()} — ${this.target.ru}`);
+    this.prompt.setText(`${this.target.word.toUpperCase()} — ${this.target.ru}. В рюкзаке! Поставь дома на стол.`);
+    this.prompt.setFontSize(17);
     this.result.setText(correct ? `Верно! +${stars} ★` : `Это ${this.target.word.toUpperCase()}! +${stars} ★`).setY(495);
     this.doneBtn.setY(545).setVisible(true);
   }

@@ -89,10 +89,76 @@ MAPS.village = {
   // тайл-портал: наступил — переход в другую мирную локацию (см. attemptMove
   // в WorldScene). spawnAt — где игрок появится на карте назначения.
   portals: [
+    { col: 1, row: 1, to: 'redbok_house', spawnAt: { col: 4, row: 5 }, houseEntrance: true },
     { col: 1, row: 8, to: 'meadow', spawnAt: { col: 2, row: 6 } },
     { col: 12, row: 8, to: 'garden', spawnAt: { col: 2, row: 7 } },
     { col: 12, row: 1, to: 'arena', spawnAt: { col: 2, row: 6 } },
   ],
+};
+
+const KITCHEN_ARRIVAL = { col: 3, row: 2 };
+const PLAYROOM_ARRIVAL = { col: 5, row: 2 };
+const ROOM_START = { col: 4, row: 4 };
+const ROOM_LAYOUT = [
+  '########',
+  '#......#',
+  '#......#',
+  '#......#',
+  '#......#',
+  '#......#',
+  '########',
+];
+
+MAPS.redbok_house = {
+  layout: [
+    '#########',
+    '#.......#',
+    '#.......#',
+    '#.......#',
+    '#.......#',
+    '#.......#',
+    '#.......#',
+    '#########',
+  ],
+  playerStart: { col: 4, row: 5 },
+  arrivalTiles: [KITCHEN_ARRIVAL, PLAYROOM_ARRIVAL],
+  portals: [
+    { col: 4, row: 6, to: 'village', spawnAt: { col: 2, row: 1 }, houseEntrance: true },
+    { col: 3, row: 1, to: 'redbok_kitchen', spawnAt: ROOM_START, label: 'Кухня', houseEntrance: true },
+    { col: 5, row: 1, to: 'redbok_playroom', spawnAt: ROOM_START, houseEntrance: true },
+  ],
+  furniture: [
+    { id: 'bed', col: 2, row: 1 },
+    { id: 'dresser', col: 6, row: 1 },
+    { id: 'sofa', col: 2, row: 3 },
+    { id: 'table', col: 5, row: 3 },
+    { id: 'chair', col: 6, row: 3 },
+    { id: 'lamp', col: 7, row: 4 },
+    { id: 'fireplace', col: 4, row: 1 },
+    { id: 'stove', col: 7, row: 2 },
+  ],
+};
+
+MAPS.redbok_kitchen = {
+  layout: ROOM_LAYOUT,
+  playerStart: ROOM_START,
+  portals: [{ col: 4, row: 5, to: 'redbok_house', spawnAt: KITCHEN_ARRIVAL, label: 'Назад в дом', houseEntrance: true }],
+  furniture: [
+    { id: 'fridge', col: 2, row: 1 },
+    { id: 'sink', col: 5, row: 1 },
+  ],
+  floor: 'tile',
+};
+
+MAPS.redbok_playroom = {
+  layout: ROOM_LAYOUT,
+  playerStart: ROOM_START,
+  portals: [{ col: 4, row: 5, to: 'redbok_house', spawnAt: PLAYROOM_ARRIVAL, label: 'Назад в дом', houseEntrance: true }],
+  furniture: [
+    { id: 'toybox', col: 2, row: 2 },
+    { id: 'bookshelf', col: 5, row: 1 },
+  ],
+  floor: 'playroom',
 };
 
 // Игровая площадка: станции мини-игр (stationTiles) — бамп открывает сцену station.scene.

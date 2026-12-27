@@ -13,6 +13,7 @@ const DIRS = [
 export class TouchControls {
   constructor(scene, layer, { x, y, onPress }) {
     this.direction = null;
+    this.parts = [];
     const gap = 60;
     const size = 54;
 
@@ -35,6 +36,7 @@ export class TouchControls {
 
       const zone = scene.add.zone(bx, by, size, size).setInteractive({ useHandCursor: true });
       layer.add([g, zone]);
+      this.parts.push(g, zone);
 
       zone.on('pointerdown', () => {
         this.direction = { dCol, dRow };
@@ -52,5 +54,10 @@ export class TouchControls {
 
   reset() {
     this.direction = null;
+  }
+
+  setVisible(visible) {
+    this.parts.forEach(part => part.setVisible(visible));
+    this.reset();
   }
 }

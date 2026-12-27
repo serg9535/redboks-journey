@@ -32,12 +32,32 @@ export const VILLAGE_NPCS = [
     id: 'teacher',
     sprite: 'npc_teacher',
     name: 'Учитель Лист',
-    // answer — вопрос «на знание»: right/wrong — ответы жителя.
+    // answer — вопрос «на знание»: right/wrong — ответы жителя (en и ru).
     talk: [
-      { q: 'Which one is big: a COW or a BEE?', options: ['cow', 'bee'], answer: 'cow', right: 'Yes! A COW is big.', wrong: 'No, a COW is big. A BEE is small.' },
-      { q: 'Which one can fly: a BAT or a PIG?', options: ['bat', 'pig'], answer: 'bat', right: 'Yes! A BAT can fly.', wrong: 'A BAT can fly. A PIG can not.' },
-      { q: 'Which one lives in the sea: a SHARK or a FOX?', options: ['shark', 'fox'], answer: 'shark', right: 'Yes! A SHARK lives in the sea.', wrong: 'A SHARK lives in the sea.' },
-      { q: 'Which one is cold: ICE or the SUN?', options: ['ice', 'sun'], answer: 'ice', right: 'Brr! ICE is cold.', wrong: 'ICE is cold. The SUN is hot.' },
+      {
+        q: { en: 'Which one is big: a COW or a BEE?', ru: 'Кто большой: корова или пчела?' },
+        options: ['cow', 'bee'], answer: 'cow',
+        right: { en: 'Yes! A COW is big.', ru: 'Да! Корова большая.' },
+        wrong: { en: 'A COW is big. A BEE is small.', ru: 'Корова большая, а пчела маленькая.' },
+      },
+      {
+        q: { en: 'Which one can fly: a BAT or a PIG?', ru: 'Кто умеет летать: летучая мышь или свинья?' },
+        options: ['bat', 'pig'], answer: 'bat',
+        right: { en: 'Yes! A BAT can fly.', ru: 'Да! Летучая мышь умеет летать.' },
+        wrong: { en: "A BAT can fly. A PIG can't.", ru: 'Летучая мышь умеет летать, а свинья — нет.' },
+      },
+      {
+        q: { en: 'Which one lives in the sea: a SHARK or a FOX?', ru: 'Кто живёт в море: акула или лиса?' },
+        options: ['shark', 'fox'], answer: 'shark',
+        right: { en: 'Yes! A SHARK lives in the sea.', ru: 'Да! Акула живёт в море.' },
+        wrong: { en: 'A SHARK lives in the sea.', ru: 'Акула живёт в море.' },
+      },
+      {
+        q: { en: 'Which one is cold: ICE or the SUN?', ru: 'Что холодное: лёд или солнце?' },
+        options: ['ice', 'sun'], answer: 'ice',
+        right: { en: 'Brr! ICE is cold.', ru: 'Бр-р! Лёд холодный.' },
+        wrong: { en: 'ICE is cold. The SUN is hot.', ru: 'Лёд холодный, а солнце горячее.' },
+      },
     ],
     lines: [
       'Здравствуй! Давай проверим твои знания английского.',
@@ -50,11 +70,23 @@ export const VILLAGE_NPCS = [
     id: 'melon',
     sprite: 'npc_melon',
     name: 'Огородник Дыня',
-    // Диалог с выбором (TalkScene): q — вопрос, options — слова-картинки, reply — ответ ({a}, {word}).
+    // Диалог с выбором: q — вопрос, options — слова-картинки, reply — ответ ({a}, {word}, {ru}).
     talk: [
-      { q: 'Do you want an APPLE or a BANANA?', options: ['apple', 'banana'], reply: 'Here you are! {a} {word}!' },
-      { q: 'Do you want a CARROT or a CAKE?', options: ['carrot', 'cake'], reply: 'Yummy! Here is {a} {word}!' },
-      { q: 'Milk or an egg for breakfast?', options: ['milk', 'egg'], reply: 'Good choice: {word}!' },
+      {
+        q: { en: 'Do you want an APPLE or a BANANA?', ru: 'Хочешь яблоко или банан?' },
+        options: ['apple', 'banana'],
+        reply: { en: "Here you are! It's {a} {word}.", ru: 'Вот, держи! Это {ru}.' },
+      },
+      {
+        q: { en: 'Do you want a CARROT or a CAKE?', ru: 'Хочешь морковку или торт?' },
+        options: ['carrot', 'cake'],
+        reply: { en: "Here you are! It's {a} {word}.", ru: 'Вот, держи! Это {ru}.' },
+      },
+      {
+        q: { en: 'MILK or an EGG for breakfast?', ru: 'На завтрак молоко или яйцо?' },
+        options: ['milk', 'egg'],
+        reply: { en: 'Good choice: {word}!', ru: 'Хороший выбор! Это {ru}!' },
+      },
     ],
     lines: [
       'Привет, сосед! Я весь из огорода. Моё туловище — MELON (дыня)!',
@@ -82,8 +114,16 @@ export const MEADOW_NPCS = [
     sprite: 'npc_butterfly',
     name: 'Бабочка Искра',
     talk: [
-      { q: 'What is your favourite colour: RED, BLUE or GREEN?', options: ['red', 'blue', 'green'], reply: 'Wow! I love {word} too!' },
-      { q: 'Do you like a DOG or a CAT?', options: ['dog', 'cat'], reply: 'Me too! {a} {word} is my friend!' },
+      {
+        q: { en: 'What is your favourite colour: RED, BLUE or GREEN?', ru: 'Какой твой любимый цвет: красный, синий или зелёный?' },
+        options: ['red', 'blue', 'green'],
+        reply: { en: 'Wow! I love {word} too!', ru: 'Ух ты! Мой любимый цвет тоже {ru}!' },
+      },
+      {
+        q: { en: 'Who do you like more: a DOG or a CAT?', ru: 'Кто тебе больше нравится: собака или кот?' },
+        options: ['dog', 'cat'],
+        reply: { en: 'Me too! {a} {word} is my friend!', ru: 'Мне тоже! Это мой друг!' },
+      },
     ],
     lines: [
       'Привет! Я BUTTERFLY (бабочка) — а ты кто?',

@@ -1,11 +1,18 @@
+import { createNumberTextures } from '../ui/numberTextures.js';
+import { createShapeTextures } from '../ui/shapeTextures.js';
+import { getAdventure } from '../data/progress.js';
+import { ALL_LOCATION_KEYS } from '../data/locations.js';
 import Phaser from 'phaser';
 import { BIOMES } from '../data/vocab.js';
-import { ALL_BACKGROUNDS } from '../data/locations.js';
+import { canVisit } from '../data/adventure.js';
+import { loadBackground } from '../ui/locationArt.js';
 import { ALL_NPCS } from '../data/npcs.js';
 import { ALL_GARDEN_SPRITES } from '../data/garden.js';
 import { ITEM_SPRITES } from '../data/items.js';
+import { BOSSES } from '../data/bosses.js';
 import { COLORS, textStyle } from '../ui/theme.js';
 import { drawPanel } from '../ui/widgets.js';
+import optimizedAssets from '../data/optimizedAssets.json';
 
 export class BootScene extends Phaser.Scene {
   constructor() {
@@ -13,6 +20,7 @@ export class BootScene extends Phaser.Scene {
   }
 
   preload() {
+    this.queuedImages = new Set();
     // BASE_URL — '/' локально и '/redboks-journey/' на GitHub Pages (см. vite.config.js)
     this.load.setBaseURL(import.meta.env.BASE_URL);
 
@@ -27,27 +35,45 @@ export class BootScene extends Phaser.Scene {
     });
     this.load.on('loaderror', (file) => console.error('LOAD ERROR', file.key, file.src));
 
-    for (const key of new Set(ALL_BACKGROUNDS)) {
-      this.load.image(key, `assets/backgrounds/${key}.png`);
-    }
+    const saved = getAdventure();
+    this.startingMap = saved && ALL_LOCATION_KEYS.includes(saved.biomeKey) ? saved : { biomeKey: 'forest' };
+    loadBackground(this, canVisit(this.startingMap.biomeKey) ? this.startingMap.biomeKey : 'village');
     for (const biome of Object.values(BIOMES)) {
-      for (const entry of biome.words) this.load.image(entry.sprite, `assets/sprites/${entry.sprite}.png`);
+      for (const entry of biome.words) {
+        if (!entry.quantity && !entry.shape) this.queueImage(entry.sprite);
+      }
     }
     for (let i = 0; i <= 10; i++) {
       const key = `redbok_${String(i).padStart(2, '0')}`;
-      this.load.image(key, `assets/sprites/${key}.png`);
+      this.queueImage(key);
     }
-    this.load.image('redbok_back_00', 'assets/sprites/redbok_back_00.png');
+    this.queueImage('redbok_back_00');
     for (let i = 0; i < 4; i++) {
       const key = `redbok_back_walk_${String(i).padStart(2, '0')}`;
-      this.load.image(key, `assets/sprites/${key}.png`);
+      this.queueImage(key);
     }
-    for (const npc of ALL_NPCS) this.load.image(npc.sprite, `assets/sprites/${npc.sprite}.png`);
-    for (const key of ALL_GARDEN_SPRITES) this.load.image(key, `assets/sprites/${key}.png`);
-    for (const key of ITEM_SPRITES) this.load.image(key, `assets/sprites/${key}.png`);
+    for (const npc of ALL_NPCS) this.queueImage(npc.sprite);
+    for (const key of ALL_GARDEN_SPRITES) this.queueImage(key);
+    for (const key of ITEM_SPRITES) this.queueImage(key);
+    for (const { sprite } of Object.values(BOSSES)) {
+      this.queueImage(sprite);
+    }
+  }
+
+  queueImage(key, folder = 'sprites') {
+    if (this.queuedImages.has(key)) return;
+    this.queuedImages.add(key);
+    this.load.image(key, optimizedAssets[`${folder}/${key}`] ?? `assets/${folder}/${key}.png`);
   }
 
   create() {
-    this.scene.start('World', { biomeKey: 'forest' });
+    const seeds = this.add.graphics();
+    seeds.fillStyle(0x3b2548).fillEllipse(15, 20, 26, 12);
+    seeds.fillStyle(0xefc782).fillEllipse(10, 16, 7, 4).fillEllipse(21, 18, 6, 4);
+    seeds.generateTexture('garden_seed', 32, 32);
+    seeds.destroy();
+    createNumberTextures(this);
+    createShapeTextures(this);
+    this.scene.start('World', this.startingMap);
   }
 }

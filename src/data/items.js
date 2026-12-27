@@ -32,9 +32,9 @@ export const weaponEffect = (id) => WEAPONS.find((w) => w.id === id)?.effect ?? 
 
 // Питомцы ходят за Redbok'ом по карте (progress.pet), покупаются у Пузыря.
 export const PETS = [
-  { id: 'puppy', sprite: 'pet_puppy', word: 'puppy', ru: 'щенок', price: 20 },
-  { id: 'kitten', sprite: 'pet_kitten', word: 'kitten', ru: 'котёнок', price: 20 },
-  { id: 'chick', sprite: 'pet_chick', word: 'chick', ru: 'цыплёнок', price: 15 },
+  { id: 'puppy', sprite: 'pet_puppy', word: 'puppy', ru: 'щенок', price: 20, effect: 'shield', info: 'Один раз защитит в бою' },
+  { id: 'kitten', sprite: 'pet_kitten', word: 'kitten', ru: 'котёнок', price: 20, effect: 'remove', info: 'Одна подсказка в бою' },
+  { id: 'chick', sprite: 'pet_chick', word: 'chick', ru: 'цыплёнок', price: 15, effect: 'light', info: 'Видит на клетку дальше' },
 ];
 
 export const ITEM_SPRITES = [
@@ -52,5 +52,4 @@ export const ITEM_SPRITES = [
   'fx_tornado',
   'fx_wind',
   'fx_berry',
-  'boss_forest',
 ];

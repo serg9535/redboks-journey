@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
-import { getKeys, getOwnedItems, getPotions, getWeapon, hasTorch, setWeapon } from '../data/progress.js';
+import { getKeys, getOwnedItems, getPlants, getPotions, getWeapon, hasTorch, setWeapon } from '../data/progress.js';
+import { CROPS, cropSprite, RIPE_STAGE } from '../data/garden.js';
 import { POTIONS, WEAPONS, weaponSprite } from '../data/items.js';
 import { COLORS, fitSprite, outlinedTextStyle, textStyle } from '../ui/theme.js';
 import { Button, drawPanel } from '../ui/widgets.js';
@@ -15,6 +16,8 @@ export class InventoryScene extends Phaser.Scene {
     super('Inventory');
   }
 
+  init(data) { this.tab = data.tab ?? 'gear'; }
+
   create() {
     const w = this.scale.width;
     const h = this.scale.height;
@@ -23,6 +26,9 @@ export class InventoryScene extends Phaser.Scene {
     this.add.text(32, 36, 'Рюкзак', textStyle(26, COLORS.berryShade)).setOrigin(0, 0.5);
     new Button(this, { x: w - 92, y: 36, width: 140, height: 40, label: 'Закрыть', fontSize: 18, variant: 'bad', onClick: () => this.close() });
     this.message = this.add.text(w / 2, h - 24, 'Оружие покупай у Пузыря, а трофеи добывай у Боссов', outlinedTextStyle(19)).setOrigin(0.5);
+    new Button(this, { x: 500, y: 36, width: 220, height: 40, label: this.tab === 'plants' ? 'Снаряжение' : 'Растения', fontSize: 18,
+      onClick: () => this.scene.restart({ tab: this.tab === 'plants' ? 'gear' : 'plants' }) });
+    if (this.tab === 'plants') return this.showPlants();
 
     this.add.text(36, 84, 'Оружие (надень одно)', outlinedTextStyle(21)).setOrigin(0, 0.5);
     const owned = getOwnedItems();
@@ -39,6 +45,21 @@ export class InventoryScene extends Phaser.Scene {
     const bx0 = w / 2 - 2 * (CELL + 8);
     bag.forEach((it, i) => this.createBagItem(it, bx0 + i * (CELL + 8), 490));
     this.refresh();
+  }
+
+  showPlants() {
+    const plants = getPlants();
+    this.message.setText('Дома коснись стола или книжной полки → «Поставить растение»');
+    this.add.text(480, 98, 'Каждые три пройденных биома — новое растение для дома', outlinedTextStyle(21)).setOrigin(0.5);
+    CROPS.forEach((crop, i) => {
+      const surfaces = Object.entries(plants.placed).filter(([, id]) => id === crop.id).map(([surface]) => surface === 'table' ? 'стол' : 'полка');
+      const x = 220 + i % 3 * 260, y = 240 + Math.floor(i / 3) * 200;
+      drawPanel(this.add.graphics(), x - 100, y - 80, 200, 155, { radius: 18 });
+      fitSprite(this.add.image(x, y - 20, cropSprite(crop.id, RIPE_STAGE)), 85).setAlpha(plants.bag[crop.id] || surfaces.length ? 1 : 0.3);
+      this.add.text(x, y + 48, `${crop.word} ×${plants.bag[crop.id] ?? 0}`, textStyle(21)).setOrigin(0.5);
+      if (surfaces.length) this.add.text(x, y + 67, `Дома: ${surfaces.join(', ')}`, textStyle(12)).setOrigin(0.5);
+      this.add.zone(x, y, 200, 155).setInteractive({ useHandCursor: true }).on('pointerdown', () => speak(crop.word));
+    });
   }
 
   createWeapon(wp, x, y, owned) {

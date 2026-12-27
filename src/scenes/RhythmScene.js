@@ -7,6 +7,8 @@ import { speak } from '../ui/speech.js';
 import { againButton, arenaPlayed, buildOverlay } from '../ui/overlay.js';
 
 const CATEGORIES = [
+  { id: 'transport', ru: 'ТРАНСПОРТ', en: 'transport', words: ['car', 'bus', 'train', 'bike', 'boat', 'plane'] },
+  { id: 'clothes', ru: 'ОДЕЖДА', en: 'clothes', words: ['hat', 'shirt', 'dress', 'shoes', 'socks', 'coat', 'trousers', 'skirt'] },
   { id: 'animals', ru: 'ЖИВОТНОЕ', en: 'animals', words: ['cat', 'dog', 'cow', 'pig', 'duck', 'horse', 'bee', 'bat', 'spider', 'fox', 'bear', 'penguin', 'crab', 'shark', 'fish', 'octopus', 'scorpion', 'mole', 'worm'] },
   { id: 'food', ru: 'ЕДА', en: 'food', words: ['apple', 'banana', 'egg', 'milk', 'cake', 'carrot', 'berry'] },
   { id: 'home', ru: 'ВЕЩЬ ИЗ ДОМА', en: 'things at home', words: ['ball', 'cup', 'bed', 'lamp', 'book', 'chair'] },

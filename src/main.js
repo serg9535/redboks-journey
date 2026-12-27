@@ -1,3 +1,5 @@
+import { WorkshopScene } from './scenes/WorkshopScene.js';
+import { WordActionScene } from './scenes/WordActionScene.js';
 import Phaser from 'phaser';
 import { BootScene } from './scenes/BootScene.js';
 import { WorldScene } from './scenes/WorldScene.js';
@@ -20,6 +22,11 @@ import { SimonSaysScene } from './scenes/SimonSaysScene.js';
 import { PhraseScene } from './scenes/PhraseScene.js';
 import { RhythmScene } from './scenes/RhythmScene.js';
 import { TalkScene } from './scenes/TalkScene.js';
+import { TimeScene } from './scenes/TimeScene.js';
+import { BedtimeScene } from './scenes/BedtimeScene.js';
+import { BreakfastScene } from './scenes/BreakfastScene.js';
+import { installParentSettings } from './ui/parentSettings.js';
+import { installHeroStyle } from './ui/heroStyle.js';
 
 const config = {
   type: Phaser.AUTO,
@@ -43,7 +50,7 @@ const config = {
   },
   // Presentation/Matching/Collection/Chest/Shop/Garden/Inventory/мини-игры Арены — оверлеи поверх WorldScene, поэтому
   // идут после неё в списке (сцены рисуются в порядке списка).
-  scene: [BootScene, WorldScene, BattleScene, PresentationScene, MatchingScene, CollectionScene, ChestScene, ShopScene, GardenScene, InventoryScene, DictationScene, MemoryScene, WhackScene, StroopScene, SchulteScene, LogicScene, FruitsScene, SimonSaysScene, PhraseScene, RhythmScene, TalkScene],
+  scene: [BootScene, WorldScene, BattleScene, PresentationScene, MatchingScene, CollectionScene, ChestScene, ShopScene, GardenScene, InventoryScene, DictationScene, MemoryScene, WhackScene, StroopScene, SchulteScene, LogicScene, FruitsScene, SimonSaysScene, PhraseScene, RhythmScene, TalkScene, WorkshopScene, TimeScene, WordActionScene, BedtimeScene, BreakfastScene],
 };
 
 // Phaser рисует текст в canvas один раз — если веб-шрифт ещё не загружен,
@@ -56,6 +63,8 @@ async function waitForFont() {
 
 waitForFont().then(() => {
   window.__game = new Phaser.Game(config);
+  installParentSettings(window.__game);
+  installHeroStyle(window.__game);
 
   // Mobile browsers (address-bar show/hide, orientation change) can settle their
   // viewport size *after* Phaser's initial FIT measurement, leaving the canvas

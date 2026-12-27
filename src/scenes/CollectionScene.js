@@ -39,6 +39,9 @@ export class CollectionScene extends Phaser.Scene {
     const got = allEntries.filter((e) => learned.has(e.sprite)).length;
     this.add.text(w / 2, 36, `Собрано ★ ${got} из ${allEntries.length}`, textStyle(22)).setOrigin(0.5);
     new Button(this, { x: w - 92, y: 36, width: 140, height: 40, label: 'Закрыть', fontSize: 18, variant: 'bad', onClick: () => this.close() });
+    new Button(this, { x: 238, y: 36, width: 142, height: 40, label: 'Повторить', fontSize: 18, variant: 'good', onClick: () => {
+      this.scene.stop(); this.scene.launch('Workshop', { biomeKey: 'review' });
+    } });
 
     this.ruText = this.add.text(w / 2, h - 18, 'Коснись монстра, чтобы услышать слово. ★ — мастерство', outlinedTextStyle(18)).setOrigin(0.5, 1);
 
@@ -54,7 +57,8 @@ export class CollectionScene extends Phaser.Scene {
     biomes.forEach((biome, row) => {
       const y = TOP + row * rowH + rowH / 2;
       this.add.text(24, y, biome.label, outlinedTextStyle(18, COLORS.cream, { wordWrap: { width: LABEL_W - 16 } })).setOrigin(0, 0.5);
-      biome.words.forEach((entry, i) => this.createCard(entry, LABEL_W + 20 + i * (card + GAP) + card / 2, y, card, learned.has(entry.sprite)));
+      const rowCard = Math.min(card, (w - LABEL_W - 40) / biome.words.length - GAP);
+      biome.words.forEach((entry, i) => this.createCard(entry, LABEL_W + 20 + i * (rowCard + GAP) + rowCard / 2, y, rowCard, learned.has(entry.sprite)));
     });
   }
 

@@ -1,3 +1,8 @@
+import { BIOME_BOSS_PLANS } from '../data/bosses.js';
+import { activePlayMode } from '../data/adventure.js';
+import { recordAnswer, getLearning } from '../data/progress.js';
+import { reviewOrder } from '../data/learning.js';
+import { loadBackground, backgroundReady } from '../ui/locationArt.js';
 import Phaser from 'phaser';
 import { ALL_ENTRIES, BIOMES, randomChoices, randomEntries } from '../data/vocab.js';
 import { bossKey, getLocation } from '../data/locations.js';
@@ -8,6 +13,8 @@ import {
   bumpDaily,
   getClears,
   getOwnedItems,
+  getOwnedPets,
+  getPet,
   getPotions,
   getWeapon,
   getWornHat,
@@ -17,9 +24,10 @@ import {
   markMastery,
   submitRecord,
 } from '../data/progress.js';
-import { POTIONS, WEAPONS, weaponEffect, weaponSprite } from '../data/items.js';
+import { PETS, POTIONS, WEAPONS, weaponEffect, weaponSprite } from '../data/items.js';
 import { BOSSES, BOSS_PHASES } from '../data/bosses.js';
-import { drawHat, placeHat } from '../ui/hats.js';
+import { drawHat } from '../ui/hats.js';
+import { attachHero } from '../ui/heroActor.js';
 import { COLORS, fitSprite, hex, outlinedTextStyle, textStyle } from '../ui/theme.js';
 import { Button, drawPanel, drawPips, drawSpeakerIcon } from '../ui/widgets.js';
 import { canSpeak, speak } from '../ui/speech.js';
@@ -28,6 +36,7 @@ const MONSTER_HP = 3;
 const ELITE_HP = 4;
 const PLAYER_HP = 3;
 const BOSS_PLAYER_HP = 4;
+const TOWER_HEAL_EVERY = 10;
 const BUBBLE = { x: 480, y: 200, r: 78 };
 const PLAYER_POS = { x: 250, y: 290 };
 const MONSTER_POS = { x: 700, y: 270 };
@@ -50,7 +59,9 @@ const STREAK_FOR_SUPER_WEAPON = 2;
 const PAINTS = { red: 0xe8553e, blue: 0x3b7ddd, green: 0x5cbf3a, yellow: 0xffd23c, purple: 0x8a4fd0, orange: 0xff8a2a };
 const COLOR_ENTRIES = BIOMES.colors.words.filter((e) => e.word in PAINTS);
 const TITLES = {
-  word: 'Кто это? Выбери слово!',
+  word: 'Что на картинке? Выбери слово!',
+  theme: 'Послушай и выбери!',
+  count: 'Сколько огоньков?',
   ear: 'Монстр кричит слово — найди!',
   color: 'Какого цвета клякса?',
   odd: 'Что здесь лишнее?',
@@ -80,41 +91,58 @@ export class BattleScene extends Phaser.Scene {
     this.defeatedSprites = data.defeatedSprites ?? [];
     this.returnTile = data.returnTile;
     this.visitedTiles = data.visitedTiles;
+    this.mapVariant = data.mapVariant;
+    this.monsterTiles = data.monsterTiles;
     this.boss = data.boss ?? false;
     this.elite = data.elite ?? false;
     this.tower = data.tower ?? 0;
     this.bossEntries = data.bossEntries ?? [];
     this.special = this.boss ? BOSSES[this.locationKey] : null;
+    this.arsenal = this.special?.weapons;
     this.round = 0;
     this.wordIndex = 0;
     this.locked = false;
+    this.finished = false;
 
     this.tier = this.tower ? Math.min(3, 1 + Math.floor((this.tower - 1) / 3)) : Math.min(3, 1 + getClears(this.locationKey));
-    const rules = TIER_RULES[this.tier];
-    if (this.boss) this.plan = BOSS_PHASES;
+    this.playMode = activePlayMode();
+    const rules = this.playMode === 'challenge' ? TIER_RULES[this.tier] : { options: 3, timer: 0, ear: this.playMode === 'listen' };
+    this.mistakes = 0;
+    if (this.boss) this.plan = [...(BIOME_BOSS_PLANS[this.locationKey] ?? BOSS_PHASES)];
     else if (this.elite || this.tower >= 4) this.plan = ['word', 'ear', 'odd', 'color'].slice(0, ELITE_HP);
     else this.plan = Array(MONSTER_HP).fill(rules.ear ? 'ear' : 'word');
+    if (this.playMode === 'listen') this.plan = this.plan.map(type => type === 'word' ? 'ear' : type);
     this.optionCount = rules.options;
     this.monsterMaxHP = this.plan.length;
     this.weapon = getWeapon();
     this.effect = weaponEffect(this.weapon);
     this.playerMaxHP = (this.boss ? BOSS_PLAYER_HP : PLAYER_HP) + (this.effect === 'heart' ? 1 : 0);
     this.monsterHP = this.monsterMaxHP;
-    this.playerHP = this.playerMaxHP;
-    const baseTimer = this.special ? Math.max(ARSENAL_TIMER, rules.timer) : rules.timer;
+    // Новый забег начинается с полным здоровьем; между этажами переносим остаток.
+    this.playerHP = this.tower > 1 && Number.isFinite(data.towerHP)
+      ? Phaser.Math.Clamp(data.towerHP, 0, this.playerMaxHP)
+      : this.playerMaxHP;
+    const baseTimer = this.playMode !== 'challenge' ? 0 : this.arsenal ? Math.max(ARSENAL_TIMER, rules.timer) : rules.timer;
     this.timerMax = baseTimer ? baseTimer + (this.effect === 'time' ? TIME_BONUS : 0) : 0;
     this.timerLeft = 0;
     this.timerFrozen = false;
-    this.shieldReady = this.effect === 'shield';
-    this.removeReady = this.effect === 'remove';
+    this.petHelper = PETS.find(pet => pet.id === getPet() && getOwnedPets().has(pet.id));
+    this.shieldReady = this.effect === 'shield' || this.petHelper?.effect === 'shield';
+    this.removeReady = this.effect === 'remove' || this.petHelper?.effect === 'remove';
+  }
+
+  preload() {
+    loadBackground(this, this.locationKey);
   }
 
   create() {
     const w = this.scale.width;
     const h = this.scale.height;
     const location = getLocation(this.locationKey);
+    this.waitingForArt = !backgroundReady(this, location);
+    if (this.waitingForArt) return;
     // «На слух»: монстр «кричит» разные слова своего биома, первое — своё собственное.
-    const others = Phaser.Utils.Array.Shuffle(location.words.filter((e) => e.word !== this.wordEntry.word));
+    const others = reviewOrder(location.words.filter((e) => e.word !== this.wordEntry.word), getLearning());
     this.earTargets = [this.wordEntry, ...others];
 
     const bg = this.add.image(w / 2, h / 2, location.background);
@@ -124,14 +152,21 @@ export class BattleScene extends Phaser.Scene {
     this.add.ellipse(PLAYER_POS.x, PLAYER_POS.y + 95, 170, 40, 0x000000, 0.3);
     this.add.ellipse(MONSTER_POS.x, MONSTER_POS.y + 115, 220, 50, 0x000000, 0.3);
     this.player = fitSprite(this.add.image(PLAYER_POS.x, PLAYER_POS.y, 'redbok_00'), 200);
+    this.playerHat = null;
+    attachHero(this,{size:200});
+    if (this.petHelper) {
+      fitSprite(this.add.image(PLAYER_POS.x - 55, PLAYER_POS.y + 100, this.petHelper.sprite), 55);
+      this.add.text(PLAYER_POS.x, PLAYER_POS.y + 178, this.petHelper.info, outlinedTextStyle(15)).setOrigin(0.5);
+    }
     if (this.weapon) this.weaponImg = fitSprite(this.add.image(PLAYER_POS.x + 80, PLAYER_POS.y + 30, weaponSprite(this.weapon)), 90).setAngle(15);
     const monsterSprite = this.special && this.textures.exists(this.special.sprite) ? this.special.sprite : this.wordEntry.sprite;
-    this.monster = fitSprite(this.add.image(MONSTER_POS.x, MONSTER_POS.y, monsterSprite), this.boss ? 290 : 250);
+    const monsterSize = this.boss ? (this.special?.battleSize ?? 290) : 250;
+    this.monster = fitSprite(this.add.image(MONSTER_POS.x, MONSTER_POS.y, monsterSprite), monsterSize);
     if (this.elite || this.tower) this.monster.preFX?.addGlow(COLORS.sun, 4, 0, false, 0.1, 12);
     const wornHat = getWornHat();
     if (wornHat) this.playerHat = drawHat(this.add.graphics(), wornHat, 96);
     if (this.boss) {
-      // У особого Босса своя корона (из листьев) прямо на спрайте.
+      // Корона отмечает Босса, который использует спрайт обычного монстра.
       if (monsterSprite !== this.special?.sprite) this.bossCrown = drawHat(this.add.graphics(), 'crown', 120);
       this.bubble = this.add.graphics();
       this.bubble.fillStyle(COLORS.ink, 1).fillCircle(BUBBLE.x, BUBBLE.y, BUBBLE.r + 4);
@@ -141,7 +176,7 @@ export class BattleScene extends Phaser.Scene {
       this.paint = this.add.graphics();
       this.bubbleMark = this.add.text(BUBBLE.x, BUBBLE.y, '?', outlinedTextStyle(72, COLORS.berry)).setOrigin(0.5).setVisible(false);
     }
-    if (this.special) {
+    if (this.arsenal) {
       this.bossWeapon = this.add.image(HAND.x, HAND.y, 'item_sword').setDepth(5);
       this.projectile = this.add.image(HAND.x, HAND.y, 'item_sword').setDepth(6).setVisible(false);
       this.weaponLabel = this.add.text(MONSTER_POS.x, MONSTER_POS.y - 165, '', outlinedTextStyle(26, COLORS.sun)).setOrigin(0.5).setDepth(7);
@@ -177,7 +212,7 @@ export class BattleScene extends Phaser.Scene {
       height: 60,
       variant: 'info',
       icon: (g, cx, cy, color) => drawSpeakerIcon(g, cx, cy, color, 28),
-      onClick: () => speak(this.question.entry.word),
+      onClick: () => speak(this.question.prompt ?? (this.question.type === 'count' ? 'How many?' : this.question.entry.word)),
     });
 
     this.createPotionBar();
@@ -280,7 +315,7 @@ export class BattleScene extends Phaser.Scene {
       y += 84;
     });
     if (this.removeReady) {
-      this.removeButton = this.createIconButton(56, y, weaponSprite(this.weapon), () => {
+      this.removeButton = this.createIconButton(56, y, this.effect === 'remove' ? weaponSprite(this.weapon) : this.petHelper.sprite, () => {
         if (!this.removeReady || this.locked) return;
         if (this.removeWrongOption()) {
           this.removeReady = false;
@@ -363,7 +398,7 @@ export class BattleScene extends Phaser.Scene {
   }
 
   update(time, delta) {
-    placeHat(this.playerHat, this.player);
+    if (this.waitingForArt) return;
     if (this.bossCrown) {
       this.bossCrown.setPosition(this.monster.x, this.monster.y - this.monster.displayHeight * 0.42).setAlpha(this.monster.alpha);
     }
@@ -393,6 +428,18 @@ export class BattleScene extends Phaser.Scene {
   }
 
   makeQuestion(type) {
+    if (type === 'count') {
+      const entry = Phaser.Utils.Array.GetRandom(BIOMES.numbers.words);
+      const others = Phaser.Utils.Array.Shuffle(BIOMES.numbers.words.filter(e => e !== entry)).slice(0, this.optionCount - 1);
+      return { type, entry, keys: Phaser.Utils.Array.Shuffle([entry, ...others].map(e => e.word)) };
+    }
+    if (type === 'theme') {
+      const pool = BIOMES[this.locationKey].words;
+      const entry = this.earTargets[this.round % this.earTargets.length];
+      const others = Phaser.Utils.Array.Shuffle(pool.filter(e => e.word !== entry.word)).slice(0, this.optionCount - 1);
+      const prefix = { transport: 'Find', toys: 'Find the', clothes: 'Find the', family: 'Find', feelings: 'Who is', body: 'Show me your', actions: '' }[this.locationKey] ?? '';
+      return { type, entry, prompt: `${prefix} ${entry.word}`.trim(), entries: Phaser.Utils.Array.Shuffle([entry, ...others]) };
+    }
     if (type === 'word') {
       const entry = this.boss ? this.bossEntries[this.wordIndex % this.bossEntries.length] : this.wordEntry;
       return { type, entry, keys: randomChoices(entry.word, this.optionCount) };
@@ -414,12 +461,15 @@ export class BattleScene extends Phaser.Scene {
     return { type: 'odd', entry, entries: Phaser.Utils.Array.Shuffle([...own, entry]) };
   }
 
-  newRound() {
+  newRound(retry = false) {
     const w = this.scale.width;
-    const q = (this.question = this.makeQuestion(this.questionType));
+    const q = (this.question = retry && this.question ? this.question : this.makeQuestion(this.questionType));
+    if (q.keys?.length > this.optionCount) q.keys = Phaser.Utils.Array.Shuffle([q.entry.word, ...q.keys.filter(key => key !== q.entry.word).slice(0, this.optionCount - 1)]);
+    if (['ear', 'theme'].includes(q.type) && q.entries.length > this.optionCount && this.optionCount < 3) q.entries = Phaser.Utils.Array.Shuffle([q.entry, ...q.entries.filter(entry => entry.word !== q.entry.word).slice(0, this.optionCount - 1)]);
     this.titleText.setText(TITLES[q.type]);
-    const cards = q.type === 'ear' || q.type === 'odd';
-    this.speakerBtn.setVisible(q.type === 'ear');
+    const cards = q.type === 'ear' || q.type === 'odd' || q.type === 'theme';
+    this.speakerBtn.setVisible(q.type === 'ear' || q.type === 'theme' || q.type === 'count');
+    this.speakerBtn.setY(q.type === 'count' ? 410 : 170);
 
     const n = cards ? q.entries.length : q.keys.length;
     const step = cards ? CARD + 30 : n === 4 ? 232 : 306;
@@ -443,13 +493,18 @@ export class BattleScene extends Phaser.Scene {
         const scale = this.summon.scale;
         this.summon.setScale(0);
         this.tweens.add({ targets: this.summon, scale, duration: 300, ease: 'Back.easeOut' });
+      } else if (q.type === 'count') {
+        for (let i = 0; i < q.entry.quantity; i++) {
+          this.paint.fillStyle(COLORS.sun).fillCircle(BUBBLE.x - 48 + (i % 5) * 24, BUBBLE.y - 15 + Math.floor(i / 5) * 30, 9);
+        }
+        speak('How many?');
       } else if (q.type === 'color') {
         this.drawPaint(q.paint);
         speak('What colour?');
       }
     }
-    if (q.type === 'ear') this.time.delayedCall(250, () => speak(q.entry.word));
-    if (this.special) this.drawWeapon();
+    if (q.type === 'ear' || q.type === 'theme') this.time.delayedCall(250, () => speak(q.prompt ?? q.entry.word));
+    if (this.arsenal && this.timerMax) this.drawWeapon();
 
     this.tweens.add({ targets: [this.revealWord, this.revealRu], alpha: 0, duration: 200 });
     this.timerLeft = this.timerMax;
@@ -475,7 +530,7 @@ export class BattleScene extends Phaser.Scene {
 
   // Босс с арсеналом достаёт следующее оружие и заряжает снаряд.
   drawWeapon() {
-    this.arm = this.special.weapons[this.round % this.special.weapons.length];
+    this.arm = this.arsenal[this.round % this.arsenal.length];
     const icon = `item_${this.arm.id}`;
     this.bossWeapon.setTexture(this.textures.exists(icon) ? icon : 'item_sword');
     fitSprite(this.bossWeapon, 110).setFlipX(true).setAlpha(1);
@@ -524,6 +579,7 @@ export class BattleScene extends Phaser.Scene {
   }
 
   onCorrect(choice) {
+    recordAnswer(this.question.entry.word, true);
     choice.mark('good');
     this.breakProjectile();
     if (this.question.type !== 'color') markMastery(this.question.entry.sprite);
@@ -576,12 +632,15 @@ export class BattleScene extends Phaser.Scene {
 
   onTimeout() {
     this.locked = true;
-    this.flash(this.special ? 'Попал!' : 'Монстр успел первым!', COLORS.berry);
+    this.flash(this.arsenal ? 'Попал!' : 'Монстр успел первым!', COLORS.berry);
     this.onWrong(null);
   }
 
   onWrong(choice) {
     this.locked = true;
+    recordAnswer(this.question.entry.word, false);
+    this.mistakes += 1;
+    if (this.playMode !== 'challenge' && this.mistakes >= 2) this.optionCount = 2;
     choice?.mark('bad');
     this.activeChoices.find((c) => c.key === this.question.entry.word)?.mark('good');
     this.hitWithProjectile();
@@ -603,8 +662,8 @@ export class BattleScene extends Phaser.Scene {
     } else {
       this.time.delayedCall(1600, () => {
         this.setPlayerFrame('redbok_00');
-        // Ошибка не продвигает раунд: тот же тип вопроса, но новые варианты.
-        this.newRound();
+        // Повторяем тот же вопрос; после двух ошибок оставляем меньше вариантов.
+        this.newRound(true);
       });
     }
   }
@@ -631,6 +690,8 @@ export class BattleScene extends Phaser.Scene {
   }
 
   finish(won) {
+    if (this.finished) return;
+    this.finished = true;
     if (won) bumpDaily('wins');
     if (this.tower) return this.finishTower(won);
     const defeatedSprites = [...this.defeatedSprites];
@@ -652,6 +713,8 @@ export class BattleScene extends Phaser.Scene {
       // чекпоинт карты. Исследованный туман не теряется в обоих случаях.
       playerTile: won ? this.returnTile : undefined,
       visitedTiles: this.visitedTiles,
+      mapVariant: this.mapVariant,
+      monsterTiles: this.monsterTiles,
     });
   }
 
@@ -660,7 +723,10 @@ export class BattleScene extends Phaser.Scene {
     if (won) {
       addStars(this.reward);
       submitRecord('tower', this.tower);
-      this.scene.start('Battle', towerFloor(this.tower + 1));
+      // Один побеждённый противник = один этаж. Лечение после 10, 20, 30… побед.
+      const heal = this.tower % TOWER_HEAL_EVERY === 0 ? 1 : 0;
+      const towerHP = Math.min(this.playerMaxHP, this.playerHP + heal);
+      this.scene.start('Battle', { ...towerFloor(this.tower + 1), towerHP });
       return;
     }
     const record = submitRecord('tower', this.tower - 1);

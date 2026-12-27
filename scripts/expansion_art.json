@@ -1,0 +1,140 @@
+{
+  "transport": {
+    "source": "C:\\Users\\SS\\.codex\\generated_images\\01a1d52d-d9a1-70b3-970f-1abb97f6cc21\\exec-6e8a4402-a543-4c92-ae63-20f12dd457fa.png",
+    "columns": 4,
+    "rows": 2,
+    "prompt": "Transport atlas: car, bus, train, bike, boat, plane, stop, go. Chibi pixel art; transparent, four columns, two rows."
+  },
+  "toys": {
+    "source": "C:\\Users\\SS\\.codex\\generated_images\\01a1d52d-d9a1-70b3-970f-1abb97f6cc21\\exec-f89621a7-b7f7-4c78-b606-8ef5e6d15667.png",
+    "columns": 4,
+    "rows": 2,
+    "prompt": "Create ONE sprite atlas for children's English learning game. Strict 4 columns x 2 rows equal cells. Transparent background, NO text NO labels NO grid. Every cell has one centered isolated educational illustration, generous transparent padding, no overlaps across cells. Cute chibi pixel art, thick dark pixel outlines, warm saturated colors, friendly faces, consistent cartoon RPG style. Exact subjects in row-major order: toy (open toy box with several toys), doll, kite, teddy bear; block (single colorful wooden cube), puzzle (four joined jigsaw pieces), drum, robot toy. All 8 subjects clearly distinguishable and fully within cells. Educational clarity is crucial. Landscape canvas."
+  },
+  "clothes": {
+    "source": "C:\\Users\\SS\\.codex\\generated_images\\01a1d52d-d9a1-70b3-970f-1abb97f6cc21\\exec-e1ab8178-7ce6-465a-b51f-1512f9e485f2.png",
+    "columns": 4,
+    "rows": 2,
+    "prompt": "Create ONE sprite atlas for children's English learning game. Strict 4 columns x 2 rows equal cells. Transparent background, NO text NO labels NO grid. Every cell has one centered isolated educational illustration, generous transparent padding, no overlaps across cells. Cute chibi pixel art, thick dark pixel outlines, warm saturated colors, friendly faces, consistent cartoon RPG style. Exact subjects in row-major order: hat (simple brimmed hat), shirt, dress, shoes (pair); socks (pair), coat, trousers, skirt. All 8 subjects clearly distinguishable and fully within cells. Educational clarity is crucial. Landscape canvas."
+  },
+  "actions": {
+    "source": "C:\\Users\\SS\\.codex\\generated_images\\01a1d52d-d9a1-70b3-970f-1abb97f6cc21\\exec-0aadc171-a437-48fd-8d9a-8c9197c7e303.png",
+    "columns": 3,
+    "rows": 2,
+    "prompt": "Create ONE sprite atlas for children's English learning game. Strict 3 columns x 2 rows equal cells. Transparent background, NO text NO labels NO grid. Every cell has one centered isolated educational illustration, generous transparent padding, no overlaps across cells. Cute chibi pixel art, thick dark pixel outlines, warm saturated colors, friendly faces, consistent cartoon RPG style. Exact subjects in row-major order: walk (orange kitten walking calmly), run (same kitten sprinting with speed lines), jump (kitten airborne above ground); sit (kitten sitting on stool), stand (kitten upright still), clap (kitten clapping paws with small impact lines). All 6 subjects clearly distinguishable and fully within cells. Educational clarity is crucial. Landscape canvas."
+  },
+  "family": {
+    "source": "C:\\Users\\SS\\.codex\\generated_images\\01a1d52d-d9a1-70b3-970f-1abb97f6cc21\\exec-9ca24dff-b5a1-45b8-9eb4-a7a92a212563.png",
+    "columns": 3,
+    "rows": 2,
+    "prompt": "Create ONE sprite atlas for children's English learning game. Strict 3 columns x 2 rows equal cells. Transparent background, NO text NO labels NO grid. Every cell has one centered isolated educational illustration, generous transparent padding, no overlaps across cells. Cute chibi pixel art, thick dark pixel outlines, warm saturated colors, friendly faces, consistent cartoon RPG style. Exact subjects in row-major order: mum (adult mother cat in pink cardigan), dad (adult father cat in blue cardigan), sister (young girl kitten with bow); brother (young boy kitten with cap), baby (tiny kitten in blanket), family (the whole cat family together). All 6 subjects clearly distinguishable and fully within cells. Educational clarity is crucial. Landscape canvas."
+  },
+  "feelings": {
+    "source": "C:\\Users\\SS\\.codex\\generated_images\\01a1d52d-d9a1-70b3-970f-1abb97f6cc21\\exec-6fc91483-e8fb-4c53-929d-96961545f857.png",
+    "columns": 3,
+    "rows": 2,
+    "prompt": "Create ONE sprite atlas for children's English learning game. Strict 3 columns x 2 rows equal cells. Transparent background, NO text NO labels NO grid. Every cell has one centered isolated educational illustration, generous transparent padding, no overlaps across cells. Cute chibi pixel art, thick dark pixel outlines, warm saturated colors, friendly faces, consistent cartoon RPG style. Exact subjects in row-major order: happy (smiling orange kitten face), sad (tearful kitten face), angry (frowning kitten face); scared (wide eyes frightened kitten), tired (sleepy kitten yawning), hungry (kitten rubbing tummy looking at empty plate). All 6 subjects clearly distinguishable and fully within cells. Educational clarity is crucial. Landscape canvas."
+  },
+  "body": {
+    "source": "C:\\Users\\SS\\.codex\\generated_images\\01a1d52d-d9a1-70b3-970f-1abb97f6cc21\\exec-a07216a9-8d7b-47f1-b902-17c83e27ccdc.png",
+    "columns": 4,
+    "rows": 2,
+    "prompt": "Create ONE sprite atlas for children's English learning game. Strict 4 columns x 2 rows equal cells. Transparent background, NO text NO labels NO grid. Every cell has one centered isolated educational illustration, generous transparent padding, no overlaps across cells. Cute chibi pixel art, thick dark pixel outlines, warm saturated colors, friendly faces, consistent cartoon RPG style. Exact subjects in row-major order: head (whole friendly cat head), eyes (pair of cartoon eyes), ears (pair of cat ears), nose (single pink cat nose); mouth (smiling mouth), hands (pair of mitten-like hands), feet (pair of cartoon feet), arms (pair of cartoon arms). All 8 subjects clearly distinguishable and fully within cells. Educational clarity is crucial. Landscape canvas."
+  },
+  "grounds": {
+    "source": "C:\\Users\\SS\\.codex\\generated_images\\01a1d52d-d9a1-70b3-970f-1abb97f6cc21\\exec-eaaf8c2a-09a4-42f0-9759-c6ce22a81eb1.png",
+    "columns": 4,
+    "rows": 2,
+    "kind": "background",
+    "keys": [
+      "transport",
+      "toys",
+      "clothes",
+      "actions",
+      "family",
+      "feelings",
+      "body",
+      "numbers"
+    ],
+    "prompt": "Create ONE game ground texture atlas, STRICT 4 columns by 2 rows, eight equal square cells, absolutely no gutters, borders, text, characters, objects or perspective. Top-down cute pixel art RPG floor patterns, restrained detail and contrast so characters are visible. Each cell is a separate ground tile, flat overhead view, fills its entire square. Row-major exact cells: 1 transport city blue-gray asphalt with small pale road dashes; 2 toy workshop warm honey parquet with subtle colored paint specks; 3 clothes wardrobe lavender woven carpet; 4 action park green grass with subtle sandy running track flecks; 5 family home warm terracotta checker floor; 6 feelings island pastel pink-lilac cloudlike soft terrain; 7 toy clinic pale mint checker tile floor; 8 counting island golden sand with sparse tiny cyan and coral pebbles. Each cell consistent uniform texture without a centerpiece. Thick pixel-art detailing matching chibi children's RPG. Output landscape 2:1 atlas."
+  },
+  "bosses": {
+    "source": "C:\\Users\\SS\\.codex\\generated_images\\01a1d52d-d9a1-70b3-970f-1abb97f6cc21\\exec-cf409449-1d06-4553-8875-0ff12d836e1d.png",
+    "columns": 4,
+    "rows": 2,
+    "keys": [
+      "boss_transport",
+      "boss_toys",
+      "boss_clothes",
+      "boss_actions",
+      "boss_family",
+      "boss_feelings",
+      "boss_body",
+      "boss_numbers"
+    ],
+    "prompt": "ONE transparent PNG sprite atlas for eight friendly boss characters in children's pixel-art RPG. STRICT 4 columns x 2 rows equal square cells, generous transparent margins, each character entirely inside cell, no labels no text no backdrop. Chibi pixel art, thick dark outlines, big expressive eyes, warm vivid colors, cute non-scary design. EXACT row-major: 1 blue bus conductor creature wearing conductor cap and holding small green flag; 2 teddy bear toy craftsman wearing apron holding wooden block; 3 large round purple cloth giant with colorful buttons and patchwork coat; 4 sporty orange rabbit trainer with headband and whistle; 5 friendly owl family-album keeper holding open book with tiny family portraits; 6 cheerful pastel rainbow cloud creature with little arms; 7 plush bear doctor in white coat with stethoscope; 8 friendly golden owl counting giant wearing royal cape holding an abacus with colorful beads. No written numbers or letters. Distinct strong silhouettes, game-ready transparent sprites, output 2:1 landscape sheet.",
+    "cleanup": "Remove all white background and shadows; preserve all eight sprites and layout, true alpha."
+  },
+  "balloon": {
+    "source": "C:\\Users\\SS\\.codex\\generated_images\\01a1d52d-d9a1-70b3-970f-1abb97f6cc21\\exec-50a5abad-5c32-448f-988f-760a6735c412.png",
+    "columns": 1,
+    "rows": 1,
+    "keys": [
+      "toys_00"
+    ],
+    "prompt": "Single cheerful red balloon with string, chibi pixel art, transparent background."
+  },
+  "nature": {
+    "source": "C:\\Users\\SS\\.codex\\generated_images\\01a1de41-a37a-7193-a212-9eb8eacf4a1a\\exec-d05f517b-3289-4978-9ede-8c213bf0a8e1.png",
+    "columns": 4,
+    "rows": 4,
+    "y_edges": [
+      0,
+      272,
+      543,
+      807,
+      1086
+    ],
+    "keys": [
+      "weather_00",
+      "weather_01",
+      "weather_02",
+      "weather_03",
+      "weather_04",
+      "weather_05",
+      "boss_weather",
+      "bugs_00",
+      "bugs_01",
+      "bugs_02",
+      "bugs_03",
+      "bugs_04",
+      "bugs_05",
+      "bugs_06",
+      "boss_bugs",
+      null
+    ],
+    "prompt": "Create one transparent production sprite sheet for Redbok's Journey, a children's tile-based pixel-art vocabulary RPG. Exact 4 columns by 4 rows equal-size cell layout, no outlines around cells, each sprite centered in its own cell with generous clear gutters, actual transparent background. No text, no frame, no drop shadows outside the sprite. Chunky legible 32-bit pixel art with rich black/palette-color outlines, crisp hard edges, friendly eyes, rounded cute cartoon silhouettes, visual clarity for age five, 3/4 front view. Exact reading order: row 1 a bright golden SUN with rays, single white puffy CLOUD, blue RAIN shower under a small gray cloud, WIND as swirling pale cyan gust with a single leaf. Row 2 a single multicolored arched RAINBOW, a striking yellow lightning zigzag (LIGHTNING), a boss wearing a crown and made from a lavender storm cloud with sunshine and rain accents, an orange and pink butterfly. Row 3 a purple spotted ladybug, a yellow bee, a green grasshopper, a blue dragonfly. Row 4 a green caterpillar, a brown ant, a smiling giant friendly beetle boss with a leafy crown, an empty clear cell. Keep all sprites separate and fully contained within their own cells."
+  },
+  "nature_grounds": {
+    "source": "C:\\Users\\SS\\.codex\\generated_images\\01a1de41-a37a-7193-a212-9eb8eacf4a1a\\exec-fecd0a75-b6b1-44a2-802e-c264cfd99855.png",
+    "columns": 2,
+    "rows": 2,
+    "kind": "background",
+    "keys": [
+      "weather",
+      "bugs",
+      "shapes",
+      null
+    ],
+    "prompt": "Create a production atlas of four seamless-looking orthographic top-down floor textures for a children's 32-bit pixel-art adventure game. Exactly 2x2 equally sized square cells, edge-to-edge texture in each cell without borders, harsh cuts precisely at halfway along each axis. The textures will be sliced into four 512px PNGs. No objects, sprites, text, perspective, horizon, scenery, roads, or landmarks. Each texture must be low contrast so player sprites and the maze walls are legible on top. Upper left: lavender-blue cloud bank made of soft little pixel swirls, dreamy sky floor. Upper right: rich mossy olive green forest floor with faint scattered amber clover and small leaf patterns. Lower left: warm terracotta and muted peach sandstone lab floor with subtle engraved geometric patterns (repeating triangles, squares, round motifs). Lower right: neutral slate floor. Cohesive pixel art, subtle repeating shading, flat lighting."
+  },
+  "shapes_boss": {
+    "source": "C:\\Users\\SS\\.codex\\generated_images\\01a1de41-a37a-7193-a212-9eb8eacf4a1a\\exec-680ff7b1-fd34-496d-89ef-5e8cd591ce7a.png",
+    "columns": 1,
+    "rows": 1,
+    "keys": [
+      "boss_shapes"
+    ],
+    "prompt": "One isolated boss sprite for a children's 32-bit pixel-art vocabulary RPG. Transparent backdrop, full-body centered with large clear margins, no text/no shadow outside sprite. A friendly small round-eyed puzzle guardian formed from clean basic shapes: orange square body, blue triangle shoulders, purple round feet, and a bright gold five-point star in its copper crown. Cheerful and sturdy, crisp chunky game pixels, rich dark plum outlines and warm terracotta-golden highlights. Face forward so shape silhouette reads very clearly at 64 pixels. No other objects or scenery."
+  }
+}

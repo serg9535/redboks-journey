@@ -3,7 +3,7 @@ import { addStars, getRecord, submitRecord } from '../data/progress.js';
 import { COLORS, fitSprite, outlinedTextStyle, textStyle } from '../ui/theme.js';
 import { Button, drawPanel, drawSpeakerIcon } from '../ui/widgets.js';
 import { speak } from '../ui/speech.js';
-import { arenaPlayed } from '../ui/overlay.js';
+import { arenaPlayed, buildOverlay, finishTrial } from '../ui/overlay.js';
 
 const COLS = 7;
 const ROWS = 5;
@@ -27,19 +27,16 @@ export class DictationScene extends Phaser.Scene {
     super('Dictation');
   }
 
-  init() {
+  init({ trial }) {
+    this.trial = trial;
     this.level = 1;
     this.locked = true;
   }
 
   create() {
-    const w = this.scale.width;
-    const h = this.scale.height;
-    this.add.rectangle(0, 0, w, h, COLORS.night, 0.85).setOrigin(0, 0).setInteractive();
-    drawPanel(this.add.graphics(), 12, 10, w - 24, 52, { radius: 16 });
-    this.add.text(32, 36, 'Карта сокровищ', textStyle(26, COLORS.berryShade)).setOrigin(0, 0.5);
-    this.levelText = this.add.text(w / 2 + 40, 36, '', textStyle(20)).setOrigin(0.5);
-    new Button(this, { x: w - 92, y: 36, width: 140, height: 40, label: 'Закрыть', fontSize: 18, variant: 'bad', onClick: () => this.close() });
+    const { score, message } = buildOverlay(this, 'Карта сокровищ', { backgroundAlpha: 0.85 });
+    this.levelText = score;
+    score.setX(this.scale.width / 2 + 40);
 
     drawPanel(this.add.graphics(), GRID.x - 10, GRID.y - 10, COLS * CELL + 20, ROWS * CELL + 20, { fill: 0xf3e2b8, radius: 14 });
     const g = this.add.graphics();
@@ -52,7 +49,7 @@ export class DictationScene extends Phaser.Scene {
     this.player = fitSprite(this.add.image(0, 0, 'redbok_00'), CELL - 6).setDepth(3);
 
     this.chips = this.add.container(0, 0);
-    this.message = this.add.text(GRID.x + (COLS * CELL) / 2, GRID.y + ROWS * CELL + 40, '', outlinedTextStyle(22)).setOrigin(0.5);
+    this.message = message.setPosition(GRID.x + (COLS * CELL) / 2, GRID.y + ROWS * CELL + 40);
 
     const cx = 760;
     const cy = 330;
@@ -126,7 +123,7 @@ export class DictationScene extends Phaser.Scene {
   }
 
   newRound() {
-    const n = this.level + 1;
+    const n = this.trial?.steps ?? this.level + 1;
     const { start, end, cmds } = this.makePath(n);
     this.cmds = cmds;
     this.step = 0;
@@ -135,7 +132,7 @@ export class DictationScene extends Phaser.Scene {
     this.memory = this.level >= MEMORY_FROM;
     this.arrows = this.level <= ARROWS_UNTIL;
     this.setArrows(this.arrows);
-    this.levelText.setText(`Уровень ${this.level}   Рекорд ${getRecord('dictation')}`);
+    this.levelText.setText(this.trial ? `Шаги: ${n}` : `Уровень ${this.level}   Рекорд ${getRecord('dictation')}`);
 
     const p = this.cellCenter(start);
     this.player.setPosition(p.x, p.y);
@@ -222,7 +219,7 @@ export class DictationScene extends Phaser.Scene {
   }
 
   press(dir) {
-    if (this.locked) return;
+    if (this.locked || this.closed) return;
     speak(dir);
     const expected = this.cmds[this.step];
     if (dir !== expected) {
@@ -254,6 +251,7 @@ export class DictationScene extends Phaser.Scene {
 
   win() {
     this.locked = true;
+    if (this.trial) return finishTrial(this);
     const stars = this.memory ? 2 : 1;
     addStars(stars);
     const record = submitRecord('dictation', this.level);
@@ -268,10 +266,6 @@ export class DictationScene extends Phaser.Scene {
     this.time.delayedCall(1500, () => this.newRound());
   }
 
-  close() {
-    this.scene.stop();
-    this.scene.resume('World');
-  }
 }
 
 // Стрелка-треугольник с хвостиком, графикой (без эмодзи/символов шрифта).

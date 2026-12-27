@@ -1,3 +1,4 @@
+import { EXPANSION } from './expansion.js';
 // Словарь по биомам: каждый монстр биома привязан к английскому слову.
 // sprite — имя кадра из public/assets/sprites/<biome>_NN.png (см. manifest.json)
 // ru — русский перевод, показывается опционально (см. src/data/settings.js)
@@ -126,6 +127,8 @@ export const BIOMES = {
     ],
   },
 };
+
+Object.assign(BIOMES, EXPANSION);
 
 // Без дублей: 'rock' и 'bat' встречаются в двух биомах.
 export const ALL_WORDS = [...new Set(Object.values(BIOMES).flatMap((b) => b.words.map((w) => w.word)))];

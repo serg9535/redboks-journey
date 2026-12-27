@@ -12,43 +12,65 @@ export class FogOfWar {
   constructor(scene, layer, layout, visitedTiles = [], radius = VISIBLE_RADIUS) {
     this.scene = scene;
     this.radius = radius;
-    this.tiles = layout.map((rowStr, row) =>
-      [...rowStr].map((_, col) => {
-        const fog = scene.add
-          .rectangle(col * TILE_SIZE + TILE_SIZE / 2, row * TILE_SIZE + TILE_SIZE / 2, TILE_SIZE + 1, TILE_SIZE + 1, COLORS.night, UNSEEN_ALPHA)
-          .setDepth(5);
-        fog.visited = false;
-        layer.add(fog);
-        return fog;
-      })
-    );
+    // Один слой вместо отдельного Phaser-объекта и tween для каждого тайла.
+    this.graphics = scene.add.graphics().setDepth(5);
+    layer.add(this.graphics);
+    this.tiles = layout.map(row => [...row].map(() => ({ alpha: UNSEEN_ALPHA, visited: false })));
+    this.visible = new Set();
     for (const [c, r] of visitedTiles) {
       const fog = this.tiles[r]?.[c];
       if (fog) {
         fog.visited = true;
-        fog.setAlpha(REMEMBERED_ALPHA);
+        fog.alpha = REMEMBERED_ALPHA;
       }
     }
+    this.draw();
+    scene.events.once('shutdown', () => this.fade?.stop());
   }
 
   reveal(col, row, instant = false) {
-    this.tiles.forEach((rowArr, r) =>
-      rowArr.forEach((fog, c) => {
-        const dist = Math.max(Math.abs(c - col), Math.abs(r - row));
-        let alpha;
-        if (dist <= this.radius) {
-          alpha = 0;
-          fog.visited = true;
-        } else if (fog.visited) {
-          alpha = REMEMBERED_ALPHA;
-        } else {
-          return;
-        }
-        if (fog.alpha === alpha) return;
-        if (instant) fog.setAlpha(alpha);
-        else this.scene.tweens.add({ targets: fog, alpha, duration: 220, ease: 'Quad.easeOut' });
-      })
-    );
+    this.fade?.stop();
+    // Завершаем предыдущий переход при быстрых шагах, чтобы не оставались полупрозрачные хвосты.
+    for (const change of this.changes ?? []) change.tile.alpha = change.to;
+    const next = new Set();
+    for (let r = Math.max(0, row - this.radius); r <= Math.min(this.tiles.length - 1, row + this.radius); r++) {
+      for (let c = Math.max(0, col - this.radius); c <= Math.min(this.tiles[r].length - 1, col + this.radius); c++) next.add(`${c},${r}`);
+    }
+    this.changes = [];
+    for (const key of new Set([...this.visible, ...next])) {
+      const [c, r] = key.split(',').map(Number);
+      const tile = this.tiles[r][c];
+      const to = next.has(key) ? 0 : REMEMBERED_ALPHA;
+      if (next.has(key)) tile.visited = true;
+      if (tile.alpha !== to) this.changes.push({ tile, from: tile.alpha, to });
+    }
+    this.visible = next;
+    if (instant) {
+      for (const change of this.changes) change.tile.alpha = change.to;
+      this.draw();
+    } else if (this.changes.length) {
+      this.fade = this.scene.tweens.addCounter({ from: 0, to: 1, duration: 220, ease: 'Quad.easeOut',
+        onUpdate: tween => {
+          const fraction = tween.getValue();
+          for (const change of this.changes) change.tile.alpha = change.from + (change.to - change.from) * fraction;
+          this.draw();
+        },
+      });
+    } else this.draw();
+  }
+
+  draw() {
+    const g = this.graphics.clear();
+    // Соседние клетки одинаковой прозрачности — один прямоугольник.
+    this.tiles.forEach((tiles, row) => {
+      for (let start = 0; start < tiles.length;) {
+        const alpha = tiles[start].alpha;
+        let end = start + 1;
+        while (end < tiles.length && tiles[end].alpha === alpha) end++;
+        if (alpha > 0) g.fillStyle(COLORS.night, alpha).fillRect(start * TILE_SIZE, row * TILE_SIZE, (end - start) * TILE_SIZE, TILE_SIZE);
+        start = end;
+      }
+    });
   }
 
   visitedTiles() {

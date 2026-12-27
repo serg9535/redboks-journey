@@ -14,7 +14,6 @@
         background: #1b1530;
         overflow: hidden;
         font-family: system-ui, sans-serif;
-        touch-action: none;
         overscroll-behavior: none;
         -webkit-user-select: none;
         user-select: none;
@@ -29,6 +28,7 @@
       #app {
         position: fixed;
         inset: 0;
+        top: var(--toolbar-height, 0px);
       }
       #app canvas {
         touch-action: none;
@@ -36,7 +36,46 @@
     </style>
   </head>
   <body>
+    <header class="game-toolbar">
+      <button id="open-game-settings" type="button" aria-haspopup="dialog">Настройки</button>
+      <div id="hero-style" role="group" aria-label="Вид Редбока на карте и в бою" hidden>
+        <button type="button" value="pixel">Пиксели</button>
+        <button type="button" value="model">2.5D</button>
+      </div>
+      <div id="play-time" class="play-time" role="timer" hidden>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 5v5l3 2"/></svg>
+        <span>Осталось</span> <span id="play-time-value"></span>
+      </div>
+    </header>
     <div id="app"></div>
+    <p class="orientation-hint">Поверни телефон боком — кнопки станут крупнее.</p>
+    <dialog id="game-settings" aria-labelledby="game-settings-title">
+      <h1 id="game-settings-title">Настройки</h1>
+      <p id="play-time-expired" hidden>Пора отдохнуть. Взрослый может добавить время или отключить лимит.</p>
+      <form id="parent-pin-form">
+        <label for="parent-pin">Пароль</label>
+        <div class="settings-actions">
+          <input id="parent-pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required>
+          <button type="submit" class="settings-primary">Открыть</button>
+        </div>
+        <p id="parent-pin-error" role="alert" hidden>Неверный пароль</p>
+      </form>
+      <section id="parent-controls" hidden>
+        <label class="developer-setting">
+          <input id="developer-mode" type="checkbox">
+          Режим разработчика
+        </label>
+        <form id="play-timer-form">
+          <label for="play-timer-minutes">Лимит игры, минут</label>
+          <div class="settings-actions">
+            <input id="play-timer-minutes" type="number" inputmode="numeric" min="1" step="1" required>
+            <button type="submit" class="settings-primary">Запустить таймер</button>
+            <button id="disable-play-timer" type="button">Отключить лимит</button>
+          </div>
+        </form>
+      </section>
+      <button id="close-game-settings" type="button">Закрыть</button>
+    </dialog>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

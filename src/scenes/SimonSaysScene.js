@@ -1,8 +1,8 @@
 import Phaser from 'phaser';
 import { addStars, getRecord, submitRecord } from '../data/progress.js';
 import { COLORS, fitSprite, outlinedTextStyle } from '../ui/theme.js';
-import { Button, drawSpeakerIcon } from '../ui/widgets.js';
-import { speak } from '../ui/speech.js';
+import { Button } from '../ui/widgets.js';
+import { canSpeak, speak } from '../ui/speech.js';
 import { againButton, arenaPlayed, buildOverlay } from '../ui/overlay.js';
 
 // Команды «телом»: ребёнок выполняет их вживую, вне экрана.
@@ -38,15 +38,14 @@ export class SimonSaysScene extends Phaser.Scene {
     this.simon = fitSprite(this.add.image(this.w / 2, 230, 'redbok_00'), 170);
     this.cmdText = this.add.text(this.w / 2, 360, '', outlinedTextStyle(36, COLORS.sun, { align: 'center', wordWrap: { width: 820 } })).setOrigin(0.5);
     this.ruText = this.add.text(this.w / 2, 405, '', outlinedTextStyle(20)).setOrigin(0.5);
-    new Button(this, {
-      x: this.w / 2 + 330,
-      y: 230,
-      width: 90,
-      height: 60,
-      variant: 'info',
-      icon: (g, cx, cy, color) => drawSpeakerIcon(g, cx, cy, color, 26),
-      onClick: () => this.say(),
-    });
+    if (canSpeak) {
+      this.commandButtons = [
+        new Button(this, { x: this.w / 2 + 328, y: 210, width: 168, height: 50, label: 'По-английски', fontSize: 17, variant: 'info',
+          onClick: () => this.say() }),
+        new Button(this, { x: this.w / 2 + 328, y: 270, width: 168, height: 50, label: 'По-русски', fontSize: 17,
+          onClick: () => speak(this.ruText.text, 'ru-RU') }),
+      ];
+    }
     this.didBtn = new Button(this, { x: this.w / 2 - 150, y: 490, width: 260, height: 74, label: 'Сделал!', fontSize: 28, variant: 'good', onClick: () => this.answer(true) });
     this.stayBtn = new Button(this, { x: this.w / 2 + 150, y: 490, width: 260, height: 74, label: 'Стою!', fontSize: 28, variant: 'info', onClick: () => this.answer(false) });
     this.again = againButton(this, () => this.start());
@@ -55,6 +54,7 @@ export class SimonSaysScene extends Phaser.Scene {
 
   start() {
     this.again.setVisible(false);
+    this.commandButtons?.forEach((button) => button.setVisible(true));
     this.round = 0;
     this.points = 0;
     this.next();
@@ -71,7 +71,7 @@ export class SimonSaysScene extends Phaser.Scene {
     this.cmd = Phaser.Utils.Array.GetRandom(COMMANDS);
     this.simonSays = Math.random() < SIMON_CHANCE;
     this.cmdText.setText(`${this.simonSays ? 'Simon says: ' : ''}${this.cmd.en}!`.toUpperCase());
-    this.ruText.setText(this.cmd.ru);
+    this.ruText.setText(this.simonSays ? `Саймон говорит: ${this.cmd.ru}!` : `${this.cmd.ru}!`);
     this.simon.setTexture(this.simonSays ? 'redbok_10' : 'redbok_00');
     fitSprite(this.simon, 170);
     this.tweens.add({ targets: this.simon, y: 215, duration: 200, yoyo: true });
@@ -102,6 +102,7 @@ export class SimonSaysScene extends Phaser.Scene {
     arenaPlayed();
     this.cmdText.setText('Отличная зарядка!');
     this.ruText.setText('');
+    this.commandButtons?.forEach((button) => button.setVisible(false));
     this.didBtn.setEnabled(false);
     this.stayBtn.setEnabled(false);
     this.score.setText(`Верно ${this.points}/${ROUNDS}${record ? ' — новый рекорд!' : ''}   +${stars} ★`);
