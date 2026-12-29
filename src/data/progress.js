@@ -26,6 +26,7 @@ const KEYS = {
   storyBook: 'redbok_story_book',
   forestRpg: 'redbok_forest_rpg',
   wordQuest: 'redbok_word_quest',
+  worldClock: 'redbok_world_clock',
   breakfast: 'redbok_breakfast',
   rehearsed: 'redbok_rehearsed',
   learning: 'redbok_learning',
@@ -112,6 +113,8 @@ export const countOpenedChests = (biomeKey) => [...readSet(KEYS.chests)].filter(
 export const getDefeatedBosses = () => readSet(KEYS.bosses);
 export const getBossEncounters = () => new Set([...readSet(KEYS.storyBook), ...getDefeatedBosses()]);
 export const markBossEncounter = key => addToSet(KEYS.storyBook, key);
+export const getWorldClock = () => read(KEYS.worldClock, 0);
+export const saveWorldClock = value => write(KEYS.worldClock, value);
 export const getWordQuest = () => read(KEYS.wordQuest, null);
 export const saveWordQuest = state => write(KEYS.wordQuest, state);
 export const getForestRpg = () => read(KEYS.forestRpg, {});

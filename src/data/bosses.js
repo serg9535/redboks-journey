@@ -36,6 +36,7 @@ export const BIOME_BOSS_PLANS = {
  clothes: ['theme','word','theme','ear','theme'], actions: ['theme','theme','ear','theme','word'],
  family: ['theme','ear','theme','word','theme'], feelings: ['theme','theme','ear','theme','word'],
  body: ['theme','ear','theme','word','theme'], numbers: ['count','ear','count','ear','count'],
+ time: ['ear','word','theme','ear','word'],
  weather: ['theme', 'word', 'ear', 'theme', 'word'],
  bugs: ['word', 'ear', 'theme', 'ear', 'word'],
  shapes: ['theme', 'ear', 'word', 'theme', 'ear'],

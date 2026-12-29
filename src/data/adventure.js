@@ -2,7 +2,7 @@ import { getDefeatedBosses } from './progress.js';
 import { getDevMode, getPlayMode } from './settings.js';
 
 const LOCATION_REQUIREMENTS = {
-  desert: 1, farm: 1, colors: 1, home: 1, weather: 1,
+  desert: 1, farm: 1, colors: 1, home: 1, weather: 1, time: 1,
   cave: 2, ocean: 2, food: 2, winter: 2, toys: 2, bugs: 2,
   robots: 3, transport: 3, clothes: 3, actions: 3, family: 3,
   feelings: 3, body: 3, numbers: 3, shapes: 3,
@@ -36,7 +36,7 @@ const TRIALS = {
   transport: [ROUTE, MEMORY], toys: [MEMORY, PHRASE], clothes: [LOGIC, PHRASE],
   actions: [ROUTE, PHRASE], family: [MEMORY, PHRASE], feelings: [LOGIC, MEMORY],
   body: [MEMORY, LOGIC], numbers: [PHRASE, MEMORY],
-  weather: [ROUTE, MEMORY], bugs: [MEMORY, LOGIC], shapes: [LOGIC, PHRASE],
+  weather: [ROUTE, MEMORY], time: [PHRASE, MEMORY], bugs: [MEMORY, LOGIC], shapes: [LOGIC, PHRASE],
 };
 
 export function encounterTrial(location, variant, monster, boss) {

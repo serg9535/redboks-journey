@@ -49,6 +49,7 @@ import { findPath } from '../world/pathfinding.js';
 import { patrolStep, tileDistance, tileKey } from '../world/patrol.js';
 import { drawHouseEntrance, drawHouseFloor, placeHouseFurniture } from '../world/house.js';
 import { addShadow, drawBackground, drawWalls } from '../world/renderMap.js';
+import { createWorldSky } from '../world/WorldSky.js';
 import { WorldCamera, MAX_ZOOM } from '../world/WorldCamera.js';
 import { MapGestures } from '../world/MapGestures.js';
 import { secretPassage } from '../data/secrets.js';
@@ -182,6 +183,7 @@ export class WorldScene extends Phaser.Scene {
 
     this.setupCameras(mapW, mapH);
     this.createHud();
+    this.worldSky = createWorldSky(this,mapW,mapH);
     this.createZoomControls();
     this.saveJourney();
 
@@ -756,8 +758,9 @@ export class WorldScene extends Phaser.Scene {
     this.progressText.setText(`${learned}/${words.length}`);
   }
 
-  update() {
+  update(_time, delta) {
     if (this.waitingForArt) return;
+    if (!this.modalOpen) this.worldSky?.tick(delta);
     this.updatePinchZoom();
     if (this.boss?.crown) placeHat(this.boss.crown, this.boss.image);
     if (this.isMoving || this.modalOpen) return;

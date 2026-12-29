@@ -45,6 +45,10 @@ export const EXPANSION = {
     ['butterfly', 'бабочка'], ['ladybug', 'божья коровка'], ['bee', 'пчела'],
     ['grasshopper', 'кузнечик'], ['dragonfly', 'стрекоза'], ['caterpillar', 'гусеница'], ['ant', 'муравей'],
   ], 'Жук Листовик', 'Найди друзей Жука Листовика среди травы и цветов.'),
+  time: biome('time', 'Роща времени', [
+    ['clock','часы'], ['watch','наручные часы'], ['hourglass','песочные часы'], ['calendar','календарь'],
+    ['morning','утро'], ['afternoon','день'], ['evening','вечер'], ['night','ночь'],
+  ], 'Хранитель времени', 'Помоги Хранителю времени собрать потерянные части дня.'),
   shapes: biome('shapes', 'Храм фигур', [
     ['circle', 'круг'], ['square', 'квадрат'], ['triangle', 'треугольник'],
     ['rectangle', 'прямоугольник'], ['star', 'звезда'], ['heart', 'сердце'],
@@ -65,5 +69,6 @@ export const EXPANSION_PALETTES = {
   numbers: [0x3b88a4, 0x8ed2df, 0x2b5f79, 0x183747, 0xffd978],
   weather: [0x6577b8, 0xaab8ea, 0x465581, 0x252942, 0xffe780],
   bugs: [0x627d34, 0xacbf62, 0x415321, 0x253019, 0xe9ac4f],
+  time: [0x72658e,0xb0a1d1,0x51436f,0x302945,0xffdb80],
   shapes: [0xa35b48, 0xe7a783, 0x713c35, 0x44292f, 0xffdb80],
 };
