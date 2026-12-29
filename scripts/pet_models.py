@@ -44,7 +44,7 @@ class Studio:
         color = rgb*diffuse[:, None] + (rim*48+14*light.clip(0)**7)[:, None]
         self.rgba[box][keep] = np.column_stack((color.clip(0, 255), np.full(len(nx), 255)))
 
-    def finish(self):
+    def finish(self, size=SIZE):
         # Screen-space contact shading around the feet, chin, ears and muzzle.
         occlusion = np.zeros_like(self.z)
         for radius in (4, 12, 26):
@@ -56,7 +56,7 @@ class Studio:
         contour = Image.new('RGBA', image.size, '#633843')
         contour.putalpha(image.getchannel('A').filter(ImageFilter.MaxFilter(9)))
         contour.alpha_composite(image)
-        return contour.resize((SIZE, SIZE), Image.Resampling.LANCZOS)
+        return contour.resize((size, size), Image.Resampling.LANCZOS)
 
 
 def model(kind, angle):

@@ -12,6 +12,10 @@ const skies = {
   desert: [[134, 78, 70], [255, 232, 175], .96],
   winter: [[65, 103, 151], [243, 253, 255], 1],
   cave:   [[9, 8, 24], [61, 58, 103], .68],
+  ocean:  [[14, 69, 108], [173, 255, 233], 1],
+  farm:   [[69, 86, 59], [255, 241, 175], 1],
+  robots: [[33, 39, 77], [173, 234, 255], 1],
+  colors: [[85, 54, 133], [255, 222, 235], 1],
 };
 const clamp = t => Math.max(0, Math.min(1, t));
 const smooth = t => t*t*(3-2*t);
@@ -32,6 +36,21 @@ function cloud(x, y, seed) {
   const u = x + drift*.68, v = y*1.35 + drift*.49;
   return .41*noise(x*.36, y*.52, seed, 52) + .32*noise(u, v, seed, 53)
     + .19*noise(u*2.1, v*2.1, seed, 54) + .08*noise(u*4.3, v*4.3, seed, 55);
+}
+
+// Noise is independent of palette, sight and exploration. Keep only the last
+// immutable plane (90 KiB) for re-entry after battles. Never cache fog or RGBA.
+let lastClouds;
+function cloudPlane(width, height, variant) {
+  if (lastClouds?.width === width && lastClouds.height === height && lastClouds.variant === variant) {
+    return lastClouds.data;
+  }
+  const data = new Uint8Array(width*height);
+  for (let y=0; y<height; y++) for (let x=0; x<width; x++) {
+    data[y*width+x] = Math.round(255*cloud((x+.5)/TEXELS, (y+.5)/TEXELS, variant));
+  }
+  lastClouds = {width,height,variant,data};
+  return data;
 }
 
 // Only pull denser fog into clearer cells. At a shared edge both texels
@@ -55,9 +74,13 @@ export function createMistField(key, variant, fog, pixels) {
   const {tiles} = fog;
   const rows = tiles.length, cols = tiles[0].length;
   const width = cols*TEXELS, height = rows*TEXELS;
-  const clouds = new Uint8Array(width*height);
-  for (let y=0; y<height; y++) for (let x=0; x<width; x++) {
-    clouds[y*width+x] = Math.round(255*cloud((x+.5)/TEXELS, (y+.5)/TEXELS, variant));
+  const clouds = cloudPlane(width,height,variant);
+  // In wholly unexplored neighbourhoods both blur channels are one.
+  // Only scattered light varies, with exactly 256 possible input values.
+  const bank = new Uint8ClampedArray(256*3);
+  for (let i=0; i<256; i++) {
+    const light = clamp(.37 + .95*(i/255-.5));
+    for (let k=0; k<3; k++) bank[i*3+k] = mix(shade[k],sun[k],light);
   }
   const previous = new Float64Array(rows*cols).fill(-1);
   const dirty = new Set();
@@ -74,8 +97,23 @@ export function createMistField(key, variant, fog, pixels) {
   function paint(c,r) {
     // Separate memory from deep fog so rounding the opening does not
     // turn an explored trail opaque. Reuse horizontal sums for all rows.
+    let opaque = true;
+    for (let j=0; j<5; j++) for (let i=0; i<5; i++) {
+      const value = density(c+i-2,r+j-2);
+      cells[j*5+i] = value;
+      if (value !== 1) opaque = false;
+    }
+    if (opaque) {
+      for (let y=0; y<TEXELS; y++) for (let x=0; x<TEXELS; x++) {
+        const p = (r*TEXELS+y)*width + c*TEXELS+x, color = clouds[p]*3;
+        pixels[p*4] = bank[color];
+        pixels[p*4+1] = bank[color+1];
+        pixels[p*4+2] = bank[color+2];
+        pixels[p*4+3] = 255;
+      }
+      return;
+    }
     for (let j=0; j<5; j++) {
-      for (let i=0; i<5; i++) cells[j*5+i] = density(c+i-2,r+j-2);
       for (let x=0; x<TEXELS; x++) {
         let m = 0, u = 0;
         for (let i=0; i<5; i++) {

@@ -7,6 +7,10 @@ export const BIOME_ART = {
   desert: { edge: 0x743c32, colors: [0xd87545, 0xf39b50, 0xffc270, 0xb35935, 0x98472e, 0xe7a55c, 0xffda8b, 0xffdf9a] },
   cave:   { edge: 0x19152f, colors: [0x262241, 0x403465, 0x7262a1, 0x29234a, 0x18152c, 0x403c69, 0x635e90, 0x706b9c] },
   winter: { edge: 0x345785, colors: [0x538abb, 0x81badc, 0xedfcff, 0x62a0d4, 0x315e99, 0x85bce5, 0xceeaff, 0xeffaff] },
+  ocean:  { edge: 0x154564, colors: [0x176687, 0x219ca6, 0x97ffdf, 0x167791, 0x165577, 0x51bfc9, 0x96ebe1, 0xcdf9db] },
+  farm:   { edge: 0x44583b, colors: [0x688743, 0x99b941, 0xd7e973, 0x8c6339, 0x67452e, 0xd39651, 0xf8d486, 0xffe6a3] },
+  robots: { edge: 0x203550, colors: [0x344263, 0x50688a, 0x8df5f4, 0x2d4565, 0x172b44, 0x6894b1, 0xb9d7e5, 0xd7e7ec] },
+  colors: { edge: 0x563879, colors: [0x8462bd, 0xb482db, 0xffcdf3, 0x9356ad, 0x633f95, 0xcb92d0, 0xffdae5, 0xfff0e2] },
 };
 
 export const density = .75;
@@ -102,23 +106,28 @@ export function paintBiome(plan, pixels) {
   const corners = makeCorners();
   const wall = (c,r) => walls[r]?.[c] ?? true;
   const half = size/2;
-  const wave = Array.from({length:w}, (_, x) => Math.sin(x*.117) + 1.4*Math.sin(x*.039));
-  const light = Array.from({length:w+h*2}, (_, i) => 6*Math.sin(i*.027) + 3*Math.sin(i*.063));
-  const ripple = Array.from({length:h+64}, (_, i) => Math.sin(i*.49));
-  walls.forEach((line, r) => line.forEach((blocked, c) => {
+  // Keep the original double precision. Compute grain shifts per column
+  // and wind drift per row instead of repeating them across the texture.
+  const wave = Float64Array.from({length:w}, (_, x) => Math.sin(x*.117) + 1.4*Math.sin(x*.039));
+  const light = Float64Array.from({length:w+h*2}, (_, i) => 6*Math.sin(i*.027) + 3*Math.sin(i*.063));
+  const ripple = Float64Array.from({length:h+64}, (_, i) => Math.sin(i*.49)*(key === 'desert' ? 3 : 1));
+  const shift = Int8Array.from(wave, value => Math.round(value*2));
+  const breeze = Float64Array.from({length:h}, (_, y) => Math.cos(y*.14) + .55*Math.sin(y*.32));
+  for (let r=0; r<walls.length; r++) for (let c=0; c<walls[r].length; c++) {
+    const blocked = walls[r][c];
     for (const dx of [-1,1]) for (const dy of [-1,1]) {
       const bits = +blocked + 2*wall(c+dx,r) + 4*wall(c,r+dy) + 8*wall(c+dx,r+dy);
       const field = corners[bits + (dy === 1 ? 16 : 0)];
+      const start = c*size + (dx < 0 ? 0 : size-1);
       for (let j=0; j<half; j++) {
         const y = r*size + (dy < 0 ? j : size-1-j);
-        const drift = Math.cos(y*.14) + .55*Math.sin(y*.32);
+        const drift = breeze[y];
         for (let i=0; i<half; i++) {
-          const x = c*size + (dx < 0 ? i : size-1-i);
+          const x = start-dx*i;
           const wind = wave[x] + drift;
           const d = field[j*half+i] + wind*.63;
           const index = 3*Math.max(0, Math.min(2*midpoint, Math.round(d*precision)+midpoint));
-          const grain = ripple[y+32+Math.round(wave[x]*2)];
-          const sun = light[x+2*y] + wind*1.6 + grain*(key === 'desert' ? 3 : 1);
+          const sun = light[x+2*y] + wind*1.6 + ripple[y+32+shift[x]];
           const k = (y*w+x)*4;
           pixels[k] = colors[index]+sun;
           pixels[k+1] = colors[index+1]+sun;
@@ -127,7 +136,7 @@ export function paintBiome(plan, pixels) {
         }
       }
     }
-  }));
+  }
 
   function tint(cx,cy,rx,ry,red,green,blue) {
     for (let j=Math.max(0,Math.floor((cy-ry)*density)); j<Math.min(h,(cy+ry)*density); j++) {

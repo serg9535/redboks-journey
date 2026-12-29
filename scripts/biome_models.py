@@ -222,7 +222,7 @@ def surface(name, index):
     return tile
 
 
-def pack(name, draw):
+def pack(name, draw, floor=surface):
     atlas = Image.new('RGBA', (512, 800))
     for i in range(16):
         model = Clay()
@@ -234,7 +234,7 @@ def pack(name, draw):
         assert l > 0 and t > 0 and r < 128 and b < 160, (name, i, tile.getbbox())
         atlas.paste(tile, (128*(i % 4), 160*(i//4)))
     for i in range(4):
-        atlas.paste(surface(name, i), (128*i, 640))
+        atlas.paste(floor(name, i), (128*i, 640))
     path = OUT / (name+'.webp')
     atlas.save(path, quality=94, method=6)
     print(path, path.stat().st_size)

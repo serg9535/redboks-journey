@@ -19,6 +19,10 @@ const fixtures = [
   ['desert', 2002, [23,12,18,9,13,14,23,11]],
   ['cave',   3003, [14,19,29,28,35,34,8,13,20]],
   ['winter', 9009, [19,17,13,30,23,24,18,23]],
+  ['ocean',  4004, [12,25,31,35,22,31,16,25]],
+  ['robots', 5005, [12,10,21,12,27,12,11,9]],
+  ['farm',   6006, [24,28,21,13,37,27,28,33]],
+  ['colors', 7007, [24,20,26,16,13,8,25,15]],
 ];
 
 test.beforeEach(() => {
@@ -45,6 +49,8 @@ function setup(key) {
   scene.fog = new FogOfWar(scene, scene.worldLayer, layout, [], scene.sightRadius());
   scene.fog.reveal(scene.playerTile.col, scene.playerTile.row, true);
   const file = readFileSync('public/assets/map-2.5d/'+key+'.webp');
+  assert.ok(file.length <= 64*1024);
+  assert.equal(file[20] & 16,16); // VP8X alpha flag
   assert.equal(file.toString('ascii',12,16),'VP8X');
   const width = file.readUIntLE(24,3)+1, height = file.readUIntLE(27,3)+1;
   assert.deepEqual([width,height],[512,800]);
@@ -81,6 +87,10 @@ for (const [key,seed,distances] of fixtures) {
       const doors = secret ? [secret.door] : [];
       const plan = biomePlan(key,layout,variant,doors);
       assert.deepEqual(map,original);
+      assert.deepEqual([plan.width,plan.height,density],[1536,960,.75]);
+      assert.deepEqual(plan,biomePlan(key,layout,variant,doors));
+      assert.deepEqual(plan.walls, layout.map((line,r) => [...line].map((cell,c) =>
+        cell === '#' && !(secret?.door.col === c && secret.door.row === r))));
       const targets = [...map.monsterTiles,...map.chestTiles];
       const routes = targets.map(t => findPath(layout,map.playerStart,t));
       if (!variant) assert.deepEqual(routes.map(path => path.length),distances);
@@ -231,7 +241,7 @@ test('cave retains radii, memory and unseen cells in both styles', () => {
 });
 
 test('other locations, missing atlases and incomplete sheets keep the original map', () => {
-  for (const locationKey of ['forest','village','ocean','arena']) {
+  for (const locationKey of ['forest','village','food','arena']) {
     loadBiomeView({locationKey});
     installBiomeView({locationKey});
   }
@@ -245,6 +255,41 @@ test('other locations, missing atlases and incomplete sheets keep the original m
   assert.equal(scene.mapBackground.visible,true);
   assert.equal(scene.walls.visible,true);
   assert.equal(scene.uploads,0);
+});
+
+test('new model maps retain exact sight, memory and collision at every cell along a route', () => {
+  for (const key of ['ocean','robots','farm','colors']) {
+    const scene = setup(key);
+    const {fog,layout,location:{map}} = scene;
+    const original = secretPassage(map.layout).layout;
+    const visited = new Set();
+    assert.equal(fog.radius,2);
+    scene.game.useModel = true;
+    installBiomeView(scene,0);
+    for (const {col,row} of [map.playerStart,...findPath(original,map.playerStart,map.monsterTiles[0])]) {
+      fog.reveal(col,row,true);
+      const visible = new Set();
+      original.forEach((line,r) => [...line].forEach((_,c) => {
+        if (Math.max(Math.abs(c-col),Math.abs(r-row)) <= 2) {
+          visible.add(c+','+r);
+          visited.add(c+','+r);
+        }
+      }));
+      for (const enabled of [false,true]) {
+        scene.game.useModel = enabled;
+        scene.events.emit('postupdate');
+        assert.deepEqual(fog.visible,visible);
+        assert.deepEqual(new Set(fog.visitedTiles().map(pair=>pair.join())),visited);
+        assert.deepEqual(scene.layout,original);
+        assert.equal(scene.layout,layout);
+        fog.tiles.forEach((line,r) => line.forEach((tile,c) => {
+          const id = c+','+r;
+          assert.equal(tile.alpha,visible.has(id) ? 0 : visited.has(id) ? .5 : .9);
+        }));
+      }
+    }
+    scene.events.emit('shutdown');
+  }
 });
 
 test('unavailable terrain canvas does not disable original walls or fog', () => {

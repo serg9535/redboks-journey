@@ -1,0 +1,80 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { register } from 'node:module';
+import { BIOMES } from '../src/data/vocab.js';
+import { characterArt, characterFrameSize, characterFrameCount, characterKey } from '../src/ui/characterArt.js';
+import { fitSprite } from '../src/ui/theme.js';
+
+register('./helpers/sceneLoader.mjs', import.meta.url);
+const { WorldScene } = await import('../src/scenes/WorldScene.js');
+const { BattleScene } = await import('../src/scenes/BattleScene.js');
+
+const targets = { farm_02:'cow', ocean_01:'crab', robots_00:'robot' };
+const size = image => Math.round(image.width*image.scaleX);
+
+test('island models use compact four-view sheets and preserve vocabulary and missing-art fallback', () => {
+  for (const [sprite,word] of Object.entries(targets)) {
+    const entry = BIOMES[sprite.split('_')[0]].words.find(e=>e.sprite===sprite);
+    assert.equal(entry.word,word);
+    const file = readFileSync('public/assets/characters-2.5d/'+word+'.webp');
+    assert.equal(file.toString('ascii',12,16),'VP8X');
+    assert.equal(file[20] & 16,16);
+    assert.ok(file.length <= 60*1024);
+    assert.equal(characterFrameSize(word),224);
+    assert.equal(characterFrameCount(word),4);
+    assert.deepEqual([file.readUIntLE(24,3)+1,file.readUIntLE(27,3)+1],[896,224]);
+    const front = {exists:()=>true,get:()=>({has:i=>i===0})};
+    assert.deepEqual(characterArt(front,true,sprite,'right'),{key:characterKey(word),frame:0});
+    assert.deepEqual(characterArt({exists:()=>false},true,sprite),{key:sprite,frame:undefined});
+  }
+  for (const {sprite} of BIOMES.colors.words) {
+    assert.equal(characterArt({exists:()=>true},true,sprite).key,sprite);
+  }
+});
+
+test('island encounters face the hero without double flips and preserve patrol and user scale', () => {
+  for (const [sprite,word] of Object.entries(targets)) {
+    const world = new WorldScene();
+    Object.assign(world,{worldLayer:{add(){}}, characterScales:{monster:1.5}, npcs:[],
+      updatePinchZoom(){}, modalOpen:true});
+    const tile = {col:5,row:6};
+    const monster = world.placeCharacter(sprite,tile,false);
+    const {image} = monster;
+    world.monsters = [{...monster,entry:{sprite},pixelFlip:true}];
+    for (const [col,row,frame] of [[5,7,0],[4,6,1],[5,5,2],[6,6,3]]) {
+      world.playerTile = {col,row};
+      for (const enabled of [true,false]) {
+        world.game.useModel = enabled;
+        world.update(0,16);
+        assert.equal(image.texture.key,enabled ? characterKey(word) : sprite);
+        assert.equal(image.flipX,!enabled);
+        if (enabled) assert.equal(image.frame.name,frame);
+        assert.deepEqual([image.x,image.y,size(image)],[264,312,87]);
+        assert.deepEqual(tile,{col:5,row:6});
+      }
+    }
+  }
+});
+
+test('battle target and picture choice keep their original word, source and size across toggles', () => {
+  const battle = new BattleScene();
+  Object.assign(battle,{refreshBattleArena(){}, petIcons:[], propIcons:[]});
+  const card = battle.createCard();
+  const [picture] = battle.images;
+  battle.cardChoices = [card];
+  for (const [sprite,word] of Object.entries(targets)) {
+    const entry = BIOMES[sprite.split('_')[0]].words.find(e=>e.sprite===sprite);
+    card.setEntry(entry);
+    battle.monsterSprite = sprite;
+    battle.monster = fitSprite(battle.add.image(600,180,sprite),250);
+    for (const enabled of [true,false,true]) {
+      battle.game.useModel = enabled;
+      battle.update(0,16);
+      const key = enabled ? characterKey(word) : sprite;
+      assert.deepEqual([card.key,card.source,card.enabled],[word,sprite,true]);
+      assert.deepEqual([picture.texture.key,size(picture)],[key,100]);
+      assert.deepEqual([battle.monster.texture.key,size(battle.monster)],[key,250]);
+    }
+  }
+});

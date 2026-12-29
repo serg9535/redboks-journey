@@ -39,9 +39,9 @@ function checkCoverage(fog, mask) {
   }));
 }
 
-test('all four palettes have opaque textured banks, a feathered interior and clear interaction space', () => {
+test('all eight palettes have opaque textured banks, a feathered interior and clear interaction space', () => {
   const colors = new Set();
-  for (const key of ['forest','desert','winter','cave']) {
+  for (const key of ['forest','desert','winter','cave','ocean','farm','robots','colors']) {
     const {fog} = setup();
     const mask = field(key,fog);
     checkCoverage(fog,mask);
@@ -54,7 +54,7 @@ test('all four palettes have opaque textured banks, a feathered interior and cle
     if (key==='cave') assert.ok(Math.max(...red)<55);
     colors.add(mask.data.slice(0,3).join());
   }
-  assert.equal(colors.size,4);
+  assert.equal(colors.size,8);
 });
 
 test('interrupted movement keeps exact memory, cannot thin the old alpha and only repaints local changes', () => {
@@ -78,6 +78,30 @@ test('interrupted movement keeps exact memory, cannot thin the old alpha and onl
   assert.deepEqual(mask.data,field('forest',fog).data);
   assert.notDeepEqual(mask.data,field('forest',fog,1).data);
   assert.deepEqual(fog.visitedTiles(),visited);
+});
+
+test('reusing cloud noise never shares exploration, palette or a previous layout stride', () => {
+  const first = setup().fog;
+  const ocean = field('ocean',first,4);
+  const original = ocean.data.slice();
+  first.reveal(18,9,true);
+  ocean.update();
+  assert.notDeepEqual(ocean.data,original);
+  const second = setup().fog;
+  const farm = field('farm',second,4);
+  assert.notDeepEqual(farm.data,original);
+  assert.deepEqual(field('ocean',second,4).data,original);
+  // End two rows before the first revealed cell to exclude its blur halo.
+  const small = {radius:2,tiles:second.tiles.slice(0,5).map(row=>row.slice(0,11))};
+  const crop = new Uint8ClampedArray(11*5*T*T*4);
+  assert.equal(createMistField('ocean',4,small,crop)(),55);
+  for (let y=0; y<5*T; y++) {
+    const from = y*32*T*4;
+    assert.deepEqual(crop.slice(y*11*T*4,(y+1)*11*T*4),original.slice(from,from+11*T*4));
+  }
+  assert.notDeepEqual(field('ocean',second,5).data,original);
+  assert.deepEqual(field('ocean',second,4).data,original);
+  assert.deepEqual(ocean.data,field('ocean',first,4).data);
 });
 
 test('cave reacts to torch, chick and shrinking sight without stale transparent pixels', () => {

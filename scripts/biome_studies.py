@@ -13,6 +13,9 @@ EXPORT = """
 import { getLocation } from './src/data/locations.js';
 import { secretPassage } from './src/data/secrets.js';
 import { BIOME_ART, biomePlan, paintBiome, density } from './src/world/biomePlan.js';
+import { FogOfWar } from './src/world/FogOfWar.js';
+import { createMistField, TEXELS } from './src/world/atmosphericMist.js';
+import { CHARACTER_MODELS } from './src/ui/characterArt.js';
 const key = process.argv[1];
 const {map, words} = getLocation(key,0);
 const {layout,door} = secretPassage(map.layout);
@@ -20,7 +23,14 @@ const plan = biomePlan(key,layout,0,[door]);
 const {props,width,height} = plan;
 const pixels = new Uint8ClampedArray(width*height*4*density**2);
 paintBiome(plan,pixels);
+const g = {setDepth(){return g},clear(){return g},fillStyle(){return g},fillRect(){}};
+const fog = new FogOfWar({add:{graphics:()=>g},events:{once(){}}},{add(){}},layout,[],key==='cave'?1:2);
+fog.reveal(map.playerStart.col,map.playerStart.row,true);
+const size = [layout[0].length*TEXELS,layout.length*TEXELS];
+const mask = new Uint8ClampedArray(size[0]*size[1]*4);
+createMistField(key,0,fog,mask)();
 console.log(JSON.stringify({map,words,props,width,height,density,edge:BIOME_ART[key].edge,
+                            walls:plan.walls,size,mist:Buffer.from(mask).toString('base64'),models:CHARACTER_MODELS,
                             rgba:Buffer.from(pixels).toString('base64')}));
 """
 
@@ -30,7 +40,7 @@ def frame(sheet, index):
     return sheet.crop((x, y, x+128, y+160))
 
 
-def compose(key):
+def compose(key, with_mist=False):
     data = json.loads(subprocess.check_output(['node', '--input-type=module', '-e', EXPORT, key]))
     w, h, d = data['width'], data['height'], data['density']
     ground = Image.frombytes('RGBA', (round(w*d), round(h*d)), base64.b64decode(data['rgba']))
@@ -45,9 +55,9 @@ def compose(key):
         if not floor:
             mask.paste(255, at + (at[0]+tile.width, at[1]+tile.height), tile.getchannel('A'))
     m = data['map']
-    for r, line in enumerate(m['layout']):
-        for c, cell in enumerate(line):
-            if cell == '.':
+    for r, line in enumerate(data['walls']):
+        for c, blocked in enumerate(line):
+            if not blocked:
                 x, y = round((48*c+24)*d), round((48*r+24)*d)
                 assert mask.crop((x-8, y-8, x+8, y+8)).getextrema()[1] < 16, (key, c, r)
     art = ground.resize((w, h), Image.Resampling.LANCZOS)
@@ -62,11 +72,20 @@ def compose(key):
         art.alpha_composite(sprite, (x-sprite.width//2, round(y+offset-sprite.height/2)))
 
     for tile, word in zip(m['monsterTiles'], data['words']):
-        actor(tile, Image.open(ASSETS / 'sprites' / (word['sprite']+'.png')).convert('RGBA'), 58)
+        name = data['models'].get(word['sprite'])
+        if with_mist and name:
+            strip = Image.open(ASSETS / 'characters-2.5d' / (name+'.webp'))
+            sprite = strip.crop((0, 0, strip.height, strip.height))
+        else:
+            sprite = Image.open(ASSETS / 'sprites' / (word['sprite']+'.png'))
+        actor(tile, sprite.convert('RGBA'), 58)
     motion = json.loads(Path('src/data/redbokMotion.json').read_text(encoding='utf8'))
     size = 62*motion['field']/motion['baseField']
     hero = Image.open(ASSETS / 'redbok-v02.webp').crop((0, 0, motion['size'], motion['size']))
     actor(m['playerStart'], hero, size, 22-(motion['floor']-.5)*size)
+    if with_mist:
+        mist = Image.frombytes('RGBA', tuple(data['size']), base64.b64decode(data['mist']))
+        return art, atlas, m['playerStart'], mist.resize(art.size, Image.Resampling.BILINEAR)
     return art, atlas, m['playerStart'], '#%06x' % data['edge']
 
 

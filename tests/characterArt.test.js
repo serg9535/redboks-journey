@@ -7,9 +7,9 @@ const textures = {
   exists: key => Object.values(CHARACTER_MODELS).some(name => key === characterKey(name)),
   get: () => ({ has: frame => Number.isInteger(frame) && frame >= 0 && frame <= 6 }),
 };
-test('eleven character sheets and three companions have all selected poses, keep original identity', () => {
+test('fourteen character sheets and three companions have all selected poses, keep original identity', () => {
   assert.equal(CHARACTER_FRAME, 320);
-  assert.equal(Object.keys(CHARACTER_MODELS).length, 14);
+  assert.equal(Object.keys(CHARACTER_MODELS).length, 17);
   for (const [sprite, name] of Object.entries(CHARACTER_MODELS)) {
     assert.ok(fs.statSync('public/assets/characters-2.5d/' + name + '.webp').size > 1000);
     assert.deepEqual(characterArt(textures, true, sprite, 'back'), {key:characterKey(name),frame:2});
