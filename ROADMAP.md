@@ -159,3 +159,14 @@
 ## P7 · Первый показ и возврат на карту · 30.12.2026
 - ✅ [Локальный замер CPU](scripts/bench_biomes.mjs) показал сокращение медианы расчёта почвы с 33,33 до 27,34 мс и тумана при повторном входе с 16,54 до 1,81 мс. Ввод не менялся. [Методика и ограничения](REDBOK_RUN_REPORT.md). 123/123 тестов, сборка Vite.
 - Дальше измерить первый показ, ввод и загрузку текстур в Chrome и на слабом Android. Локальные этапы P5–P7 оставлены в рабочем дереве без коммитов из-за ограничений записи Git.
+
+## P8 · Семь карт повседневных слов · 30.12.2026
+
+[Атласы и этюды](docs/2.5d/biomes-p8/contact.webp) для food, home, transport, toys, clothes, actions и family. Домашние комнаты сохранены отдельно. При смене биома освобождается предыдущий атлас. Покрыто 15 из 22 боевых карт.
+
+## P9 · Все 22 боевые карты · 30.12.2026
+
+[Последние семь карт](docs/2.5d/biomes-p9/contact.webp) для feelings, body, numbers, weather, bugs, time и shapes. Лес использует woodland, остальные 21 локация получают свой атлас и палитру. Проверяются точный состав, загрузка и резервный пиксельный режим.
+
+## P10 - five original vocabulary models - 2026-12-30
+Apple, lamp, plane, wind-up robot and butterfly are mapped to existing vocabulary IDs through optional 2.5D sheets. Four directions; pixel art and learning rules remain unchanged. [Contact sheet](docs/2.5d/actors-p10/contact.webp).

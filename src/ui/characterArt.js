@@ -6,13 +6,16 @@ export const CHARACTER_MODELS = Object.freeze({
   npc_bee: 'bee', npc_butterfly: 'butterfly', npc_melon: 'melon', boss_forest: 'forest',
   forest_00: 'sprout', forest_01: 'mushroom', forest_04: 'leaf',
   farm_02: 'cow', ocean_01: 'crab', robots_00: 'robot',
+  food_00: 'trail-apple', home_03: 'trail-lamp', transport_05: 'trail-plane',
+  toys_07: 'trail-windup', bugs_00: 'trail-skipper',
   pet_puppy: 'puppy', pet_kitten: 'kitten', pet_chick: 'chick',
   npc_teacher: 'teacher',
 });
 const FRAMES = Object.freeze({ front: 0, left: 1, back: 2, right: 3, idle: 4, listening: 5, happy: 6 });
 export const characterKey = name => 'character-model-' + name;
 const PET_MODELS = new Set(['puppy', 'kitten', 'chick']);
-const ISLAND_MODELS = new Set(['cow', 'crab', 'robot']);
+const ISLAND_MODELS = new Set(['cow', 'crab', 'robot', 'trail-apple', 'trail-lamp',
+  'trail-plane', 'trail-windup', 'trail-skipper']);
 export const characterFrameSize = name => PET_MODELS.has(name) ? 160 : ISLAND_MODELS.has(name) ? 224 : CHARACTER_FRAME;
 const DIRECTION_ONLY = new Set(['forest','sprout','mushroom','leaf','teacher', ...PET_MODELS, ...ISLAND_MODELS]);
 export const characterFrameCount = name => DIRECTION_ONLY.has(name) ? 4 : 7;

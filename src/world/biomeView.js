@@ -7,8 +7,14 @@ const frameWidth = 128, frameHeight = 160;
 
 export function loadBiomeView(scene) {
   const key = scene.locationKey;
-  if (!Object.hasOwn(BIOME_ART, key) || scene.textures.exists(sheetKey(key))) return;
-  scene.load.setBaseURL(import.meta.env.BASE_URL);
+  if (!Object.hasOwn(BIOME_ART, key)) return;
+  // Only World uses these sheets, and only to bake the ground. Keep the
+  // current one for battle returns without accumulating 21 decoded atlases.
+  for (const other of Object.keys(BIOME_ART)) {
+    if (other !== key && scene.textures.exists(sheetKey(other))) scene.textures.remove(sheetKey(other));
+  }
+  if (scene.textures.exists(sheetKey(key))) return;
+  scene.load.setBaseURL(import.meta.env?.BASE_URL ?? '/');
   scene.load.spritesheet(sheetKey(key), 'assets/map-2.5d/' + key + '.webp', { frameWidth, frameHeight });
 }
 

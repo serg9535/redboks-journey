@@ -10,22 +10,26 @@ register('./helpers/sceneLoader.mjs', import.meta.url);
 const { WorldScene } = await import('../src/scenes/WorldScene.js');
 const { BattleScene } = await import('../src/scenes/BattleScene.js');
 
-const targets = { farm_02:'cow', ocean_01:'crab', robots_00:'robot' };
+const targets = { farm_02:'cow', ocean_01:'crab', robots_00:'robot',
+  food_00:'apple', home_03:'lamp', transport_05:'plane', toys_07:'robot', bugs_00:'butterfly' };
+const sheets = {...targets, food_00:'trail-apple', home_03:'trail-lamp', transport_05:'trail-plane',
+  toys_07:'trail-windup', bugs_00:'trail-skipper'};
 const size = image => Math.round(image.width*image.scaleX);
 
 test('island models use compact four-view sheets and preserve vocabulary and missing-art fallback', () => {
   for (const [sprite,word] of Object.entries(targets)) {
     const entry = BIOMES[sprite.split('_')[0]].words.find(e=>e.sprite===sprite);
     assert.equal(entry.word,word);
-    const file = readFileSync('public/assets/characters-2.5d/'+word+'.webp');
+    const name = sheets[sprite];
+    const file = readFileSync('public/assets/characters-2.5d/'+name+'.webp');
     assert.equal(file.toString('ascii',12,16),'VP8X');
     assert.equal(file[20] & 16,16);
     assert.ok(file.length <= 60*1024);
-    assert.equal(characterFrameSize(word),224);
-    assert.equal(characterFrameCount(word),4);
+    assert.equal(characterFrameSize(name),224);
+    assert.equal(characterFrameCount(name),4);
     assert.deepEqual([file.readUIntLE(24,3)+1,file.readUIntLE(27,3)+1],[896,224]);
     const front = {exists:()=>true,get:()=>({has:i=>i===0})};
-    assert.deepEqual(characterArt(front,true,sprite,'right'),{key:characterKey(word),frame:0});
+    assert.deepEqual(characterArt(front,true,sprite,'right'),{key:characterKey(name),frame:0});
     assert.deepEqual(characterArt({exists:()=>false},true,sprite),{key:sprite,frame:undefined});
   }
   for (const {sprite} of BIOMES.colors.words) {
@@ -34,7 +38,7 @@ test('island models use compact four-view sheets and preserve vocabulary and mis
 });
 
 test('island encounters face the hero without double flips and preserve patrol and user scale', () => {
-  for (const [sprite,word] of Object.entries(targets)) {
+  for (const [sprite,name] of Object.entries(sheets)) {
     const world = new WorldScene();
     Object.assign(world,{worldLayer:{add(){}}, characterScales:{monster:1.5}, npcs:[],
       updatePinchZoom(){}, modalOpen:true});
@@ -47,7 +51,7 @@ test('island encounters face the hero without double flips and preserve patrol a
       for (const enabled of [true,false]) {
         world.game.useModel = enabled;
         world.update(0,16);
-        assert.equal(image.texture.key,enabled ? characterKey(word) : sprite);
+        assert.equal(image.texture.key,enabled ? characterKey(name) : sprite);
         assert.equal(image.flipX,!enabled);
         if (enabled) assert.equal(image.frame.name,frame);
         assert.deepEqual([image.x,image.y,size(image)],[264,312,87]);
@@ -71,7 +75,7 @@ test('battle target and picture choice keep their original word, source and size
     for (const enabled of [true,false,true]) {
       battle.game.useModel = enabled;
       battle.update(0,16);
-      const key = enabled ? characterKey(word) : sprite;
+      const key = enabled ? characterKey(sheets[sprite]) : sprite;
       assert.deepEqual([card.key,card.source,card.enabled],[word,sprite,true]);
       assert.deepEqual([picture.texture.key,size(picture)],[key,100]);
       assert.deepEqual([battle.monster.texture.key,size(battle.monster)],[key,250]);

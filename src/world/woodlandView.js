@@ -6,7 +6,7 @@ const GROUND = 'woodland-ground';
 
 export function loadWoodland(scene) {
   if (scene.locationKey !== 'forest' || scene.textures.exists(SHEET)) return;
-  scene.load.setBaseURL(import.meta.env.BASE_URL);
+  scene.load.setBaseURL(import.meta.env?.BASE_URL ?? '/');
   scene.load.spritesheet(SHEET, 'assets/map-2.5d/woodland.webp', {
     frameWidth: frameSize.width, frameHeight: frameSize.height,
   });

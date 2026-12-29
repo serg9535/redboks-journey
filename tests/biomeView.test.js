@@ -9,7 +9,9 @@ import { secretPassage } from '../src/data/secrets.js';
 import { getAdventure, markPetOwned, setPet, setTorch } from '../src/data/progress.js';
 import { findPath } from '../src/world/pathfinding.js';
 import { FogOfWar } from '../src/world/FogOfWar.js';
-import { biomePlan, density, paintBiome } from '../src/world/biomePlan.js';
+import { BIOME_ART, biomePlan, density, paintBiome } from '../src/world/biomePlan.js';
+import { BIOMES } from '../src/data/vocab.js';
+import { loadWoodland, installWoodland } from '../src/world/woodlandView.js';
 import { installBiomeView, loadBiomeView } from '../src/world/biomeView.js';
 
 register('./helpers/sceneLoader.mjs', import.meta.url);
@@ -23,6 +25,20 @@ const fixtures = [
   ['robots', 5005, [12,10,21,12,27,12,11,9]],
   ['farm',   6006, [24,28,21,13,37,27,28,33]],
   ['colors', 7007, [24,20,26,16,13,8,25,15]],
+  ['food', 8008, [14,25,11,14,8,17,19,25]],
+  ['home', 1010, [30,16,12,29,9,23,30,14]],
+  ['transport', 1052964649, [24,27,22,12,16,22,30,25,24,28]],
+  ['toys', 3566293, [16,10,8,10,14,23,6,15,14,14]],
+  ['clothes', 866569288, [23,15,30,19,27,33,39,24,28,20]],
+  ['actions', 3133163773, [13,27,20,12,9,24,18,29]],
+  ['family', 3013106532, [18,8,13,9,9,19,23,8]],
+  ['feelings', 4111075191, [15,11,12,21,12,11,20,10]],
+  ['body', 3029410, [14,14,22,11,6,14,24,19,18,20]],
+  ['numbers', 2294451786, [15,16,16,9,9,23,12,16,15,15,16,16]],
+  ['weather', 1223440372, [12,20,19,16,21,30,8,25]],
+  ['bugs', 3035263, [22,30,14,11,21,8,27,28,33]],
+  ['time', 3560141, [19,15,11,8,8,10,10,24,14,15]],
+  ['shapes', 3391399154, [17,25,14,16,8,12,21,25]],
 ];
 
 test.beforeEach(() => {
@@ -241,7 +257,7 @@ test('cave retains radii, memory and unseen cells in both styles', () => {
 });
 
 test('other locations, missing atlases and incomplete sheets keep the original map', () => {
-  for (const locationKey of ['forest','village','food','arena']) {
+  for (const locationKey of ['forest','village','redbok_house','redbok_kitchen','redbok_playroom','arena']) {
     loadBiomeView({locationKey});
     installBiomeView({locationKey});
   }
@@ -258,7 +274,7 @@ test('other locations, missing atlases and incomplete sheets keep the original m
 });
 
 test('new model maps retain exact sight, memory and collision at every cell along a route', () => {
-  for (const key of ['ocean','robots','farm','colors']) {
+  for (const [key] of fixtures.filter(([name])=>name!=='cave')) {
     const scene = setup(key);
     const {fog,layout,location:{map}} = scene;
     const original = secretPassage(map.layout).layout;
@@ -290,6 +306,44 @@ test('new model maps retain exact sight, memory and collision at every cell alon
     }
     scene.events.emit('shutdown');
   }
+});
+
+test('all 22 battle locations request exactly their own atlas and retain pixel fallback', () => {
+  const keys = fixtures.map(([key])=>key).sort();
+  assert.equal(keys.length,21);
+  assert.deepEqual(Object.keys(BIOME_ART).sort(),keys);
+  assert.deepEqual(Object.keys(BIOMES).sort(),['forest',...keys].sort());
+  const files = new Set();
+  for (const locationKey of ['forest',...keys]) {
+    const calls = [];
+    const scene = new WorldScene();
+    scene.locationKey = locationKey;
+    scene.textures.exists = () => false;
+    scene.load = {setBaseURL(url){assert.equal(url,'/');}, spritesheet(...args){calls.push(args);}};
+    loadWoodland(scene);
+    loadBiomeView(scene);
+    const forest = locationKey==='forest';
+    const url = 'assets/map-2.5d/'+(forest?'woodland':locationKey)+'.webp';
+    assert.deepEqual(calls,[[forest?'map-woodland':'map-biome-'+locationKey, url,
+      forest?{frameWidth:192,frameHeight:240}:{frameWidth:128,frameHeight:160}]]);
+    files.add(readFileSync('public/'+url).toString('base64'));
+    scene.mapBackground = scene.add.graphics();
+    scene.walls = scene.add.graphics();
+    scene.fog = {graphics:scene.add.graphics()};
+    scene.game.useModel = true;
+    installWoodland(scene,0);
+    installBiomeView(scene,0);
+    assert.ok(scene.mapBackground.visible && scene.walls.visible && scene.fog.graphics.visible);
+    assert.equal(scene.events.listenerCount('postupdate'),0);
+  }
+  assert.equal(files.size,22);
+});
+
+test('battle returns reuse the current atlas and changing islands releases only old biome sheets', () => {
+  const live = new Set(['map-biome-home','map-biome-food','world-mist','home_00']);
+  const textures = { exists:key=>live.has(key), remove:key=>live.delete(key) };
+  loadBiomeView({locationKey:'food', textures});
+  assert.deepEqual([...live],['map-biome-food','world-mist','home_00']);
 });
 
 test('unavailable terrain canvas does not disable original walls or fog', () => {

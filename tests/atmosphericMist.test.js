@@ -5,6 +5,7 @@ import { FogOfWar } from '../src/world/FogOfWar.js';
 import { createMistField, TEXELS as T } from '../src/world/atmosphericMist.js';
 import { installWoodland } from '../src/world/woodlandView.js';
 import { WorldCamera } from '../src/world/WorldCamera.js';
+import { BIOME_ART } from '../src/world/biomePlan.js';
 
 function setup(radius = 2) {
   const scene = new Phaser.Scene();
@@ -39,9 +40,9 @@ function checkCoverage(fog, mask) {
   }));
 }
 
-test('all eight palettes have opaque textured banks, a feathered interior and clear interaction space', () => {
+test('all palettes have opaque textured banks, a feathered interior and clear interaction space', () => {
   const colors = new Set();
-  for (const key of ['forest','desert','winter','cave','ocean','farm','robots','colors']) {
+  for (const key of ['forest',...Object.keys(BIOME_ART)]) {
     const {fog} = setup();
     const mask = field(key,fog);
     checkCoverage(fog,mask);
@@ -54,7 +55,7 @@ test('all eight palettes have opaque textured banks, a feathered interior and cl
     if (key==='cave') assert.ok(Math.max(...red)<55);
     colors.add(mask.data.slice(0,3).join());
   }
-  assert.equal(colors.size,8);
+  assert.equal(colors.size,1+Object.keys(BIOME_ART).length);
 });
 
 test('interrupted movement keeps exact memory, cannot thin the old alpha and only repaints local changes', () => {
