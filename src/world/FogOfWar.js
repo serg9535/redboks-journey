@@ -60,6 +60,7 @@ export class FogOfWar {
   }
 
   draw() {
+    this.revision = (this.revision ?? 0) + 1;
     const g = this.graphics.clear();
     // Соседние клетки одинаковой прозрачности — один прямоугольник.
     this.tiles.forEach((tiles, row) => {

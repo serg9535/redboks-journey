@@ -120,3 +120,7 @@
 - Sprout, mushroom and leaf now use approved models on the map, in battles and learning cards; original vocabulary IDs retained. Four props and three effects appear in 2.5D, using proportional render limits; pixel mode preserves original artwork and names.
 - 62 tests, Vite build and matched 844x390 Chrome gameplay passed. Runtime 11 WebP assets add about 246 KB; Android 1.3 candidate, physical phone still pending.
 - Next: prototype background/decorative depth layers for the map on the original grid; test walkability, occlusion and pinch zoom before replacing any map art.
+
+## Woodland map V03 · 2026-12-29
+- В 2.5D лесная карта получила оригинальную растительность, мягкие тропы, тени, слои глубины и мягкий туман. Логическая сетка 32×20 на 48 px, seed, коллизии, позиции, прогресс и пиксельный режим сохранены. Подробнее: [раскладка](docs/2.5d/map-v03/forest-study.png).
+- 66/66 Node-тестов, Vite build, отдельный Chrome 844×390: 359 декоративных объектов, переключение без изменения карты/позиции, обе модели боя V02 и пиксельный режим, без ошибок. Физический телефон ещё не проверен.

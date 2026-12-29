@@ -50,6 +50,7 @@ import { findPath } from '../world/pathfinding.js';
 import { patrolStep, tileDistance, tileKey } from '../world/patrol.js';
 import { drawHouseEntrance, drawHouseFloor, placeHouseFurniture } from '../world/house.js';
 import { addShadow, drawBackground, drawWalls } from '../world/renderMap.js';
+import { installWoodland, loadWoodland } from '../world/woodlandView.js';
 import { createWorldSky } from '../world/WorldSky.js';
 import { WorldCamera, MAX_ZOOM } from '../world/WorldCamera.js';
 import { MapGestures } from '../world/MapGestures.js';
@@ -107,6 +108,7 @@ export class WorldScene extends Phaser.Scene {
 
   preload() {
     loadBackground(this, this.locationKey);
+    loadWoodland(this);
   }
 
   create() {
@@ -131,7 +133,7 @@ export class WorldScene extends Phaser.Scene {
     this.uiLayer = this.add.layer();
 
     if (map.furniture) drawHouseFloor(this, mapW, mapH, map.floor);
-    else drawBackground(this, this.worldLayer, this.location.background, mapW, mapH);
+    else this.mapBackground = drawBackground(this, this.worldLayer, this.location.background, mapW, mapH);
     this.walls = drawWalls(this, this.worldLayer, this.layout, palette);
 
     // При повторе пройденного биома каждый третий монстр — элитный (светится, сильнее).
@@ -182,6 +184,7 @@ export class WorldScene extends Phaser.Scene {
       this.fog.reveal(this.playerTile.col, this.playerTile.row, true);
     }
 
+    installWoodland(this, Phaser.Textures.FilterMode.LINEAR);
     this.setupCameras(mapW, mapH);
     this.createHud();
     this.worldSky = createWorldSky(this,mapW,mapH);
@@ -297,7 +300,10 @@ export class WorldScene extends Phaser.Scene {
       if (!step) continue;
       occupied.delete(tileKey(monster.tile));
       occupied.add(tileKey(step.tile));
-      if (step.tile.col !== monster.tile.col) monster.image.setFlipX(step.tile.col < monster.tile.col);
+      if (step.tile.col !== monster.tile.col) {
+        monster.pixelFlip = step.tile.col < monster.tile.col;
+        if (monster.image.texture.key === monster.entry.sprite) monster.image.setFlipX(monster.pixelFlip);
+      }
       Object.assign(monster, step);
       const { x, y } = this.tileCenter(step.tile);
       this.tweens.add({ targets: monster.image, x, y, duration: MOVE_DURATION, ease: 'Sine.easeInOut' });
@@ -766,8 +772,10 @@ export class WorldScene extends Phaser.Scene {
     for (const { npc, image, tile } of this.npcs) {
       paintCharacter(this, image, npc.sprite, faceNearby(tile, this.playerTile));
     }
-    for (const { entry, image, tile } of this.monsters) {
+    for (const { entry, image, tile, pixelFlip } of this.monsters) {
       paintCharacter(this,image,entry.sprite,faceNearby(tile,this.playerTile));
+      // Approved directional models already have separate left and right frames.
+      image.setFlipX(image.texture.key === entry.sprite && !!pixelFlip);
     }
     if (this.boss) paintCharacter(this, this.boss.image, this.boss.sprite, faceNearby(this.boss.tile, this.playerTile));
     if (this.boss?.crown) placeHat(this.boss.crown, this.boss.image);
