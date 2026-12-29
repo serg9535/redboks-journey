@@ -30,6 +30,7 @@ import { BOSSES, BOSS_PHASES } from '../data/bosses.js';
 import { drawHat } from '../ui/hats.js';
 import { attachHero } from '../ui/heroActor.js';
 import { paintCharacter } from '../ui/characterArt.js';
+import { BATTLE_WEAPON_ART, projectileBurstScale, projectileSize } from '../ui/battleWeaponArt.js';
 import { COLORS, fitSprite, hex, outlinedTextStyle, textStyle } from '../ui/theme.js';
 import { Button, drawPanel, drawPips, drawSpeakerIcon } from '../ui/widgets.js';
 import { canSpeak, speak } from '../ui/speech.js';
@@ -42,7 +43,7 @@ const TOWER_HEAL_EVERY = 10;
 const BUBBLE = { x: 480, y: 200, r: 78 };
 const PLAYER_POS = { x: 250, y: 290 };
 const MONSTER_POS = { x: 700, y: 270 };
-const HAND = { x: MONSTER_POS.x - 130, y: MONSTER_POS.y + 20 };
+const HAND = { x: MONSTER_POS.x - 115, y: MONSTER_POS.y + 55 };
 const CARD = 130;
 const TIMER = { x: 450, y: 80, w: 320, h: 14 };
 // Уровень сложности (tier) — по числу побед над Боссом биома (progress.clears):
@@ -101,6 +102,8 @@ export class BattleScene extends Phaser.Scene {
     this.bossEntries = data.bossEntries ?? [];
     this.special = this.boss ? BOSSES[this.locationKey] : null;
     this.arsenal = this.special?.weapons;
+    // Phaser reuses this scene. Discard display references from the previous fight.
+    this.weaponImg = this.bossWeapon = this.projectile = this.weaponLabel = this.arm = null;
     this.round = 0;
     this.wordIndex = 0;
     this.locked = false;
@@ -161,7 +164,7 @@ export class BattleScene extends Phaser.Scene {
       fitSprite(this.add.image(PLAYER_POS.x - 55, PLAYER_POS.y + 100, this.petHelper.sprite), 55);
       this.add.text(PLAYER_POS.x, PLAYER_POS.y + 178, this.petHelper.info, outlinedTextStyle(15)).setOrigin(0.5);
     }
-    if (this.weapon) this.weaponImg = fitSprite(this.add.image(PLAYER_POS.x + 80, PLAYER_POS.y + 30, weaponSprite(this.weapon)), 90).setAngle(15);
+    if (this.weapon) this.weaponImg = fitSprite(this.add.image(PLAYER_POS.x + 80, PLAYER_POS.y + 48, weaponSprite(this.weapon)), BATTLE_WEAPON_ART.playerHeld).setAngle(15);
     const monsterSprite = this.special && this.textures.exists(this.special.sprite) ? this.special.sprite : this.wordEntry.sprite;
     const monsterSize = this.boss ? (this.special?.battleSize ?? 290) : 250;
     this.monsterSprite = monsterSprite;
@@ -181,10 +184,11 @@ export class BattleScene extends Phaser.Scene {
       this.paint = this.add.graphics();
       this.bubbleMark = this.add.text(BUBBLE.x, BUBBLE.y, '?', outlinedTextStyle(72, COLORS.berry)).setOrigin(0.5).setVisible(false);
     }
-    if (this.arsenal) {
-      this.bossWeapon = this.add.image(HAND.x, HAND.y, 'item_sword').setDepth(5);
-      this.projectile = this.add.image(HAND.x, HAND.y, 'item_sword').setDepth(6).setVisible(false);
-      this.weaponLabel = this.add.text(MONSTER_POS.x, MONSTER_POS.y - 165, '', outlinedTextStyle(26, COLORS.sun)).setOrigin(0.5).setDepth(7);
+    // Untimed modes never draw an arsenal round; don't show the raw placeholder.
+    if (this.arsenal && this.timerMax) {
+      this.bossWeapon = fitSprite(this.add.image(HAND.x, HAND.y, 'item_sword'), BATTLE_WEAPON_ART.bossHeld).setDepth(5).setVisible(false);
+      this.projectile = fitSprite(this.add.image(HAND.x, HAND.y, 'item_sword'), projectileSize(false)).setDepth(6).setVisible(false);
+      this.weaponLabel = this.add.text(MONSTER_POS.x, MONSTER_POS.y - 165, '', outlinedTextStyle(26, COLORS.sun)).setOrigin(0.5).setDepth(7).setAlpha(0);
     }
     this.tweens.add({ targets: this.monster, y: MONSTER_POS.y - 8, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
 
@@ -419,10 +423,10 @@ export class BattleScene extends Phaser.Scene {
   // Снаряд Босса летит от его руки к Redbok'у ровно за время таймера.
   moveProjectile(time) {
     const k = 1 - Phaser.Math.Clamp(this.timerLeft / this.timerMax, 0, 1);
-    const target = { x: PLAYER_POS.x + 60, y: PLAYER_POS.y };
+    const target = { x: PLAYER_POS.x + 60, y: PLAYER_POS.y + 40 };
     const x = Phaser.Math.Linear(HAND.x, target.x, k);
-    let y = Phaser.Math.Linear(HAND.y, target.y, k) - Math.sin(k * Math.PI) * 60;
-    if (this.arm.wobble) y += Math.sin(time / 120) * 14;
+    let y = Phaser.Math.Linear(HAND.y, target.y, k) - Math.sin(k * Math.PI) * BATTLE_WEAPON_ART.arcHeight;
+    if (this.arm.wobble) y += Math.sin(time / 120) * BATTLE_WEAPON_ART.wobble;
     this.projectile.setPosition(x, y);
     if (this.arm.spin) this.projectile.angle += 6;
   }
@@ -539,11 +543,11 @@ export class BattleScene extends Phaser.Scene {
     this.arm = this.arsenal[this.round % this.arsenal.length];
     const icon = `item_${this.arm.id}`;
     this.bossWeapon.setTexture(this.textures.exists(icon) ? icon : 'item_sword');
-    fitSprite(this.bossWeapon, 110).setFlipX(true).setAlpha(1);
+    fitSprite(this.bossWeapon, BATTLE_WEAPON_ART.bossHeld).setFlipX(true).setAlpha(1).setVisible(true);
     this.tweens.add({ targets: this.bossWeapon, angle: { from: -25, to: 0 }, duration: 300, ease: 'Back.easeOut' });
     const fx = this.textures.exists(this.arm.fx) ? this.arm.fx : 'item_sword';
     this.projectile.setTexture(fx).setVisible(true).setAlpha(1).setAngle(0).setPosition(HAND.x, HAND.y);
-    fitSprite(this.projectile, this.arm.big ? 110 : 70).setFlipX(true);
+    fitSprite(this.projectile, projectileSize(this.arm.big)).setFlipX(true);
     this.weaponLabel.setText(this.arm.word.toUpperCase()).setAlpha(1);
     this.tweens.add({ targets: this.weaponLabel, alpha: 0, delay: 1400, duration: 400 });
   }
@@ -551,7 +555,7 @@ export class BattleScene extends Phaser.Scene {
   // Ответ успел раньше снаряда — он рассыпается в воздухе.
   breakProjectile() {
     if (!this.projectile?.visible) return;
-    this.tweens.add({ targets: this.projectile, scale: this.projectile.scale * 1.8, alpha: 0, duration: 250, onComplete: () => this.projectile.setVisible(false) });
+    this.tweens.add({ targets: this.projectile, scale: projectileBurstScale(this.projectile), alpha: 0, duration: 250, onComplete: () => this.projectile.setVisible(false) });
     this.flash('Отбил!', COLORS.leaf);
   }
 
@@ -560,7 +564,7 @@ export class BattleScene extends Phaser.Scene {
     this.tweens.add({
       targets: this.projectile,
       x: PLAYER_POS.x,
-      y: PLAYER_POS.y,
+      y: PLAYER_POS.y + 40,
       duration: 180,
       onComplete: () => this.projectile.setVisible(false).setAlpha(0),
     });
