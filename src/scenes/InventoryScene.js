@@ -3,6 +3,7 @@ import { forestRpgStatus, equipForestRpg } from '../data/forestRpg.js';
 import { getKeys, getOwnedItems, getPlants, getPotions, getWeapon, hasTorch, setWeapon } from '../data/progress.js';
 import { CROPS, cropSprite, RIPE_STAGE } from '../data/garden.js';
 import { POTIONS, WEAPONS, weaponSprite } from '../data/items.js';
+import { propAppearance } from '../ui/approvedBattleArt.js';
 import { COLORS, fitSprite, outlinedTextStyle, textStyle } from '../ui/theme.js';
 import { Button, drawPanel } from '../ui/widgets.js';
 import { speak } from '../ui/speech.js';
@@ -82,13 +83,14 @@ export class InventoryScene extends Phaser.Scene {
 
   createWeapon(wp, x, y, owned) {
     drawPanel(this.add.graphics(), x - CELL / 2, y - 62, CELL, 128, { radius: 16, fill: wp.trophy ? 0xf3e2b8 : COLORS.cream });
-    const img = fitSprite(this.add.image(x, y - 22, weaponSprite(wp.id)), 66);
+    const visual=propAppearance(this.textures,this.game.useModel,weaponSprite(wp.id),wp.word,wp.ru);
+    const img = fitSprite(this.add.image(x, y - 22, visual.key), 66);
     if (!owned) img.setTintFill(COLORS.greyShade);
-    this.add.text(x, y + 22, owned ? wp.word.toUpperCase() : '?', textStyle(wp.word.length > 8 ? 14 : 17, COLORS.berryShade)).setOrigin(0.5);
+    this.add.text(x, y + 22, owned ? visual.word.toUpperCase() : '?', textStyle(visual.word.length > 8 ? 14 : 17, COLORS.berryShade)).setOrigin(0.5);
     this.add.zone(x, y - 22, CELL, 80).setInteractive({ useHandCursor: true }).on('pointerdown', () => {
       if (!owned) return this.message.setText(wp.trophy ? 'Это трофей — победи Лесного Короля!' : 'Этого пока нет — загляни к Пузырю!');
-      speak(wp.word);
-      this.message.setText(`${wp.word.toUpperCase()} — ${wp.ru}: ${wp.info}`);
+      speak(visual.word);
+      this.message.setText(`${visual.word.toUpperCase()} — ${visual.ru}: ${wp.info}`);
     });
     const button = owned
       ? new Button(this, {
@@ -99,7 +101,7 @@ export class InventoryScene extends Phaser.Scene {
           fontSize: 15,
           onClick: () => {
             setWeapon(getWeapon() === wp.id ? null : wp.id);
-            if (getWeapon()) speak(wp.word);
+            if (getWeapon()) speak(visual.word);
             this.refresh();
           },
         })

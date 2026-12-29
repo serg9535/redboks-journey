@@ -1,3 +1,4 @@
+import { setCharacterTexture } from '../ui/characterArt.js';
 import Phaser from 'phaser';
 import { getLocation } from '../data/locations.js';
 import { VILLAGE_NPCS } from '../data/npcs.js';
@@ -82,7 +83,7 @@ export class PresentationScene extends Phaser.Scene {
     this.lesson.index = this.index;
     saveLesson(this.lesson);
     const entry = this.words[this.index];
-    this.sprite.setTexture(entry.sprite);
+    setCharacterTexture(this,this.sprite,entry.sprite);
     fitSprite(this.sprite, SPRITE_SIZE);
     this.wordText.setText(entry.word.toUpperCase());
     this.ruText.setText(entry.ru ?? '');

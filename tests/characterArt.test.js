@@ -1,20 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { CHARACTER_MODELS, CHARACTER_FRAME, characterKey, characterArt, faceNearby, paintCharacter } from '../src/ui/characterArt.js';
+import { CHARACTER_MODELS, CHARACTER_FRAME, characterKey, characterFrameCount, characterArt, faceNearby, paintCharacter } from '../src/ui/characterArt.js';
 
 const textures = {
   exists: key => Object.values(CHARACTER_MODELS).some(name => key === characterKey(name)),
   get: () => ({ has: frame => Number.isInteger(frame) && frame >= 0 && frame <= 6 }),
 };
-test('seven approved sheets exist with all selected poses, keep original identity', () => {
+test('ten approved sheets exist with all selected poses, keep original identity', () => {
   assert.equal(CHARACTER_FRAME, 320);
-  assert.equal(Object.keys(CHARACTER_MODELS).length, 7);
+  assert.equal(Object.keys(CHARACTER_MODELS).length, 10);
   for (const [sprite, name] of Object.entries(CHARACTER_MODELS)) {
     assert.ok(fs.statSync('public/assets/characters-2.5d/' + name + '.webp').size > 1000);
     assert.deepEqual(characterArt(textures, true, sprite, 'back'), {key:characterKey(name),frame:2});
     assert.deepEqual(characterArt(textures, false, sprite), {key:sprite,frame:undefined});
-    assert.deepEqual(characterArt(textures, true, sprite, 'happy'), {key:characterKey(name),frame:name==='forest'?0:6});
+    assert.deepEqual(characterArt(textures, true, sprite, 'happy'), {key:characterKey(name),frame:characterFrameCount(name)===4?0:6});
   }
 });
 test('fallback on missing optional sheet or unsupported character', () => {

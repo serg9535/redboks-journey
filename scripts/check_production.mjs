@@ -47,10 +47,16 @@ try {
     }
     if (path.includes('/assets/characters-2.5d/')) {
       const key = path.split('/').at(-1).replace(/\.webp$/, '');
-      const source = 'docs/2.5d/npc-review-v01/' + key;
-      return total + ['front','left','back','right',...(key==='forest'?[]:['poses/idle','poses/listening','poses/happy'])]
+      const vocab={sprout:'forest_00',mushroom:'forest_01',leaf:'forest_04'};
+      const source = vocab[key] ? 'docs/2.5d/art-review-v02/vocabulary/'+vocab[key] : 'docs/2.5d/npc-review-v01/' + key;
+      return total + ['front','left','back','right',...(key==='forest'||vocab[key]?[]:['poses/idle','poses/listening','poses/happy'])]
         .reduce((n,pose)=>n+fs.statSync(source+'/'+pose+'.png').size,0);
     }
+    if (path.includes('/assets/props-2.5d/')) {
+      const key=path.split('/').at(-1).replace(/\.webp$/,'');
+      return total+fs.statSync('docs/2.5d/art-review-v02/props/'+key+'/front.png').size;
+    }
+    if (path.endsWith('/assets/arena-2.5d/forest-v02.webp')) return total+fs.statSync('docs/2.5d/art-review-v02/woodland/forest-arena-v02.png').size;
     const asset = path.slice(path.indexOf('/assets/') + 1).replace('assets/optimized/', 'assets/').replace(/\.webp$/, '.png');
     return total + fs.statSync(`public/${asset}`).size;
   }, 0);

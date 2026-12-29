@@ -766,6 +766,9 @@ export class WorldScene extends Phaser.Scene {
     for (const { npc, image, tile } of this.npcs) {
       paintCharacter(this, image, npc.sprite, faceNearby(tile, this.playerTile));
     }
+    for (const { entry, image, tile } of this.monsters) {
+      paintCharacter(this,image,entry.sprite,faceNearby(tile,this.playerTile));
+    }
     if (this.boss) paintCharacter(this, this.boss.image, this.boss.sprite, faceNearby(this.boss.tile, this.playerTile));
     if (this.boss?.crown) placeHat(this.boss.crown, this.boss.image);
     if (this.isMoving || this.modalOpen) return;

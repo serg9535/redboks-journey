@@ -1,3 +1,4 @@
+import { characterImage } from '../ui/characterArt.js';
 import Phaser from 'phaser';
 import { BIOMES } from '../data/vocab.js';
 import { getLearnedSprites, getMastery } from '../data/progress.js';
@@ -68,7 +69,7 @@ export class CollectionScene extends Phaser.Scene {
   createCard(entry, x, y, size, owned) {
     const g = this.add.graphics();
     drawPanel(g, x - size / 2, y - size / 2, size, size, { fill: owned ? COLORS.cream : COLORS.greyShade, radius: 14 });
-    const image = fitSprite(this.add.image(x, y - (owned ? 9 : 0), entry.sprite), size - (owned ? 30 : 18));
+    const image = fitSprite(characterImage(this,x,y-(owned?9:0),entry.sprite), size - (owned ? 30 : 18));
     if (!owned) {
       image.setTintFill(COLORS.ink).setAlpha(0.75);
       this.add.text(x, y, '?', outlinedTextStyle(30, COLORS.cream)).setOrigin(0.5);

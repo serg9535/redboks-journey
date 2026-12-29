@@ -29,7 +29,8 @@ import { PETS, POTIONS, WEAPONS, weaponEffect, weaponSprite } from '../data/item
 import { BOSSES, BOSS_PHASES } from '../data/bosses.js';
 import { drawHat } from '../ui/hats.js';
 import { attachHero } from '../ui/heroActor.js';
-import { paintCharacter } from '../ui/characterArt.js';
+import { paintCharacter, characterImage, setCharacterTexture } from '../ui/characterArt.js';
+import { arenaAppearance, propTexture, propAppearance, paintProp } from '../ui/approvedBattleArt.js';
 import { BATTLE_WEAPON_ART, projectileBurstScale, projectileSize } from '../ui/battleWeaponArt.js';
 import { COLORS, fitSprite, hex, outlinedTextStyle, textStyle } from '../ui/theme.js';
 import { Button, drawPanel, drawPips, drawSpeakerIcon } from '../ui/widgets.js';
@@ -104,6 +105,9 @@ export class BattleScene extends Phaser.Scene {
     this.arsenal = this.special?.weapons;
     // Phaser reuses this scene. Discard display references from the previous fight.
     this.weaponImg = this.bossWeapon = this.projectile = this.weaponLabel = this.arm = null;
+    this.bossCrown = this.summon = null;
+    this.summonSource = this.bossWeaponSource = this.projectileSource = null;
+    this.propIcons = [];
     this.round = 0;
     this.wordIndex = 0;
     this.locked = false;
@@ -151,9 +155,10 @@ export class BattleScene extends Phaser.Scene {
     const others = reviewOrder(location.words.filter((e) => e.word !== this.wordEntry.word), getLearning());
     this.earTargets = [this.wordEntry, ...others];
 
-    const bg = this.add.image(w / 2, h / 2, location.background);
-    bg.setScale(Math.max(w / bg.width, h / bg.height));
-    this.add.rectangle(0, 0, w, h, COLORS.night, 0.3).setOrigin(0, 0);
+    this.battleBaseBackground = location.background;
+    this.battleBackground = this.add.image(w / 2, h / 2, location.background);
+    this.battleDim = this.add.rectangle(0, 0, w, h, COLORS.night, 0.3).setOrigin(0, 0);
+    this.refreshBattleArena(true);
 
     this.add.ellipse(PLAYER_POS.x, PLAYER_POS.y + 95, 170, 40, 0x000000, 0.3);
     this.add.ellipse(MONSTER_POS.x, MONSTER_POS.y + 115, 220, 50, 0x000000, 0.3);
@@ -164,7 +169,10 @@ export class BattleScene extends Phaser.Scene {
       fitSprite(this.add.image(PLAYER_POS.x - 55, PLAYER_POS.y + 100, this.petHelper.sprite), 55);
       this.add.text(PLAYER_POS.x, PLAYER_POS.y + 178, this.petHelper.info, outlinedTextStyle(15)).setOrigin(0.5);
     }
-    if (this.weapon) this.weaponImg = fitSprite(this.add.image(PLAYER_POS.x + 80, PLAYER_POS.y + 48, weaponSprite(this.weapon)), BATTLE_WEAPON_ART.playerHeld).setAngle(15);
+    if (this.weapon) {
+      const key=propTexture(this.textures,this.game.useModel,weaponSprite(this.weapon));
+      this.weaponImg = fitSprite(this.add.image(PLAYER_POS.x + 80, PLAYER_POS.y + 48, key), BATTLE_WEAPON_ART.playerHeld).setAngle(15);
+    }
     const monsterSprite = this.special && this.textures.exists(this.special.sprite) ? this.special.sprite : this.wordEntry.sprite;
     const monsterSize = this.boss ? (this.special?.battleSize ?? 290) : 250;
     this.monsterSprite = monsterSprite;
@@ -180,7 +188,7 @@ export class BattleScene extends Phaser.Scene {
       this.bubble.fillStyle(COLORS.ink, 1).fillCircle(BUBBLE.x, BUBBLE.y, BUBBLE.r + 4);
       this.bubble.fillStyle(COLORS.cream, 0.95).fillCircle(BUBBLE.x, BUBBLE.y, BUBBLE.r);
       this.bubble.fillStyle(COLORS.cream, 0.95).fillCircle(BUBBLE.x + 110, BUBBLE.y + 40, 14).fillCircle(BUBBLE.x + 145, BUBBLE.y + 62, 9);
-      this.summon = this.add.image(BUBBLE.x, BUBBLE.y, this.bossEntries[0].sprite);
+      this.summon = characterImage(this,BUBBLE.x,BUBBLE.y,this.bossEntries[0].sprite);
       this.paint = this.add.graphics();
       this.bubbleMark = this.add.text(BUBBLE.x, BUBBLE.y, '?', outlinedTextStyle(72, COLORS.berry)).setOrigin(0.5).setVisible(false);
     }
@@ -296,13 +304,15 @@ export class BattleScene extends Phaser.Scene {
     choice.show = (visible) => box.setVisible(visible);
     choice.setEntry = (entry) => {
       choice.key = entry.word;
-      img.setTexture(entry.sprite);
+      choice.source=entry.sprite;
+      setCharacterTexture(this,img,entry.sprite);
       fitSprite(img, CARD - 30);
       choice.enabled = true;
       g.setAlpha(1);
       img.setAlpha(1);
       draw(COLORS.creamShade);
     };
+    choice.refreshArt=()=>{ if (choice.source) paintCharacter(this,img,choice.source); };
     choice.mark = (variant) => draw(variant === 'good' ? COLORS.leaf : COLORS.berry);
     choice.disable = () => {
       choice.enabled = false;
@@ -336,7 +346,8 @@ export class BattleScene extends Phaser.Scene {
 
   createIconButton(x, y, sprite, onClick) {
     const btn = new Button(this, { x, y, width: 76, height: 70, variant: 'secondary', onClick });
-    btn.add(fitSprite(this.add.image(0, -2, sprite), 54));
+    const icon=fitSprite(this.add.image(0,-2,propTexture(this.textures,this.game.useModel,sprite)),54);
+    btn.add(icon); this.propIcons.push({image:icon,sprite});
     btn.countText = this.add.text(30, 24, '', outlinedTextStyle(16)).setOrigin(1, 1);
     btn.add(btn.countText);
     return btn;
@@ -406,9 +417,33 @@ export class BattleScene extends Phaser.Scene {
     if (k > 0) g.fillStyle(color, 1).fillRoundedRect(x - w / 2, y, Math.max(h, w * k), h, 7);
   }
 
+  refreshBattleArena(force=false) {
+    const bg=this.battleBackground;
+    const appearance=arenaAppearance(this.textures,this.game.useModel,this.locationKey,this.battleBaseBackground);
+    if (force || bg.texture.key!==appearance.key) {
+      bg.setTexture(appearance.key);
+      bg.setScale(Math.max(this.scale.width/bg.width,this.scale.height/bg.height));
+      this.battleDim.setFillStyle(COLORS.night,appearance.dim);
+    }
+  }
+
   update(time, delta) {
     if (this.waitingForArt) return;
-    if (!this.finished) paintCharacter(this, this.monster, this.monsterSprite);
+    this.refreshBattleArena();
+    if (!this.finished) {
+      paintCharacter(this, this.monster, this.monsterSprite);
+      if (this.weaponImg) paintProp(this,this.weaponImg,weaponSprite(this.weapon));
+      if (this.bossWeapon) paintProp(this,this.bossWeapon,this.bossWeaponSource);
+      // Do not change the texture during a numeric-scale burst tween.
+      if (this.projectile?.visible && !this.locked) paintProp(this,this.projectile,this.projectileSource);
+      if (this.weaponLabel && this.arm) {
+        const name=propAppearance(this.textures,this.game.useModel,this.bossWeaponSource,this.arm.word).word.toUpperCase();
+        if (this.weaponLabel.text!==name) this.weaponLabel.setText(name);
+      }
+      if (this.summon?.visible && !this.tweens.isTweening(this.summon)) paintCharacter(this,this.summon,this.summonSource);
+      this.cardChoices?.forEach(c=>c.refreshArt?.());
+      this.propIcons.forEach(({image,sprite})=>paintProp(this,image,sprite));
+    }
     if (this.bossCrown) {
       this.bossCrown.setPosition(this.monster.x, this.monster.y - this.monster.displayHeight * 0.42).setAlpha(this.monster.alpha);
     }
@@ -498,7 +533,8 @@ export class BattleScene extends Phaser.Scene {
       this.bubbleMark.setVisible(q.type === 'odd');
       this.paint.clear();
       if (q.type === 'word') {
-        this.summon.setTexture(q.entry.sprite);
+        this.summonSource=q.entry.sprite;
+        setCharacterTexture(this,this.summon,q.entry.sprite);
         fitSprite(this.summon, 120);
         const scale = this.summon.scale;
         this.summon.setScale(0);
@@ -542,13 +578,15 @@ export class BattleScene extends Phaser.Scene {
   drawWeapon() {
     this.arm = this.arsenal[this.round % this.arsenal.length];
     const icon = `item_${this.arm.id}`;
-    this.bossWeapon.setTexture(this.textures.exists(icon) ? icon : 'item_sword');
+    this.bossWeaponSource=this.textures.exists(icon) ? icon : 'item_sword';
+    this.bossWeapon.setTexture(propTexture(this.textures,this.game.useModel,this.bossWeaponSource));
     fitSprite(this.bossWeapon, BATTLE_WEAPON_ART.bossHeld).setFlipX(true).setAlpha(1).setVisible(true);
     this.tweens.add({ targets: this.bossWeapon, angle: { from: -25, to: 0 }, duration: 300, ease: 'Back.easeOut' });
     const fx = this.textures.exists(this.arm.fx) ? this.arm.fx : 'item_sword';
-    this.projectile.setTexture(fx).setVisible(true).setAlpha(1).setAngle(0).setPosition(HAND.x, HAND.y);
+    this.projectileSource=fx;
+    this.projectile.setTexture(propTexture(this.textures,this.game.useModel,fx)).setVisible(true).setAlpha(1).setAngle(0).setPosition(HAND.x, HAND.y);
     fitSprite(this.projectile, projectileSize(this.arm.big)).setFlipX(true);
-    this.weaponLabel.setText(this.arm.word.toUpperCase()).setAlpha(1);
+    this.weaponLabel.setText(propAppearance(this.textures,this.game.useModel,this.bossWeaponSource,this.arm.word).word.toUpperCase()).setAlpha(1);
     this.tweens.add({ targets: this.weaponLabel, alpha: 0, delay: 1400, duration: 400 });
   }
 
@@ -617,12 +655,13 @@ export class BattleScene extends Phaser.Scene {
       this.tweens.add({ targets: this.monster, alpha: 0, scale: this.monster.scale * 0.6, delay: 500, duration: 500 });
       this.reward = this.boss ? 5 + 2 * (this.tier - 1) : this.tier + (this.elite || this.tower ? 2 : 0);
       this.trophy = this.boss ? this.pickTrophy() : null;
+      const trophyWord=this.trophy && propAppearance(this.textures,this.game.useModel,weaponSprite(this.trophy.id),this.trophy.word,this.trophy.ru).word;
       const text = this.trophy
-        ? `Трофей: ${this.trophy.word.toUpperCase()}!`
+        ? `Трофей: ${trophyWord.toUpperCase()}!`
         : this.boss
         ? `Босс побеждён! +${this.reward} ★`
         : `Победа! +${this.reward} ★`;
-      if (this.trophy) speak(this.trophy.word);
+      if (this.trophy) speak(trophyWord);
       this.showBanner(text, COLORS.leaf, () => this.finish(true));
     } else {
       this.time.delayedCall(1300, () => {

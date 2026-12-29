@@ -1,3 +1,4 @@
+import { characterImage } from '../ui/characterArt.js';
 import Phaser from 'phaser';
 import { getLocation } from '../data/locations.js';
 import { addStars, markChestOpened } from '../data/progress.js';
@@ -58,7 +59,7 @@ export class ChestScene extends Phaser.Scene {
       drawPanel(g, x - CARD / 2, y - CARD / 2, CARD, CARD, { fill, radius: 20 });
     };
     draw(COLORS.creamShade);
-    fitSprite(this.add.image(x, y, entry.sprite), CARD - 36);
+    fitSprite(characterImage(this,x,y,entry.sprite), CARD - 36);
     const zone = this.add.zone(x, y, CARD, CARD).setInteractive({ useHandCursor: true });
     const card = { entry, draw };
     zone.on('pointerdown', () => this.choose(card));

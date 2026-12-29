@@ -4,9 +4,12 @@ export const CHARACTER_FRAME = 320;
 export const CHARACTER_MODELS = Object.freeze({
   npc_elder: 'elder', npc_merchant: 'merchant', npc_rabbit: 'rabbit',
   npc_bee: 'bee', npc_butterfly: 'butterfly', npc_melon: 'melon', boss_forest: 'forest',
+  forest_00: 'sprout', forest_01: 'mushroom', forest_04: 'leaf',
 });
 const FRAMES = Object.freeze({ front: 0, left: 1, back: 2, right: 3, idle: 4, listening: 5, happy: 6 });
 export const characterKey = name => 'character-model-' + name;
+const DIRECTION_ONLY = new Set(['forest','sprout','mushroom','leaf']);
+export const characterFrameCount = name => DIRECTION_ONLY.has(name) ? 4 : 7;
 
 export function characterArt(textures, useModel, sprite, pose = 'front') {
   const name = Object.hasOwn(CHARACTER_MODELS, sprite) ? CHARACTER_MODELS[sprite] : null;
@@ -14,7 +17,7 @@ export function characterArt(textures, useModel, sprite, pose = 'front') {
   const key = characterKey(name);
   if (!textures.exists(key)) return { key: sprite, frame: undefined };
   const texture = textures.get(key);
-  const wanted = Object.hasOwn(FRAMES, pose) && !(name === 'forest' && FRAMES[pose] > 3) ? FRAMES[pose] : 0;
+  const wanted = Object.hasOwn(FRAMES, pose) && FRAMES[pose] < characterFrameCount(name) ? FRAMES[pose] : 0;
   if (texture.has(wanted)) return { key, frame: wanted };
   if (texture.has(0)) return { key, frame: 0 };
   return { key: sprite, frame: undefined };
@@ -28,15 +31,30 @@ export function faceNearby(tile, playerTile) {
   return dy < 0 ? 'back' : 'front';
 }
 
+// Static lesson and inventory images use the same safe art lookup as the map.
+export function characterImage(scene, x, y, sprite, pose = 'front') {
+  const { key, frame } = characterArt(scene.textures, scene.game.useModel, sprite, pose);
+  return scene.add.image(x,y,key,frame);
+}
+export function setCharacterTexture(scene, image, sprite, pose = 'front') {
+  const { key, frame } = characterArt(scene.textures, scene.game.useModel, sprite, pose);
+  return image.setTexture(key,frame);
+}
+
 // Preserve current display scale (including user scaling and tweens), position,
 // depth and interaction. A missing sheet never hides the original character.
-export function paintCharacter(scene, image, sprite, pose = 'front') {
-  if (!image?.active || !sprite) return;
-  const { key, frame } = characterArt(scene.textures, scene.game.useModel, sprite, pose);
+export function paintSizedTexture(image, key, frame) {
+  if (!image?.active || !key) return;
   if (image.texture.key === key && (frame === undefined || String(image.frame.name) === String(frame))) return;
   const oldSize = Math.max(image.width, image.height);
   const sx = image.scaleX, sy = image.scaleY;
   image.setTexture(key, frame);
   const newSize = Math.max(image.width, image.height);
   if (oldSize && newSize) image.setScale(sx*oldSize/newSize, sy*oldSize/newSize);
+}
+
+export function paintCharacter(scene, image, sprite, pose = 'front') {
+  if (!image?.active || !sprite) return;
+  const { key, frame } = characterArt(scene.textures, scene.game.useModel, sprite, pose);
+  paintSizedTexture(image,key,frame);
 }

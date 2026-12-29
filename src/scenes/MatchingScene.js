@@ -1,3 +1,4 @@
+import { characterImage } from '../ui/characterArt.js';
 import Phaser from 'phaser';
 import { getLocation } from '../data/locations.js';
 import { recordAnswer, saveLesson } from '../data/progress.js';
@@ -89,7 +90,7 @@ export class MatchingScene extends Phaser.Scene {
       const card = this.add.graphics();
       const setColor = fill => drawPanel(card.clear(),-129,-122,258,245,{fill,radius:26});
       setColor(COLORS.cream);
-      obj.add([card,fitSprite(this.add.image(0,0,entry.sprite),195)]);
+      obj.add([card,fitSprite(characterImage(this,0,0,entry.sprite),195)]);
       obj.on('pointerdown',()=>{
         if (this.busy) return;
         this.busy=true;
@@ -114,7 +115,7 @@ export class MatchingScene extends Phaser.Scene {
     const item = { kind: 'pic', entry, matched: false, x: PIC_X + CARD_W / 2, y };
     const container = this.add.container(PIC_X, y).setDepth(2);
     const g = this.add.graphics();
-    const image = fitSprite(this.add.image(0, 0, entry.sprite), CARD_H - 24);
+    const image = fitSprite(characterImage(this,0,0,entry.sprite), CARD_H - 24);
     container.add([g, image]);
     container.setSize(CARD_W, CARD_H).setInteractive({ useHandCursor: true });
     container.on('pointerdown', () => this.select(item));

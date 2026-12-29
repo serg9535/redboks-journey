@@ -1,3 +1,4 @@
+import { setCharacterTexture } from '../ui/characterArt.js';
 import Phaser from 'phaser';
 import { ALL_ENTRIES } from '../data/vocab.js';
 import { addStars, getLearnedSprites, getRecord, submitRecord } from '../data/progress.js';
@@ -140,7 +141,7 @@ export class WhackScene extends Phaser.Scene {
     hole.entry = isTarget ? this.target : Phaser.Utils.Array.GetRandom(distractors);
     hole.up = true;
     hole.hit = false;
-    hole.img.setTexture(hole.entry.sprite).setVisible(true).clearTint();
+    setCharacterTexture(this,hole.img,hole.entry.sprite).setVisible(true).clearTint();
     fitSprite(hole.img, 96);
     hole.img.y = hole.y + 70;
     this.tweens.add({ targets: hole.img, y: hole.y - 6, duration: 160, ease: 'Back.easeOut' });

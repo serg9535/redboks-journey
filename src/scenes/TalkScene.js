@@ -1,3 +1,4 @@
+import { characterImage } from '../ui/characterArt.js';
 import Phaser from 'phaser';
 import { ALL_ENTRIES } from '../data/vocab.js';
 import { addStars } from '../data/progress.js';
@@ -65,7 +66,7 @@ export class TalkScene extends Phaser.Scene {
       drawPanel(g, x - CARD / 2, y - CARD / 2, CARD, CARD + 37, { fill, radius: 18 });
     };
     draw(COLORS.creamShade);
-    fitSprite(this.add.image(x, y - 6, entry.sprite), CARD - 40);
+    fitSprite(characterImage(this,x,y-6,entry.sprite), CARD - 40);
     this.add.text(x, y + 55, entry.word.toUpperCase(), textStyle(20, COLORS.ink)).setOrigin(0.5);
     this.add.text(x, y + 82, entry.ru, textStyle(17, COLORS.ink)).setOrigin(0.5);
     this.add.zone(x, y + 18.5, CARD, CARD + 37).setInteractive({ useHandCursor: true }).on('pointerdown', () => this.choose(entry, draw));

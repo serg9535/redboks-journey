@@ -114,3 +114,9 @@
 - 56 Node tests and mobile-sized Chrome scenarios passed. Physical Android and recognition by child still pending.
 
 - Battle art: corrected unscaled placeholder in calm/listen mode; proportional held weapons and compact projectile effects in timed fights. Pixel and 2.5D modes verified; 58 tests passed. APK candidate 1.2.
+
+## Approved 2.5D V02 art (2026-12-29)
+- Sunny forest arena V02 used in forest battles only when 2.5D is selected; pixel arena, grid and collisions remain unchanged. See [comparison](docs/2.5d/art-review-v02/woodland/forest-palette-comparison.png).
+- Sprout, mushroom and leaf now use approved models on the map, in battles and learning cards; original vocabulary IDs retained. Four props and three effects appear in 2.5D, using proportional render limits; pixel mode preserves original artwork and names.
+- 62 tests, Vite build and matched 844x390 Chrome gameplay passed. Runtime 11 WebP assets add about 246 KB; Android 1.3 candidate, physical phone still pending.
+- Next: prototype background/decorative depth layers for the map on the original grid; test walkability, occlusion and pinch zoom before replacing any map art.

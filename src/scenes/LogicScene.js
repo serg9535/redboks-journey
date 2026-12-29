@@ -1,3 +1,4 @@
+import { characterImage } from '../ui/characterArt.js';
 import Phaser from 'phaser';
 import { ALL_ENTRIES, BIOMES } from '../data/vocab.js';
 import { addStars, getRecord, submitRecord } from '../data/progress.js';
@@ -64,7 +65,7 @@ export class LogicScene extends Phaser.Scene {
         drawPanel(g, x - CARD / 2, y - CARD / 2, CARD, CARD, { fill, radius: 18 });
       };
       draw(COLORS.creamShade);
-      const img = fitSprite(this.add.image(x, y, entry.sprite), CARD - 30);
+      const img = fitSprite(characterImage(this,x,y,entry.sprite), CARD - 30);
       const zone = this.add.zone(x, y, CARD, CARD).setInteractive({ useHandCursor: true });
       const card = { entry, draw, img };
       zone.on('pointerdown', () => onTap(card));

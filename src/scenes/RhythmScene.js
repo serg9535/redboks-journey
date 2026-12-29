@@ -1,3 +1,4 @@
+import { setCharacterTexture } from '../ui/characterArt.js';
 import Phaser from 'phaser';
 import { ALL_ENTRIES } from '../data/vocab.js';
 import { addStars, getRecord, submitRecord } from '../data/progress.js';
@@ -80,7 +81,7 @@ export class RhythmScene extends Phaser.Scene {
     const others = ALL_ENTRIES.filter((e) => !this.category.words.includes(e.word));
     this.entry = Phaser.Utils.Array.GetRandom(inCategory ? this.pool : others);
     this.clapped = false;
-    this.picture.setTexture(this.entry.sprite).setVisible(true);
+    setCharacterTexture(this,this.picture,this.entry.sprite).setVisible(true);
     fitSprite(this.picture, 200);
     const s = this.picture.scale;
     this.picture.setScale(s * 0.6);

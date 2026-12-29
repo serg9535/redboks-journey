@@ -1,3 +1,4 @@
+import { characterImage } from '../ui/characterArt.js';
 import Phaser from 'phaser';
 import { ALL_ENTRIES, BIOMES } from '../data/vocab.js';
 import { addStars, getLearning, getLearnedSprites, getRecord, markMastery, recordAnswer, submitRecord } from '../data/progress.js';
@@ -94,7 +95,7 @@ export class WorkshopScene extends Phaser.Scene {
       const x = 230 + i * 250;
       const card = new Button(this, { x, y: 350, width: 210, height: 205, label: '',
         onClick: () => this.answer(entry === this.entry, card) });
-      const picture = fitSprite(this.add.image(x, 350, entry.sprite), 160);
+      const picture = fitSprite(characterImage(this,x,350,entry.sprite), 160);
       this.stage.add([card, picture]);
       if (this.biomeKey === 'actions') {
         const motion = { walk: { x: x + 8, duration: 700 }, run: { x: x + 16, duration: 180 },

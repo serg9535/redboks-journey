@@ -22,6 +22,7 @@ import {
   setWornHat,
 } from '../data/progress.js';
 import { PETS, POTIONS, SHOP_WEAPONS, weaponSprite } from '../data/items.js';
+import { propTexture } from '../ui/approvedBattleArt.js';
 import { COLORS, fitSprite, outlinedTextStyle, textStyle } from '../ui/theme.js';
 import { Button, drawPanel } from '../ui/widgets.js';
 import { HATS, drawHat, placeHat } from '../ui/hats.js';
@@ -90,7 +91,8 @@ export class ShopScene extends Phaser.Scene {
       const hatGfx = add(drawHat(this.add.graphics(), item.id, 52));
       placeHat(hatGfx, redbok);
     } else {
-      add(fitSprite(this.add.image(x, y - 34, this.tab.sprite ? this.tab.sprite(item) : item.sprite), 96));
+      const key=this.tab.sprite ? this.tab.sprite(item) : item.sprite;
+      add(fitSprite(this.add.image(x,y-34,propTexture(this.textures,this.game.useModel,key)),96));
     }
     add(this.add.text(x, y + 30, item.word.toUpperCase(), textStyle(item.word.length > 8 ? 17 : 22, COLORS.berryShade)).setOrigin(0.5));
     add(this.add.text(x, y + 52, item.info ?? item.ru, textStyle(14, COLORS.greyShade, { align: 'center', wordWrap: { width: CARD_W - 16 } })).setOrigin(0.5, 0));

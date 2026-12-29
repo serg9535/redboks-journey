@@ -1,3 +1,4 @@
+import { characterImage } from '../ui/characterArt.js';
 import Phaser from 'phaser';
 import { ALL_ENTRIES } from '../data/vocab.js';
 import { addStars, getRecord, submitRecord } from '../data/progress.js';
@@ -109,7 +110,7 @@ export class FruitsScene extends Phaser.Scene {
   // speed — пикселей за мс; цель падает примерно в 40% случаев.
   spawn(speed) {
     const entry = Math.random() < 0.4 ? this.target : Phaser.Utils.Array.GetRandom(ALL_ENTRIES.filter((e) => e.word !== this.target.word));
-    const img = fitSprite(this.add.image(Phaser.Math.Between(280, this.w - 80), 70, entry.sprite), 70).setDepth(4);
+    const img = fitSprite(characterImage(this,Phaser.Math.Between(280,this.w-80),70,entry.sprite), 70).setDepth(4);
     this.falling.push({ img, entry, speed, spin: Phaser.Math.FloatBetween(-0.05, 0.05) });
   }
 

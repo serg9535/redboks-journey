@@ -1,3 +1,4 @@
+import { characterImage } from '../ui/characterArt.js';
 import Phaser from 'phaser';
 import { ALL_ENTRIES } from '../data/vocab.js';
 import { addStars, getLearnedSprites, getRecord, submitRecord } from '../data/progress.js';
@@ -64,7 +65,7 @@ export class MemoryScene extends Phaser.Scene {
       const x = x0 + (i % cols) * (CARD + GAP);
       const y = y0 + Math.floor(i / cols) * (CARD + GAP);
       const g = this.add.graphics();
-      const img = fitSprite(this.add.image(x, y, entry.sprite), CARD - 30);
+      const img = fitSprite(characterImage(this,x,y,entry.sprite), CARD - 30);
       const zone = this.add.zone(x, y, CARD, CARD).setInteractive({ useHandCursor: true });
       const card = { entry, img, baseScale: img.scale };
       card.draw = (fill) => {
