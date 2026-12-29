@@ -45,6 +45,12 @@ try {
         .filter(file=>file.endsWith('.png')).map(file=>fs.statSync('docs/2.5d/hero-v02/'+dir+'/'+file).size))
         .reduce((n,size)=>n+size,0);
     }
+    if (path.includes('/assets/characters-2.5d/')) {
+      const key = path.split('/').at(-1).replace(/\.webp$/, '');
+      const source = 'docs/2.5d/npc-review-v01/' + key;
+      return total + ['front','left','back','right',...(key==='forest'?[]:['poses/idle','poses/listening','poses/happy'])]
+        .reduce((n,pose)=>n+fs.statSync(source+'/'+pose+'.png').size,0);
+    }
     const asset = path.slice(path.indexOf('/assets/') + 1).replace('assets/optimized/', 'assets/').replace(/\.webp$/, '.png');
     return total + fs.statSync(`public/${asset}`).size;
   }, 0);

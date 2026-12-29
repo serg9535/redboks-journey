@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { ALL_ENTRIES } from '../data/vocab.js';
 import { addStars } from '../data/progress.js';
 import { COLORS, fitSprite, textStyle } from '../ui/theme.js';
+import { paintCharacter } from '../ui/characterArt.js';
 import { Button, drawPanel } from '../ui/widgets.js';
 import { canSpeak, speak } from '../ui/speech.js';
 
@@ -27,7 +28,8 @@ export class TalkScene extends Phaser.Scene {
     const h = this.scale.height;
     this.add.rectangle(0, 0, w, h, COLORS.night, 0.8).setOrigin(0, 0).setInteractive();
     drawPanel(this.add.graphics(), 60, 62, w - 120, 542, { radius: 24 });
-    fitSprite(this.add.image(170, 190, this.npc.sprite), 150);
+    this.portrait = fitSprite(this.add.image(170, 190, this.npc.sprite), 150);
+    paintCharacter(this, this.portrait, this.npc.sprite, 'listening');
     this.add.text(260, 103, this.npc.name, textStyle(22, COLORS.berryShade)).setOrigin(0, 0.5);
     const questionWrap = { wordWrap: { width: w - 350 } };
     const question = this.add.text(260, 145, this.talk.q.en, textStyle(27, COLORS.ink, questionWrap));
@@ -73,6 +75,7 @@ export class TalkScene extends Phaser.Scene {
   choose(entry, draw) {
     if (this.answered) return speak(entry.word);
     this.answered = true;
+    paintCharacter(this, this.portrait, this.npc.sprite, !this.talk.answer || entry.word === this.talk.answer ? 'happy' : 'idle');
     this.questionSpeech?.remove();
     if (this.talk.answer) {
       const right = entry.word === this.talk.answer;

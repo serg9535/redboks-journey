@@ -13,6 +13,7 @@ import { BOSSES } from '../data/bosses.js';
 import { COLORS, textStyle } from '../ui/theme.js';
 import { drawPanel } from '../ui/widgets.js';
 import optimizedAssets from '../data/optimizedAssets.json';
+import { CHARACTER_MODELS, CHARACTER_FRAME, characterKey } from '../ui/characterArt.js';
 
 export class BootScene extends Phaser.Scene {
   constructor() {
@@ -53,6 +54,12 @@ export class BootScene extends Phaser.Scene {
       this.queueImage(key);
     }
     for (const npc of ALL_NPCS) this.queueImage(npc.sprite);
+    for (const name of Object.values(CHARACTER_MODELS)) {
+      this.load.spritesheet(characterKey(name), 'assets/characters-2.5d/' + name + '.webp', {
+        frameWidth: CHARACTER_FRAME, frameHeight: CHARACTER_FRAME,
+        endFrame: name === 'forest' ? 3 : 6,
+      });
+    }
     for (const key of ALL_GARDEN_SPRITES) this.queueImage(key);
     for (const key of ITEM_SPRITES) this.queueImage(key);
     for (const { sprite } of Object.values(BOSSES)) {
@@ -67,6 +74,10 @@ export class BootScene extends Phaser.Scene {
   }
 
   create() {
+    for (const name of Object.values(CHARACTER_MODELS)) {
+      const key = characterKey(name);
+      if (this.textures.exists(key)) this.textures.get(key).setFilter(Phaser.Textures.FilterMode.LINEAR);
+    }
     const seeds = this.add.graphics();
     seeds.fillStyle(0x3b2548).fillEllipse(15, 20, 26, 12);
     seeds.fillStyle(0xefc782).fillEllipse(10, 16, 7, 4).fillEllipse(21, 18, 6, 4);

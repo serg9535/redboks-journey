@@ -34,6 +34,7 @@ import { questMarker, talkQuest } from '../data/quests.js';
 import { rescuedNpcs } from '../data/npcs.js';
 import { drawHat, placeHat } from '../ui/hats.js';
 import { attachHero } from '../ui/heroActor.js';
+import { paintCharacter, faceNearby } from '../ui/characterArt.js';
 import { loadBackground, backgroundReady } from '../ui/locationArt.js';
 import { mountMapControls } from '../ui/mapControls.js';
 import { entryLesson, encounterLesson } from '../data/lessons.js';
@@ -503,7 +504,7 @@ export class WorldScene extends Phaser.Scene {
     // Корона отмечает Босса, который использует спрайт обычного монстра.
     const crown = sprite === special?.sprite ? null : drawHat(this.add.graphics(), 'crown', 34).setDepth(2.5);
     if (crown) this.worldLayer.add(crown);
-    this.boss = { tile, image, crown, entry: this.location.bossEntry };
+    this.boss = { tile, image, crown, sprite, entry: this.location.bossEntry };
     this.addTrialMarker(this.boss, true);
     this.showToast(`Появился ${special?.name ?? this.location.bossName ?? 'Босс'}! Найди его ★`);
   }
@@ -762,6 +763,10 @@ export class WorldScene extends Phaser.Scene {
     if (this.waitingForArt) return;
     if (!this.modalOpen) this.worldSky?.tick(delta);
     this.updatePinchZoom();
+    for (const { npc, image, tile } of this.npcs) {
+      paintCharacter(this, image, npc.sprite, faceNearby(tile, this.playerTile));
+    }
+    if (this.boss) paintCharacter(this, this.boss.image, this.boss.sprite, faceNearby(this.boss.tile, this.playerTile));
     if (this.boss?.crown) placeHat(this.boss.crown, this.boss.image);
     if (this.isMoving || this.modalOpen) return;
 

@@ -107,3 +107,8 @@
 - 🔨 Голосовой ответ в «Волшебной тропе» через сменяемый адаптер: только при отдельном разрешении в родительских настройках, processLocally и статусе установленной модели available; при недоступности и отказе сохраняется ответ кнопкой. Запись/отправка речи приложением отсутствует, реальный микрофон ещё не проверялся.
 - ✅ Упаковка Capacitor Android 7.6.11: нативный проект, локальная сборка Vite, оригинальные иконка/заставка, проверенная debug APK 1.0 (versionCode 1), подпись и содержимое проверены. [Инструкция](docs/ANDROID.md). Физическое устройство, перенос сохранений и release-подпись остаются отдельно.
 - Подробная сверка и ограничения — `CHAT_IDEAS_AUDIT.md`.
+
+## 2.5D character integration (2026-12-29)
+- Seven approved character studies connected to the existing 2.5D switch; original pixel sprites retained. See [review sheet](docs/2.5d/npc-review-v01/contact.png).
+- Nearby NPCs turn to Redbok; dialogues use front/idle/listening/happy stills; Forest King uses model in map and battle. Teacher and other characters retain their old sprites until further review.
+- 56 Node tests and mobile-sized Chrome scenarios passed. Physical Android and recognition by child still pending.

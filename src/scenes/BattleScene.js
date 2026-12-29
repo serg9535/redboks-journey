@@ -29,6 +29,7 @@ import { PETS, POTIONS, WEAPONS, weaponEffect, weaponSprite } from '../data/item
 import { BOSSES, BOSS_PHASES } from '../data/bosses.js';
 import { drawHat } from '../ui/hats.js';
 import { attachHero } from '../ui/heroActor.js';
+import { paintCharacter } from '../ui/characterArt.js';
 import { COLORS, fitSprite, hex, outlinedTextStyle, textStyle } from '../ui/theme.js';
 import { Button, drawPanel, drawPips, drawSpeakerIcon } from '../ui/widgets.js';
 import { canSpeak, speak } from '../ui/speech.js';
@@ -163,7 +164,9 @@ export class BattleScene extends Phaser.Scene {
     if (this.weapon) this.weaponImg = fitSprite(this.add.image(PLAYER_POS.x + 80, PLAYER_POS.y + 30, weaponSprite(this.weapon)), 90).setAngle(15);
     const monsterSprite = this.special && this.textures.exists(this.special.sprite) ? this.special.sprite : this.wordEntry.sprite;
     const monsterSize = this.boss ? (this.special?.battleSize ?? 290) : 250;
+    this.monsterSprite = monsterSprite;
     this.monster = fitSprite(this.add.image(MONSTER_POS.x, MONSTER_POS.y, monsterSprite), monsterSize);
+    paintCharacter(this, this.monster, monsterSprite);
     if (this.elite || this.tower) this.monster.preFX?.addGlow(COLORS.sun, 4, 0, false, 0.1, 12);
     const wornHat = getWornHat();
     if (wornHat) this.playerHat = drawHat(this.add.graphics(), wornHat, 96);
@@ -401,6 +404,7 @@ export class BattleScene extends Phaser.Scene {
 
   update(time, delta) {
     if (this.waitingForArt) return;
+    if (!this.finished) paintCharacter(this, this.monster, this.monsterSprite);
     if (this.bossCrown) {
       this.bossCrown.setPosition(this.monster.x, this.monster.y - this.monster.displayHeight * 0.42).setAlpha(this.monster.alpha);
     }

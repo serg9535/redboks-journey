@@ -1,4 +1,5 @@
 import { COLORS, fitSprite, textStyle } from './theme.js';
+import { paintCharacter } from './characterArt.js';
 import { Button, drawPanel, drawSpeakerIcon } from './widgets.js';
 import { canSpeak, englishWordsIn, speak } from './speech.js';
 
@@ -26,7 +27,16 @@ export class DialogueBox {
 
     const portraitBg = add(scene.add.graphics().setDepth(41));
     portraitBg.fillStyle(COLORS.creamShade, 1).fillRoundedRect(left + 14, top + 14, BOX_H - 28, BOX_H - 28, 14);
-    add(fitSprite(scene.add.image(left + BOX_H / 2, top + BOX_H / 2, npc.sprite), BOX_H - 44).setDepth(42));
+    const portrait = add(fitSprite(scene.add.image(left + BOX_H / 2, top + BOX_H / 2, npc.sprite), BOX_H - 44).setDepth(42));
+    let pose = 'front';
+    const refresh = () => paintCharacter(scene, portrait, npc.sprite, pose);
+    const cleanup = () => {
+      scene.events.off('postupdate', refresh);
+      scene.events.off('shutdown', cleanup);
+    };
+    this.cleanupPortrait = cleanup;
+    scene.events.on('postupdate', refresh);
+    scene.events.once('shutdown', cleanup);
 
     const textX = left + BOX_H + 4;
     add(scene.add.text(textX, top + 16, npc.name, textStyle(22, COLORS.berryShade)).setDepth(42));
@@ -56,6 +66,8 @@ export class DialogueBox {
     const show = () => {
       const line = npc.lines[index];
       lineText.setText(line);
+      pose = index === npc.lines.length - 1 ? 'happy' : index === 0 ? 'front' : 'idle';
+      refresh();
       hint.setText(index === npc.lines.length - 1 ? 'Пока! ✓' : 'Дальше ▶');
       words = englishWordsIn(line);
       if (words.length) speak(words[0]);
@@ -74,6 +86,7 @@ export class DialogueBox {
   }
 
   destroy() {
+    this.cleanupPortrait?.();
     this.objects.forEach((o) => o.destroy());
     this.objects = [];
   }
