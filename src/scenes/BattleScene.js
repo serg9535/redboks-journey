@@ -108,6 +108,7 @@ export class BattleScene extends Phaser.Scene {
     this.bossCrown = this.summon = null;
     this.summonSource = this.bossWeaponSource = this.projectileSource = null;
     this.propIcons = [];
+    this.petIcons = [];
     this.round = 0;
     this.wordIndex = 0;
     this.locked = false;
@@ -166,7 +167,7 @@ export class BattleScene extends Phaser.Scene {
     this.playerHat = null;
     attachHero(this,{size:200});
     if (this.petHelper) {
-      fitSprite(this.add.image(PLAYER_POS.x - 55, PLAYER_POS.y + 100, this.petHelper.sprite), 55);
+      this.petIcons.push(fitSprite(characterImage(this, PLAYER_POS.x - 55, PLAYER_POS.y + 100, this.petHelper.sprite), 55));
       this.add.text(PLAYER_POS.x, PLAYER_POS.y + 178, this.petHelper.info, outlinedTextStyle(15)).setOrigin(0.5);
     }
     if (this.weapon) {
@@ -347,7 +348,9 @@ export class BattleScene extends Phaser.Scene {
   createIconButton(x, y, sprite, onClick) {
     const btn = new Button(this, { x, y, width: 76, height: 70, variant: 'secondary', onClick });
     const icon=fitSprite(this.add.image(0,-2,propTexture(this.textures,this.game.useModel,sprite)),54);
-    btn.add(icon); this.propIcons.push({image:icon,sprite});
+    btn.add(icon);
+    if (sprite === this.petHelper?.sprite) this.petIcons.push(icon);
+    else this.propIcons.push({image:icon,sprite});
     btn.countText = this.add.text(30, 24, '', outlinedTextStyle(16)).setOrigin(1, 1);
     btn.add(btn.countText);
     return btn;
@@ -430,6 +433,7 @@ export class BattleScene extends Phaser.Scene {
   update(time, delta) {
     if (this.waitingForArt) return;
     this.refreshBattleArena();
+    for (const icon of this.petIcons) paintCharacter(this, icon, this.petHelper.sprite);
     if (!this.finished) {
       paintCharacter(this, this.monster, this.monsterSprite);
       if (this.weaponImg) paintProp(this,this.weaponImg,weaponSprite(this.weapon));

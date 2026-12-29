@@ -20,6 +20,7 @@ export function mountMapControls(scene) {
   const available = () => scene.scene.isActive() && !scene.modalOpen && !game.isPaused && !scene.furnitureDragging;
   for (const control of [...mapButtons, ...scales]) {
     const item = button(scales.includes(control) ? zoom : menu, control.label.text);
+    if (control.compactOnRail) item.dataset.compact = '';
     item.onclick = () => {
       if (available() && control.enabled) {
         playUiEffect();

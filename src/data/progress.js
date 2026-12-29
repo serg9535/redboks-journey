@@ -24,6 +24,7 @@ const KEYS = {
   lesson: 'redbok_lesson',
   story: 'redbok_story',
   storyBook: 'redbok_story_book',
+  mail: 'redbok_teacher_mail',
   forestRpg: 'redbok_forest_rpg',
   wordQuest: 'redbok_word_quest',
   worldClock: 'redbok_world_clock',
@@ -96,6 +97,8 @@ export const getStory = () => read(KEYS.story, null);
 export const saveStory = state => write(KEYS.story, state);
 export const getBreakfast = () => read(KEYS.breakfast, null);
 export const saveBreakfast = state => write(KEYS.breakfast, state);
+export const getMail = () => read(KEYS.mail, null);
+export const saveMail = state => write(KEYS.mail, state);
 export const saveLesson = state => write(KEYS.lesson, state);
 export const rehearsedSprites = () => readSet(KEYS.rehearsed);
 export const markRehearsed = sprite => addToSet(KEYS.rehearsed, sprite);

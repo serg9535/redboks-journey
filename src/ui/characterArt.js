@@ -5,10 +5,14 @@ export const CHARACTER_MODELS = Object.freeze({
   npc_elder: 'elder', npc_merchant: 'merchant', npc_rabbit: 'rabbit',
   npc_bee: 'bee', npc_butterfly: 'butterfly', npc_melon: 'melon', boss_forest: 'forest',
   forest_00: 'sprout', forest_01: 'mushroom', forest_04: 'leaf',
+  pet_puppy: 'puppy', pet_kitten: 'kitten', pet_chick: 'chick',
+  npc_teacher: 'teacher',
 });
 const FRAMES = Object.freeze({ front: 0, left: 1, back: 2, right: 3, idle: 4, listening: 5, happy: 6 });
 export const characterKey = name => 'character-model-' + name;
-const DIRECTION_ONLY = new Set(['forest','sprout','mushroom','leaf']);
+const PET_MODELS = new Set(['puppy', 'kitten', 'chick']);
+export const characterFrameSize = name => PET_MODELS.has(name) ? 160 : CHARACTER_FRAME;
+const DIRECTION_ONLY = new Set(['forest','sprout','mushroom','leaf','teacher', ...PET_MODELS]);
 export const characterFrameCount = name => DIRECTION_ONLY.has(name) ? 4 : 7;
 
 export function characterArt(textures, useModel, sprite, pose = 'front') {

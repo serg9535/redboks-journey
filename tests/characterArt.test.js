@@ -7,9 +7,9 @@ const textures = {
   exists: key => Object.values(CHARACTER_MODELS).some(name => key === characterKey(name)),
   get: () => ({ has: frame => Number.isInteger(frame) && frame >= 0 && frame <= 6 }),
 };
-test('ten approved sheets exist with all selected poses, keep original identity', () => {
+test('eleven character sheets and three companions have all selected poses, keep original identity', () => {
   assert.equal(CHARACTER_FRAME, 320);
-  assert.equal(Object.keys(CHARACTER_MODELS).length, 10);
+  assert.equal(Object.keys(CHARACTER_MODELS).length, 14);
   for (const [sprite, name] of Object.entries(CHARACTER_MODELS)) {
     assert.ok(fs.statSync('public/assets/characters-2.5d/' + name + '.webp').size > 1000);
     assert.deepEqual(characterArt(textures, true, sprite, 'back'), {key:characterKey(name),frame:2});
@@ -19,7 +19,8 @@ test('ten approved sheets exist with all selected poses, keep original identity'
 });
 test('fallback on missing optional sheet or unsupported character', () => {
   assert.deepEqual(characterArt({exists:()=>false},true,'npc_bee','happy'),{key:'npc_bee',frame:undefined});
-  assert.deepEqual(characterArt(textures,true,'npc_teacher','happy'),{key:'npc_teacher',frame:undefined});
+  assert.deepEqual(characterArt(textures,true,'unknown_npc','happy'),{key:'unknown_npc',frame:undefined});
+  assert.deepEqual(characterArt({exists:()=>false},true,'npc_teacher','happy'),{key:'npc_teacher',frame:undefined});
   assert.deepEqual(characterArt({...textures,get:()=>({has:()=>false})},true,'npc_bee'),{key:'npc_bee',frame:undefined});
 });
 test('map characters turn toward a nearby player only', () => {

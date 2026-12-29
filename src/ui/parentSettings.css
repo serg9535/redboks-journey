@@ -175,6 +175,8 @@ body:has(#map-controls.tall:not([hidden])) .orientation-hint { display:none }
 }
 #map-controls.wide nav, #map-controls.wide .movement { width:var(--room); height:100%; align-content:safe center }
 #map-controls.wide nav { left:0; grid-template-columns:min(100%,170px) }
+#map-controls.wide nav:has([data-compact]) { grid-template-columns:repeat(2,minmax(0,83px)) }
+#map-controls.wide nav:has([data-compact]) button:not([data-compact]) { grid-column:1 / -1 }
 #map-controls.wide .movement { right:0; gap:30px }
 #map-controls.tall nav, #map-controls.tall .movement { height:var(--room); width:100% }
 #map-controls.tall nav { top:0; grid-template-columns:repeat(3,minmax(0,142px)) }

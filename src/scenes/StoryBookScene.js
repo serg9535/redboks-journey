@@ -11,6 +11,8 @@ export class StoryBookScene extends Phaser.Scene {
     this.add.text(480,44,'Книга историй',outlinedTextStyle(36)).setOrigin(.5);
     new Button(this,{x:103,y:48,width:166,height:64,label:'‹ Назад',fontSize:24,onClick:()=>{this.scene.stop(); this.scene.launch('Collection');}});
     const page=storyPages()[0];
+    new Button(this,{x:810,y:48,width:258,height:72,label:'Почта Листа',fontSize:25,variant:'primary',
+      onClick:()=>{this.scene.pause();this.scene.launch('Mail',{from:'StoryBook'});}});
     drawPanel(this.add.graphics(),90,110,780,455,{radius:28});
     this.add.graphics().lineStyle(3,COLORS.creamShade).lineBetween(480,132,480,545);
     this.add.text(280,151,'Глава 1',textStyle(23,COLORS.berryShade)).setOrigin(.5);

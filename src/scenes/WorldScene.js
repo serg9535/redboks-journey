@@ -51,6 +51,7 @@ import { patrolStep, tileDistance, tileKey } from '../world/patrol.js';
 import { drawHouseEntrance, drawHouseFloor, placeHouseFurniture } from '../world/house.js';
 import { addShadow, drawBackground, drawWalls } from '../world/renderMap.js';
 import { installWoodland, loadWoodland } from '../world/woodlandView.js';
+import { installPeacefulView, loadPeacefulView } from '../world/peacefulView.js';
 import { createWorldSky } from '../world/WorldSky.js';
 import { WorldCamera, MAX_ZOOM } from '../world/WorldCamera.js';
 import { MapGestures } from '../world/MapGestures.js';
@@ -109,6 +110,7 @@ export class WorldScene extends Phaser.Scene {
   preload() {
     loadBackground(this, this.locationKey);
     loadWoodland(this);
+    loadPeacefulView(this);
   }
 
   create() {
@@ -177,15 +179,14 @@ export class WorldScene extends Phaser.Scene {
 
     // В мирных локациях тумана нет: там нечего «исследовать», только поговорить.
     if (!this.location.peaceful) {
-      const petLight = getPet() === 'chick' && getOwnedPets().has('chick') ? 1 : 0;
-      const radius = (this.location.dark ? (hasTorch() ? 3 : 1) : 2) + petLight;
-      this.fog = new FogOfWar(this, this.worldLayer, this.layout, this.incomingVisitedTiles, radius);
+      this.fog = new FogOfWar(this, this.worldLayer, this.layout, this.incomingVisitedTiles, this.sightRadius());
       if (this.location.dark && !hasTorch()) this.time.delayedCall(600, () => this.showToast('Темно! TORCH (факел) есть у Пузыря'));
       this.fog.reveal(this.playerTile.col, this.playerTile.row, true);
     }
 
     installWoodland(this, Phaser.Textures.FilterMode.LINEAR);
     this.setupCameras(mapW, mapH);
+    installPeacefulView(this, Phaser.Textures.FilterMode.LINEAR);
     this.createHud();
     this.worldSky = createWorldSky(this,mapW,mapH);
     this.createZoomControls();
@@ -215,6 +216,11 @@ export class WorldScene extends Phaser.Scene {
       this.updateProgress();
       this.refreshHat();
       this.createPet();
+      if (this.fog && this.fog.radius !== this.sightRadius()) {
+        this.fog.radius = this.sightRadius();
+        this.fog.reveal(this.playerTile.col, this.playerTile.row, true);
+        this.saveJourney();
+      }
       this.refreshQuestMarkers();
       this.plots.forEach((plot) => this.refreshPlot(plot));
       this.chests = this.chests.filter((chest) => {
@@ -471,7 +477,11 @@ export class WorldScene extends Phaser.Scene {
     this.refreshQuestMarkers();
   }
 
-  // Питомец идёт на клетку, где только что стоял Redbok.
+  sightRadius() {
+    const petLight = getPet() === 'chick' && getOwnedPets().has('chick') ? 1 : 0;
+    return (this.location.dark ? (hasTorch() ? 3 : 1) : 2) + petLight;
+  }
+
   createPet() {
     this.pet?.destroy();
     this.pet = null;
@@ -479,13 +489,27 @@ export class WorldScene extends Phaser.Scene {
     if (!pet || !this.textures.exists(pet.sprite)) return;
     const { x, y } = this.tileCenter(this.playerTile);
     this.pet = fitSprite(this.add.image(x - 20, y + 8, pet.sprite), 40).setDepth(2.9);
+    this.petSource = pet.sprite;
+    this.petDirection = 'front';
+    this.petFlip = false;
+    this.paintPet();
     this.worldLayer.add(this.pet);
   }
 
+  paintPet() {
+    if (!this.pet) return;
+    paintCharacter(this, this.pet, this.petSource, this.petDirection);
+    this.pet.setFlipX(this.pet.texture.key === this.petSource && this.petFlip);
+  }
+
+  // Питомец идёт на клетку, где только что стоял Redbok.
   movePet(tile) {
     if (!this.pet) return;
     const { x, y } = this.tileCenter(tile);
-    this.pet.setFlipX(x > this.pet.x);
+    const dx = x - this.pet.x, dy = y + 8 - this.pet.y;
+    this.petFlip = dx > 0;
+    this.petDirection = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy < 0 ? 'back' : 'front');
+    this.paintPet();
     this.tweens.add({ targets: this.pet, x, y: y + 8, duration: MOVE_DURATION + 60 });
   }
 
@@ -685,6 +709,14 @@ export class WorldScene extends Phaser.Scene {
       onClick: () => this.openOverlay('Inventory'),
     }).setDepth(11);
     this.uiLayer.add([ruBtn, homeBtn, bookBtn, bagBtn]);
+    if (this.locationKey === 'village') {
+      // Share a row on the narrow landscape rail so mail fits above the fold.
+      ruBtn.compactOnRail = homeBtn.compactOnRail = true;
+      this.uiLayer.add(new Button(this, {
+        x: w - 470, y: 33, width: 130, height: 42, label: 'Почта Листа', fontSize: 17, variant: 'good',
+        onClick: () => { if (!this.modalOpen) this.openOverlay('Mail'); },
+      }).setDepth(11));
+    }
     if (this.location.map.furniture) {
       this.uiLayer.add(this.add.text(18, 75, 'Нажми на мебель\nПотяни, чтобы передвинуть', outlinedTextStyle(14)).setDepth(11));
     }
@@ -769,6 +801,7 @@ export class WorldScene extends Phaser.Scene {
     if (this.waitingForArt) return;
     if (!this.modalOpen) this.worldSky?.tick(delta);
     this.updatePinchZoom();
+    this.paintPet();
     for (const { npc, image, tile } of this.npcs) {
       paintCharacter(this, image, npc.sprite, faceNearby(tile, this.playerTile));
     }

@@ -1,4 +1,4 @@
-import { setCharacterTexture } from '../ui/characterArt.js';
+import { characterImage, setCharacterTexture } from '../ui/characterArt.js';
 import Phaser from 'phaser';
 import { getLocation } from '../data/locations.js';
 import { VILLAGE_NPCS } from '../data/npcs.js';
@@ -44,7 +44,7 @@ export class PresentationScene extends Phaser.Scene {
 
     // Учитель слева — тот же NPC, что в деревне, «ведёт урок».
     this.add.ellipse(150, 470, 170, 40, 0x000000, 0.3);
-    const teacher = fitSprite(this.add.image(150, 390, TEACHER.sprite), 180);
+    const teacher = fitSprite(characterImage(this, 150, 390, TEACHER.sprite), 180);
     this.tweens.add({ targets: teacher, y: 382, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     drawPanel(this.add.graphics(), 30, 110, 240, 120, { radius: 16 });
     this.add.text(150, 128, TEACHER.name, textStyle(18, COLORS.berryShade)).setOrigin(0.5, 0);

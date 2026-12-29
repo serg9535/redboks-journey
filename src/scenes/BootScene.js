@@ -13,7 +13,7 @@ import { BOSSES } from '../data/bosses.js';
 import { COLORS, textStyle } from '../ui/theme.js';
 import { drawPanel } from '../ui/widgets.js';
 import optimizedAssets from '../data/optimizedAssets.json';
-import { CHARACTER_MODELS, CHARACTER_FRAME, characterKey, characterFrameCount } from '../ui/characterArt.js';
+import { CHARACTER_MODELS, characterFrameSize, characterKey, characterFrameCount } from '../ui/characterArt.js';
 import { PROP_MODELS, propKey, FOREST_ARENA } from '../ui/approvedBattleArt.js';
 
 export class BootScene extends Phaser.Scene {
@@ -57,7 +57,7 @@ export class BootScene extends Phaser.Scene {
     for (const npc of ALL_NPCS) this.queueImage(npc.sprite);
     for (const name of Object.values(CHARACTER_MODELS)) {
       this.load.spritesheet(characterKey(name), 'assets/characters-2.5d/' + name + '.webp', {
-        frameWidth: CHARACTER_FRAME, frameHeight: CHARACTER_FRAME,
+        frameWidth: characterFrameSize(name), frameHeight: characterFrameSize(name),
         endFrame: characterFrameCount(name) - 1,
       });
     }

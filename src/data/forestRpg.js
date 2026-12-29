@@ -2,8 +2,8 @@ import { getMastery,getDefeatedBosses,getForestRpg,saveForestRpg } from './progr
 import { BIOMES } from './vocab.js';
 
 const SKILLS=[
- {slot:'skill',id:'brave',name:'Смелость',info:'Суперудар после двух ответов',requirement:'Освой 1 лесное слово',words:1,effect:'super'},
- {slot:'skill',id:'focus',name:'Внимание',info:'Больше времени в режиме «Вызов»',requirement:'Освой 3 лесных слова',words:3,effect:'time'},
+ {slot:'skill',id:'brave',name:'Смелость',info:'Суперудар за 2 верных ответа подряд',requirement:'Освой 1 лесное слово',words:1,effect:'super'},
+ {slot:'skill',id:'focus',name:'Внимание',info:'Ещё 4 секунды в боях с таймером',requirement:'Освой 3 лесных слова',words:3,effect:'time'},
  {slot:'skill',id:'kind',name:'Доброта',info:'Одна ошибка без потери сердца',requirement:'Освой 5 лесных слов',words:5,effect:'shield'},
 ];
 const GEAR=[
