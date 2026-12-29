@@ -170,3 +170,13 @@
 
 ## P10 - five original vocabulary models - 2026-12-30
 Apple, lamp, plane, wind-up robot and butterfly are mapped to existing vocabulary IDs through optional 2.5D sheets. Four directions; pixel art and learning rules remain unchanged. [Contact sheet](docs/2.5d/actors-p10/contact.webp).
+
+## P11 · Арены 2.5D · 30.12.2026
+
+- [Первые семь](docs/2.5d/arenas-p11/batch-1.webp) · desert, cave, winter, ocean, farm, robots, colors. Лес остаётся на forest-v02. В памяти игры максимум один дополнительный фон арены. При отсутствии текстуры остаётся исходный фон.
+- [Ещё семь](docs/2.5d/arenas-p11/batch-2.webp) · food, home, transport, toys, clothes, actions, family.
+- [Последние семь](docs/2.5d/arenas-p11/batch-3.webp) · feelings, body, numbers, weather, bugs, time, shapes. Покрыты все 22 биома. Осталась проверка Dot в браузере.
+
+## P12 · Пять слов · 30.12.2026
+
+[Облако, часы, мишка, пара туфель и книга](docs/2.5d/actors-p12/contact.webp). Четыре ракурса и прежние ID. Проверить на устройстве узнаваемость в масштабе карты и карточки.

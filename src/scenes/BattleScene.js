@@ -30,7 +30,7 @@ import { BOSSES, BOSS_PHASES } from '../data/bosses.js';
 import { drawHat } from '../ui/hats.js';
 import { attachHero } from '../ui/heroActor.js';
 import { paintCharacter, characterImage, setCharacterTexture } from '../ui/characterArt.js';
-import { arenaAppearance, propTexture, propAppearance, paintProp } from '../ui/approvedBattleArt.js';
+import { arenaAppearance, prepareArena, requestArena, propTexture, propAppearance, paintProp } from '../ui/approvedBattleArt.js';
 import { BATTLE_WEAPON_ART, projectileBurstScale, projectileSize } from '../ui/battleWeaponArt.js';
 import { COLORS, fitSprite, hex, outlinedTextStyle, textStyle } from '../ui/theme.js';
 import { Button, drawPanel, drawPips, drawSpeakerIcon } from '../ui/widgets.js';
@@ -144,6 +144,7 @@ export class BattleScene extends Phaser.Scene {
 
   preload() {
     loadBackground(this, this.locationKey);
+    prepareArena(this);
   }
 
   create() {
@@ -421,9 +422,13 @@ export class BattleScene extends Phaser.Scene {
   }
 
   refreshBattleArena(force=false) {
+    requestArena(this);
     const bg=this.battleBackground;
     const appearance=arenaAppearance(this.textures,this.game.useModel,this.locationKey,this.battleBaseBackground);
     if (force || bg.texture.key!==appearance.key) {
+      if (appearance.key === this.optionalArena) {
+        this.textures.get(appearance.key).setFilter(Phaser.Textures.FilterMode.LINEAR);
+      }
       bg.setTexture(appearance.key);
       bg.setScale(Math.max(this.scale.width/bg.width,this.scale.height/bg.height));
       this.battleDim.setFillStyle(COLORS.night,appearance.dim);

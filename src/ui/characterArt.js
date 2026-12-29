@@ -8,6 +8,8 @@ export const CHARACTER_MODELS = Object.freeze({
   farm_02: 'cow', ocean_01: 'crab', robots_00: 'robot',
   food_00: 'trail-apple', home_03: 'trail-lamp', transport_05: 'trail-plane',
   toys_07: 'trail-windup', bugs_00: 'trail-skipper',
+  weather_01: 'keepsake-cloud', time_00: 'keepsake-clock', toys_03: 'keepsake-teddy',
+  clothes_03: 'keepsake-shoes', home_04: 'keepsake-book',
   pet_puppy: 'puppy', pet_kitten: 'kitten', pet_chick: 'chick',
   npc_teacher: 'teacher',
 });
@@ -15,7 +17,8 @@ const FRAMES = Object.freeze({ front: 0, left: 1, back: 2, right: 3, idle: 4, li
 export const characterKey = name => 'character-model-' + name;
 const PET_MODELS = new Set(['puppy', 'kitten', 'chick']);
 const ISLAND_MODELS = new Set(['cow', 'crab', 'robot', 'trail-apple', 'trail-lamp',
-  'trail-plane', 'trail-windup', 'trail-skipper']);
+  'trail-plane', 'trail-windup', 'trail-skipper', 'keepsake-cloud', 'keepsake-clock',
+  'keepsake-teddy', 'keepsake-shoes', 'keepsake-book']);
 export const characterFrameSize = name => PET_MODELS.has(name) ? 160 : ISLAND_MODELS.has(name) ? 224 : CHARACTER_FRAME;
 const DIRECTION_ONLY = new Set(['forest','sprout','mushroom','leaf','teacher', ...PET_MODELS, ...ISLAND_MODELS]);
 export const characterFrameCount = name => DIRECTION_ONLY.has(name) ? 4 : 7;

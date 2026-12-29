@@ -12,6 +12,33 @@ const PROP_NAMES = Object.freeze({
   item_berry_gun: { word:'berry charm', ru:'\u044f\u0433\u043e\u0434\u043d\u044b\u0439 \u0430\u043c\u0443\u043b\u0435\u0442' },
 });
 export const FOREST_ARENA = 'arena-forest-v02';
+// Forest stays in BootScene. Only BattleScene owns the additional scenery.
+const arenas = new Map([
+  'desert', 'cave', 'winter', 'ocean', 'farm', 'robots', 'colors',
+  'food', 'home', 'transport', 'toys', 'clothes', 'actions', 'family',
+  'feelings', 'body', 'numbers', 'weather', 'bugs', 'time', 'shapes',
+].map(place => [place, 'arena-' + place + '-v01']));
+
+export function prepareArena(scene) {
+  // Preload runs after the last battle's display list was destroyed. Never
+  // remove a texture from underneath an image during a live style switch.
+  scene.optionalArena = arenas.get(scene.locationKey);
+  scene.arenaRequested = false;
+  for (const key of arenas.values()) {
+    if (key !== scene.optionalArena && scene.textures.exists(key)) scene.textures.remove(key);
+  }
+  requestArena(scene, true);
+}
+
+export function requestArena(scene, preloading = false) {
+  const key = scene.optionalArena;
+  if (!key || scene.arenaRequested || !scene.game.useModel) return;
+  scene.arenaRequested = true; // On failure keep the base art until the next fight.
+  if (scene.textures.exists(key)) return;
+  scene.load.setBaseURL(import.meta.env?.BASE_URL ?? '/');
+  scene.load.image(key, 'assets/arena-2.5d/' + scene.locationKey + '-v01.webp');
+  if (!preloading) scene.load.start();
+}
 export function propTexture(textures,useModel,sprite) {
   const name = Object.hasOwn(PROP_MODELS,sprite) ? PROP_MODELS[sprite] : null;
   const key = name ? propKey(name) : null;
@@ -27,6 +54,6 @@ export function paintProp(scene,image,sprite) {
   paintSizedTexture(image,propTexture(scene.textures,scene.game.useModel,sprite));
 }
 export function arenaAppearance(textures,useModel,locationKey,pixelKey) {
-  return locationKey==='forest' && useModel && textures.exists(FOREST_ARENA)
-    ? {key:FOREST_ARENA,dim:.18} : {key:pixelKey,dim:.3};
+  const key = locationKey === 'forest' ? FOREST_ARENA : arenas.get(locationKey);
+  return useModel && key && textures.exists(key) ? {key,dim:.18} : {key:pixelKey,dim:.3};
 }

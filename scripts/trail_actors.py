@@ -158,26 +158,29 @@ MODELS = [
 ]
 
 
-def render():
-    doc = Path('docs/2.5d/actors-p10')
+def render(models=MODELS, tag='p10', prefix='trail', draw=None):
+    doc = Path('docs/2.5d/actors-'+tag)
     doc.mkdir(exist_ok=True, parents=True)
     Path('raw').mkdir(exist_ok=True)
-    page = Image.new('RGB',(1160,1110),'#fff9ef')
+    page = Image.new('RGB',(1160,85+205*len(models)),'#fff9ef')
     d = ImageDraw.Draw(page)
     font = ImageFont.truetype('arialbd.ttf',21)
     for i, caption in enumerate(['Front','Left','Back','Right','Map / 58 px']):
         d.text((154+i*199,25),caption,'#49395c',font)
     hero = Image.open('public/assets/redbok-v02.webp').crop((0,0,224,224)).resize((74,74))
-    for j,(model,word,tint) in enumerate(MODELS):
+    for j,(model,word,tint) in enumerate(models):
         strip = Image.new('RGBA',(4*SIZE,SIZE))
         for i, yaw in enumerate([0,-62,180,62]):
             studio = Studio(yaw)
 
             def bead(pos, radii, color, roll=0):
                 studio.bead([v*.95 for v in pos],[v*.95 for v in radii],color,roll)
-            model(bead)
+            if draw:
+                draw(model,studio)
+            else:
+                model(bead)
             strip.paste(studio.finish(SIZE),(i*SIZE,0))
-        file = OUT/('trail-'+model.__name__+'.webp')
+        file = OUT/(prefix+'-'+model.__name__+'.webp')
         strip.save(file,quality=95,method=6)
         decoded = Image.open(file).convert('RGBA')
         y = 61+j*205
@@ -196,7 +199,7 @@ def render():
                 page.paste(small,(1050,v+13),small)
         print(file,file.stat().st_size)
     page.save(doc/'contact.webp',quality=95,method=6)
-    Image.open(doc/'contact.webp').save('raw/p10.png')
+    Image.open(doc/'contact.webp').save('raw/'+tag+'.png')
 
 
 if __name__ == '__main__':

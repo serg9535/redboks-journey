@@ -169,3 +169,21 @@ Independent verification, 30 December: 123/123 node tests, Vite production build
 - 80/80 профильных, 167/167 `npm test` после смены расширения у архивных копий тестов в raw. Сборка с native loader успешна, прежнее предупреждение Vite. WebP сверены с dist. Проверки Phaser в Node используют имитацию сцен. Устройство не проверялось. `raw/p9.patch` поверх P8 и перечень `raw/p9-files.txt`.
 
 Independent verification, 30 December: P8-P10 167/167 tests, Vite production build, all 22 battle maps in isolated headless Chrome 844x390 touch. Verified exact atlas frames, actual actor bindings for all five new models and previous three, one decoded biome atlas at a time, clear hero center, original pixel walls and fog restore and touch switching preserve layout, position, visited and visible tiles; zero page/asset errors (favicon excluded). Three contact sheets and six live screenshots visually inspected. Physical Android test and real FPS remain unverified. Codex interrupted at browser approval; independent browser QA above did not resume or approve that turn.
+
+## P11 · Арены · база 0dd3e2d
+
+- P11a · 7 WebP 960 × 640, 303 792 байта. Исходники рендера и этюдов 16 020 байт. Проверены [композиции](docs/2.5d/arenas-p11/batch-1.webp), 169/169 тестов, сборка Vite и совпадение файлов в dist. Осталось 14 арен.
+- Пересборка на CPU из существующих атласов карт — `python -B scripts/arena_studio.py`, затем `python -B scripts/arena_studies.py` (NumPy, Pillow, Node, Arial Bold). Номер партии можно добавить аргументом. В raw/p11 остаются полноразмерные этюды и накопительные патчи.
+- На листах показана область игры 519 × 346 при окне 844 × 390 с панелью 44 px без системных отступов. Голубые контуры отмечают альтернативные карточки, пузырь и места предметов. Шрифт, подсказка и интерфейс условные. Для сравнения внизу прежний лес.
+- Проверки — `npm test`, `npm run build -- --configLoader native`. Предупреждение Vite о размере JS > 500 kB. Браузерная проверка и публикация остаются Dot. Устройство, GPU и FPS не проверялись.
+- P11b · ещё 7 WebP, 319 806 байт. Всего 14 новых арен, исходники 23 767 байт. Проверены [композиции](docs/2.5d/arenas-p11/batch-2.webp), 169/169 тестов, Vite и файлы dist. Осталось 7 арен.
+- P11c · ещё 7 WebP, 280 592 байта. Всего 21 новый фон, 904 190 байт. Исходники 30 058 байт. На дополнительную текстуру 960 × 640 RGBA приходится 2 457 600 байт без накладных расходов. Лес загружается как прежде.
+- Проверены [композиции](docs/2.5d/arenas-p11/batch-3.webp), 170/170 тестов и сборка с копированием 21 файла. В тесте сцены проверяются соответствие ключей словарю, загрузка, вытеснение, смена стиля, резервный фон, положение героев, размер оружия и доступность выбора. Цифра и круг на листе воспроизведены условно по коду динамических текстур.
+
+## P12 · Модели слов
+
+- [Четыре ракурса и карта](docs/2.5d/actors-p12/contact.webp) · `weather_01` cloud, `time_00` clock, `toys_03` teddy bear, `clothes_03` shoes, `home_04` book. Пять листов 896 × 224 WebP, 181 516 байт, без изменения словаря. Загружаются обычным механизмом моделей персонажей.
+- На CPU выполнить `python -B scripts/keepsake_actors.py` (5 883 байта исходника, общая сборка в `scripts/trail_actors.py`), затем пересобрать этюды арен. Листы 2 и 3 обновлены с новыми противниками. Итоговый размер скриптов арен 30 190 байт.
+- Просмотрены 20 кадров и композиции боя. Проверены отступы от краёв, 10/10 профильных тестов и 170/170 полного набора, Vite с прежним предупреждением. Все 26 новых игровых WebP в dist совпадают с исходными, 1 085 706 байт. Патч `raw/p11/p12.patch` включает P11 и P12 от 0dd3e2d. Проверка Dot и физическое устройство остаются отдельно.
+
+Independent verification, 30 December: P11-P12 170/170 tests and Vite production build. Real isolated Chrome 844x390 touch: all 22 battle scenes reached via World.startBattle, original forest background, model/pixel touch toggle, initial pixel lazy load verified, exact question/choice keys, positions and health preserved, at most one optional decoded arena, actual five new vocabulary model bindings, three correct touch answers reduced monster health; zero page/asset errors (favicon excluded). Four contact sheets and six live screenshots visually inspected. Physical Android test, GPU and FPS remain unverified.

@@ -11,9 +11,11 @@ const { WorldScene } = await import('../src/scenes/WorldScene.js');
 const { BattleScene } = await import('../src/scenes/BattleScene.js');
 
 const targets = { farm_02:'cow', ocean_01:'crab', robots_00:'robot',
-  food_00:'apple', home_03:'lamp', transport_05:'plane', toys_07:'robot', bugs_00:'butterfly' };
+  food_00:'apple', home_03:'lamp', transport_05:'plane', toys_07:'robot', bugs_00:'butterfly',
+  weather_01:'cloud', time_00:'clock', toys_03:'teddy bear', clothes_03:'shoes', home_04:'book' };
 const sheets = {...targets, food_00:'trail-apple', home_03:'trail-lamp', transport_05:'trail-plane',
-  toys_07:'trail-windup', bugs_00:'trail-skipper'};
+  toys_07:'trail-windup', bugs_00:'trail-skipper', weather_01:'keepsake-cloud', time_00:'keepsake-clock',
+  toys_03:'keepsake-teddy', clothes_03:'keepsake-shoes', home_04:'keepsake-book'};
 const size = image => Math.round(image.width*image.scaleX);
 
 test('island models use compact four-view sheets and preserve vocabulary and missing-art fallback', () => {
