@@ -3,6 +3,7 @@ import {
   DEV_MODE_KEY, getDevMode, getPlayTimer, matchesParentPin, PLAY_TIMER_KEY, setDevMode, setPlayTimer,
 } from '../data/settings.js';
 import './parentSettings.css';
+import { getVoiceAnswerAllowed, setVoiceAnswerAllowed } from '../data/voiceAnswerSettings.js';
 import { AUDIO_GROUPS, getAudioSettings, setAudioSetting } from '../data/audioSettings.js';
 
 export const DEV_MODE_CHANGED = 'developer-mode-changed';
@@ -71,6 +72,11 @@ export function installParentSettings(game) {
     label.append(input,output);audioPanel.append(label);return {group,input,output};
   });
   const refreshAudio=()=>{const values=getAudioSettings();for(const {group,input,output} of audioInputs){input.value=Math.round(values[group]*100);output.value=input.value+'%';}};
+  const voiceLabel=document.createElement('label');
+  voiceLabel.textContent='Голосовые ответы (только на устройстве, без отправки аудио)';
+  const voiceInput=document.createElement('input');Object.assign(voiceInput,{type:'checkbox',id:'local-voice-answer'});
+  voiceInput.addEventListener('change',()=>{if(controls.hidden||!dialog.open)return;setVoiceAnswerAllowed(voiceInput.checked);});
+  voiceLabel.prepend(voiceInput);audioPanel.append(voiceLabel);
   controls.append(audioPanel);
 
   function openSettings() {
@@ -140,6 +146,7 @@ export function installParentSettings(game) {
     controls.hidden = false;
     refreshScales();
     refreshAudio();
+    voiceInput.checked=getVoiceAnswerAllowed();
     dev.checked = getDevMode();
     minutes.value = getPlayTimer()?.minutes ?? '';
     minutes.setCustomValidity('');

@@ -4,6 +4,9 @@ import { newWordQuest, restoreWordQuest, QUEST_STEPS, QUEST_PHRASES, QUEST_EVENT
 import { COLORS, textStyle, outlinedTextStyle, fitSprite } from '../ui/theme.js';
 import { Button, drawPanel, drawSpeakerIcon } from '../ui/widgets.js';
 import { speak } from '../ui/speech.js';
+import { getVoiceAnswerAllowed } from '../data/voiceAnswerSettings.js';
+import { createLocalVoiceAdapter,matchesVoiceAnswer } from '../ui/voiceAnswer.js';
+import { setVoiceListening } from '../ui/gameAudio.js';
 
 const LABELS=['Магический сундук','Ящик на кнопке','Построим мост','Перейдём мост','Поможем другу','Готово!'];
 const EXPLANATIONS={spell:'Скажи заклинание из трёх слов. Сундук подарит верёвку и доски.',craft:'На площадке есть доски и верёвка. Соедини их заклинанием, чтобы собрать мост.',bridge:'Мост готов! Произнеси ещё одну фразу, чтобы перейти на другой берег.'};
@@ -11,20 +14,23 @@ const SOLVED={spell:'Open the chest!',craft:'Make a bridge!',bridge:'Cross the b
 const OPTIONS={spell:['chest','open','the','close','a'],craft:['bridge','a','make','take','the'],bridge:['the','cross','bridge','close','a']};
 export class WordQuestScene extends Phaser.Scene {
   constructor(){super('WordQuest');}
-  init(data={}){this.state=restoreWordQuest(data.state??getWordQuest());this.feedback=data.feedback??'';this.say=data.say??'';saveWordQuest(this.state);}
+  init(data={}){this.voiceBusy=false;this.voiceAdapter=null;this.state=restoreWordQuest(data.state??getWordQuest());this.feedback=data.feedback??'';this.say=data.say??'';saveWordQuest(this.state);}
   create(){
     this.add.rectangle(0,0,960,640,COLORS.night,.97).setOrigin(0).setInteractive();
     this.add.text(480,40,'Волшебная тропа',outlinedTextStyle(34)).setOrigin(.5);
     new Button(this,{x:103,y:48,width:166,height:64,label:'< Назад',fontSize:24,onClick:()=>{this.scene.stop();this.scene.launch('StoryBook');}});
     const step=QUEST_STEPS[this.state.step];
     this.add.text(480,93,LABELS[this.state.step]+'  ·  '+(this.state.step+1)+' / 6',outlinedTextStyle(26)).setOrigin(.5);
-    this.add.text(480,604,this.feedback||'Не спеши. Можно передумать и попробовать ещё раз.',outlinedTextStyle(22,COLORS.cream,{align:'center',wordWrap:{width:850}})).setOrigin(.5);
+    this.feedbackText=this.add.text(480,604,this.feedback||'Не спеши. Можно передумать и попробовать ещё раз.',outlinedTextStyle(22,COLORS.cream,{align:'center',wordWrap:{width:850}})).setOrigin(.5);
     if(step==='crate')this.crate();
     else if(step==='event')this.event();
     else if(step==='done')this.done();
     else this.phrase(step);
     if(this.say)this.time.delayedCall(100,()=>speak(this.say));
-    this.events.once('shutdown',()=>window.speechSynthesis?.cancel());
+    const stop=()=>{this.voiceAdapter?.cancel();setVoiceListening(false);};
+    const hidden=()=>{if(document.hidden)stop();};
+    this.game.events.on('pause',stop);document.addEventListener('visibilitychange',hidden);
+    this.events.once('shutdown',()=>{stop();window.speechSynthesis?.cancel();this.game.events.off('pause',stop);document.removeEventListener('visibilitychange',hidden);});
   }
   next(state,feedback='',say=''){saveWordQuest(state);this.scene.restart({state,feedback,say});}
   hint(phrase){speak(phrase);}
@@ -39,11 +45,30 @@ export class WordQuestScene extends Phaser.Scene {
     }
     const phrase=QUEST_PHRASES[step];
     this.add.text(480,347,phrase.map((w,i)=>i<this.state.words?w.toUpperCase():'___').join('   '),textStyle(34,COLORS.berryShade)).setOrigin(.5);
-    new Button(this,{x:480,y:415,width:250,height:60,label:'   Послушать',fontSize:23,variant:'info',icon:(g,x,y,c)=>drawSpeakerIcon(g,x-100,y,c,29),onClick:()=>this.hint(SOLVED[step])});
+    const voiceEnabled=getVoiceAnswerAllowed();
+    new Button(this,{x:voiceEnabled?300:480,y:415,width:250,height:60,label:'   Послушать',fontSize:23,variant:'info',icon:(g,x,y,c)=>drawSpeakerIcon(g,x-100,y,c,29),onClick:()=>this.hint(SOLVED[step])});
+    if(voiceEnabled)new Button(this,{x:660,y:415,width:300,height:60,label:'Сказать слово',fontSize:23,variant:'good',onClick:()=>this.voiceAnswer(phrase)});
     OPTIONS[step].forEach((w,i)=>new Button(this,{x:104+i*188,y:554,width:165,height:66,label:w.toUpperCase(),fontSize:22,onClick:()=>{
       const result=questWord(this.state,w);recordAnswer(phrase[this.state.words],result.correct);
       this.next(result.state,result.correct?(result.state.step!==this.state.step?'Отлично!':'Правильно!'):'Ничего страшного, послушай фразу ещё раз.',result.correct?w:'');
     }}));
+  }
+  async voiceAnswer(phrase){
+    if(!getVoiceAnswerAllowed()||this.voiceBusy)return;
+    const expected=phrase[this.state.words];
+    this.voiceBusy=true;const provider=this.voiceAdapter=createLocalVoiceAdapter();
+    this.feedbackText.setText('Проверяем локальное распознавание...');
+    window.speechSynthesis?.cancel();setVoiceListening(true);
+    const result=await provider.listen({onStart:()=>{if(this.voiceAdapter===provider&&this.feedbackText?.active)this.feedbackText.setText('Слушаю. Скажи следующее слово.');}});
+    if(this.voiceAdapter!==provider)return;
+    this.voiceBusy=false;setVoiceListening(false);
+    if(!this.scene.isActive()||!this.feedbackText?.active||result.status==='cancelled')return;
+    if(result.status!=='heard'){
+      this.feedbackText.setText('Голос недоступен. Всё равно можно ответить кнопкой.');return;
+    }
+    const correct=matchesVoiceAnswer(result.transcript,expected);recordAnswer(expected,correct);
+    if(!correct){this.feedbackText.setText('Не страшно. Послушай и попробуй снова, или нажми слово.');return;}
+    const r=questWord(this.state,expected);this.next(r.state,'Отлично!',expected);
   }
   crate(){
     drawPanel(this.add.graphics(),62,126,595,425,{radius:22});

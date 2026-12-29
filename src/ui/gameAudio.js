@@ -1,6 +1,6 @@
 import { getAudioSettings,AUDIO_SETTINGS_CHANGED } from '../data/audioSettings.js';
 import { AMBIENT_CHORDS,AMBIENT_STEP_SECONDS } from '../data/ambientScore.js';
-let context,musicGain,effectsGain,musicTimer,musicStep=0,suspended=false,unlocked=false;
+let context,musicGain,effectsGain,musicTimer,musicStep=0,suspended=false,unlocked=false,recognizing=false;
 let scheduled=[];
 function audioContext(){
  if(context)return context;
@@ -41,7 +41,7 @@ function playChord(){
 }
 function sync(){
  const values=getAudioSettings();
- if(!unlocked||suspended||document.hidden){
+ if(!unlocked||suspended||recognizing||document.hidden){
   stopMusic();fade(musicGain,0);fade(effectsGain,0);return;
  }
  if(!context&&(values.music>0||values.effects>0)){if(!audioContext())return;}
@@ -67,8 +67,9 @@ export function installGameAudio(game){
  game.events.on('pause',()=>{suspended=true;sync();});
  game.events.on('resume',()=>{suspended=false;sync();});
 }
+export function setVoiceListening(value){recognizing=Boolean(value);sync();}
 export function playUiEffect(){
- if(getAudioSettings().effects<=0||suspended||document.hidden)return;
+ if(getAudioSettings().effects<=0||suspended||recognizing||document.hidden)return;
  void unlock().then(()=>{
   if(!context||context.state!=='running'||suspended||getAudioSettings().effects<=0)return;
   tone(523.25,context.currentTime+.005,.095,.15,'sine',effectsGain);
