@@ -1,8 +1,8 @@
 import { contact, frameSize, groundScale, woodlandPlan, paintGround, footDepth, foliageAlpha } from './woodlandPlan.js';
+import { installMist } from './atmosphericMist.js';
 
 const SHEET = 'map-woodland';
 const GROUND = 'woodland-ground';
-const MIST = 'woodland-mist';
 
 export function loadWoodland(scene) {
   if (scene.locationKey !== 'forest' || scene.textures.exists(SHEET)) return;
@@ -25,23 +25,6 @@ function drawSoil(texture, sheet, plan) {
       x-48*scale, y-contact*scale, 96*scale, 120*scale);
   }
   ctx.restore();
-  texture.refresh();
-}
-
-// Two texels per tile. Linear sampling softens the frontier while keeping the
-// centre of each cell at the exact alpha computed by FogOfWar (including fades).
-function drawMist(texture, tiles) {
-  const {data,width} = texture.imageData;
-  tiles.forEach((row,r) => row.forEach(({alpha},c) => {
-    const k = (r*2*width+c*2)*4;
-    for (let j=k; j<=k+width*4; j+=width*4) {
-      data[j] = data[j+4] = 36;
-      data[j+1] = data[j+5] = 56;
-      data[j+2] = data[j+6] = 69;
-      data[j+3] = data[j+7] = Math.round(alpha*255);
-    }
-  }));
-  texture.getContext().putImageData(texture.imageData,0,0);
   texture.refresh();
 }
 
@@ -74,23 +57,24 @@ function sortActors(scene, height, enabled) {
 export function installWoodland(scene, linearFilter) {
   if (scene.locationKey !== 'forest' || !scene.textures.exists(SHEET)) return;
   const sheet = scene.textures.get(SHEET);
-  if (!sheet.has(23)) return;
+  if (!sheet?.has(0) || !sheet.has(23) || sheet.source?.[0]?.width !== 8*frameSize.width ||
+      sheet.source[0].height !== 3*frameSize.height) return;
   sheet.setFilter(linearFilter);
-  let objects, fringe, mist, lastRevision, height;
-  let active = false;
+  const syncMist = installMist(scene, linearFilter);
+  let objects, fringe, height;
+  let active = false, failed = false;
   function build() {
     // The closed magic door is already an entrance, with its own graphic.
     // Opening it changes collision and the pixel walls, never the planting.
     const plan = woodlandPlan(scene.layout,scene.mapVariant,scene.doors);
     height = plan.height;
     const ground = scene.textures.createCanvas(GROUND,plan.width/groundScale,height/groundScale);
+    if (!ground) return;
+    scene.events.once('shutdown', () => scene.textures.remove(GROUND));
     ground.setFilter(linearFilter);
     drawSoil(ground,sheet,plan);
-    mist = scene.textures.createCanvas(MIST,scene.layout[0].length*2,scene.layout.length*2);
-    mist.setFilter(linearFilter);
     objects = [
       scene.add.image(0,0,GROUND).setOrigin(0).setDisplaySize(plan.width,height),
-      scene.add.image(0,0,MIST).setOrigin(0).setDisplaySize(plan.width,height).setDepth(5),
     ];
     fringe = [];
     for (const prop of plan.props) {
@@ -111,32 +95,37 @@ export function installWoodland(scene, linearFilter) {
     scene.worldLayer.add(objects);
   }
   function paint() {
+    if (failed) return;
     const enabled = !!scene.game.useModel;
     if (enabled !== active) {
-      if (!objects) build();
+      if (!objects) {
+        try {
+          build();
+        } catch (error) {
+          for (const obj of objects ?? []) obj.destroy();
+          objects = null;
+          console.warn('Using pixel map after woodland texture failure', error);
+        }
+        if (!objects) {
+          failed = true;
+          return;
+        }
+      }
       for (const obj of objects) obj.setVisible(enabled);
       scene.mapBackground.setVisible(!enabled);
       scene.cameras.main.setBackgroundColor(enabled ? 0x253d44 : scene.location.palette.edge);
-      scene.fog.graphics.setVisible(!enabled);
       if (!enabled) sortActors(scene,height,false);
       active = enabled;
     }
     // OPEN replaces the wall Graphics even while the model view is active.
     scene.walls.setVisible(!enabled);
+    syncMist(enabled);
     if (!active) return;
-    if (lastRevision !== scene.fog.revision) {
-      drawMist(mist,scene.fog.tiles);
-      lastRevision = scene.fog.revision;
-    }
     const actors = sortActors(scene,height,true);
     for (const {image,prop} of fringe) image.setAlpha(foliageAlpha(prop,actors));
   }
   scene.events.on('postupdate',paint);
   scene.events.once('shutdown',() => {
     scene.events.off('postupdate',paint);
-    if (objects) {
-      scene.textures.remove(GROUND);
-      scene.textures.remove(MIST);
-    }
   });
 }

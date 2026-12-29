@@ -1,4 +1,5 @@
 import { BIOME_ART, biomePlan, density, paintBiome } from './biomePlan.js';
+import { installMist } from './atmosphericMist.js';
 
 const sheetKey = key => 'map-biome-' + key;
 const GROUND = 'biome-ground';
@@ -16,6 +17,8 @@ export function loadBiomeView(scene) {
 function build(scene, sheet, linearFilter) {
   const plan = biomePlan(scene.locationKey, scene.layout, scene.mapVariant, scene.doors);
   const texture = scene.textures.createCanvas(GROUND, plan.width*density, plan.height*density);
+  if (!texture) return null;
+  scene.events.once('shutdown', () => scene.textures.remove(GROUND));
   texture.setFilter(linearFilter);
   const ctx = texture.getContext();
   paintBiome(plan, texture.imageData.data);
@@ -40,14 +43,26 @@ export function installBiomeView(scene, linearFilter) {
   const key = scene.locationKey;
   if (!Object.hasOwn(BIOME_ART, key) || !scene.textures.exists(sheetKey(key))) return;
   const sheet = scene.textures.get(sheetKey(key));
-  if (!sheet.has(0) || !sheet.has(19) ||
-      sheet.source[0].width !== 4*frameWidth || sheet.source[0].height !== 5*frameHeight) return;
+  if (!sheet?.has(0) || !sheet.has(19) ||
+      sheet.source?.[0]?.width !== 4*frameWidth || sheet.source[0].height !== 5*frameHeight) return;
 
-  let ground, active = false;
+  const syncMist = installMist(scene, linearFilter);
+  let ground, active = false, failed = false;
   function paint() {
+    if (failed) return;
     const enabled = !!scene.game.useModel;
     if (enabled !== active) {
-      ground ??= build(scene, sheet, linearFilter);
+      if (!ground) {
+        try {
+          ground = build(scene, sheet, linearFilter);
+        } catch (error) {
+          console.warn('Using pixel map after terrain texture failure', error);
+        }
+        if (!ground) {
+          failed = true;
+          return;
+        }
+      }
       ground.setVisible(enabled);
       scene.mapBackground.setVisible(!enabled);
       scene.cameras.main.setBackgroundColor(enabled ? BIOME_ART[key].edge : scene.location.palette.edge);
@@ -55,11 +70,11 @@ export function installBiomeView(scene, linearFilter) {
     }
     // OPEN replaces the pixel walls, including while 2.5D is selected.
     if (scene.walls.visible === enabled) scene.walls.setVisible(!enabled);
+    syncMist(enabled);
   }
   paint();
   scene.events.on('postupdate', paint);
   scene.events.once('shutdown', () => {
     scene.events.off('postupdate', paint);
-    if (ground) scene.textures.remove(GROUND);
   });
 }

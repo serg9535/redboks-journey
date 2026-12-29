@@ -21,12 +21,13 @@ try{
   let w=game.scene.getScene('World');window.__woodland=w;
   const toggle=async(v)=>{document.querySelector('#hero-style button[value='+v+']').click();await until(()=>game.useModel===(v==='model'),'toggle');await sleep(300)};
   await toggle('model');
-  await until(()=>game.textures.exists('woodland-ground')&&game.textures.exists('woodland-mist'),'woodland textures');
+  await until(()=>game.textures.exists('woodland-ground')&&game.textures.exists('world-mist')&&!w.fog.graphics.visible,'woodland textures');
   check(!w.mapBackground.visible&&!w.walls.visible,'old walls not hidden');
   check(w.worldLayer.list.some(o=>o.texture?.key==='map-woodland'&&o.visible),'No map plants');
   const layout=JSON.stringify(w.layout), player=JSON.stringify(w.playerTile), oldDepth=w.model.depth;
   window.__qaLayout=layout;window.__qaPlayer=player;
   await toggle('pixel');
+  check(w.fog.graphics.visible&&!w.worldLayer.list.some(o=>o.texture?.key==='world-mist'&&o.visible),'Pixel fog fallback failed');
   check(w.mapBackground.visible&&w.walls.visible&&!w.worldLayer.list.some(o=>o.texture?.key==='map-woodland'&&o.visible),'Pixel fallback failed');
   check(layout===JSON.stringify(w.layout)&&player===JSON.stringify(w.playerTile),'Mode changed game state');
   await toggle('model');

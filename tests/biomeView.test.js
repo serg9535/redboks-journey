@@ -61,11 +61,12 @@ function setup(key) {
     } };
   scene.draws = scene.uploads = 0;
   scene.textures.createCanvas = (name,w,h) => {
-    assert.deepEqual([w,h],[1152,720]);
+    assert.deepEqual([w,h],name==='world-mist' ? [384,240] : [1152,720]);
     return {getContext:()=>ctx, setFilter(){}, imageData:{data:new Uint8ClampedArray(w*h*4)},
       refresh() { scene.uploads++; }};
   };
-  scene.textures.remove = name => { scene.removed = name; };
+  scene.removed = [];
+  scene.textures.remove = name => scene.removed.push(name);
   return scene;
 }
 
@@ -114,7 +115,7 @@ for (const [key,seed,distances] of fixtures) {
     }
   });
 
-  test(key+' uses one inert layer across pixel toggles, zoomed taps and wall replacement', () => {
+  test(key+' reuses inert ground and mist across pixel toggles, zoomed taps and wall replacement', () => {
     const scene = setup(key);
     const {map} = scene.location;
     const visited = scene.fog.visitedTiles();
@@ -127,14 +128,18 @@ for (const [key,seed,distances] of fixtures) {
     for (const enabled of [true,false,true]) {
       scene.game.useModel = enabled;
       scene.events.emit('postupdate');
-      assert.equal(scene.images.length,1);
-      const [ground] = scene.images;
+      assert.equal(scene.images.length,2);
+      const [ground,mist] = scene.images;
+      assert.equal(mist.texture.key,'world-mist');
+      assert.equal(mist.visible,enabled);
+      assert.equal(mist.input,undefined);
+      assert.deepEqual([mist.displayWidth,mist.displayHeight],[1536,960]);
       assert.equal(ground.visible,enabled);
       assert.equal(ground.input,undefined);
       assert.deepEqual([ground.displayWidth,ground.displayHeight],[1536,960]);
       assert.equal(scene.mapBackground.visible,!enabled);
       assert.equal(scene.walls.visible,!enabled);
-      assert.equal(scene.fog.graphics.visible,true);
+      assert.equal(scene.fog.graphics.visible,!enabled);
       assert.deepEqual(scene.fog.visitedTiles(),visited);
       assert.deepEqual(scene.layout,before);
       assert.deepEqual(scene.playerTile,map.playerStart);
@@ -153,10 +158,10 @@ for (const [key,seed,distances] of fixtures) {
     assert.ok(findPath(scene.layout,map.playerStart,treasure));
     assert.equal(scene.walls.visible,false);
     assert.equal(scene.draws,draws);
-    assert.equal(scene.uploads,1);
+    assert.equal(scene.uploads,2);
     scene.events.emit('shutdown');
     assert.equal(scene.events.listenerCount('postupdate'),0);
-    assert.equal(scene.removed,'biome-ground');
+    assert.deepEqual(scene.removed.sort(),['biome-ground','world-mist']);
   });
 
   test(key+' saves identical steps, patrols and explored cells when switching art mid-walk', () => {
@@ -200,7 +205,7 @@ for (const [key,seed,distances] of fixtures) {
   });
 }
 
-test('cave retains the original fog layer, radii, memory and unseen cells in both styles', () => {
+test('cave retains radii, memory and unseen cells in both styles', () => {
   const scene = setup('cave');
   const fog = scene.fog;
   installBiomeView(scene,0);
@@ -218,7 +223,8 @@ test('cave retains the original fog layer, radii, memory and unseen cells in bot
       assert.equal(fog.tiles[10][8+radius].alpha,0);
       assert.equal(fog.tiles[10][8+radius+1].alpha,.9);
       assert.equal(fog.tiles[10][27].alpha,.5);
-      assert.equal(fog.graphics.visible,true);
+      assert.equal(fog.graphics.visible,!enabled);
+      assert.equal(scene.images[1].visible,enabled);
     }
   }
   scene.events.emit('shutdown');
@@ -239,4 +245,15 @@ test('other locations, missing atlases and incomplete sheets keep the original m
   assert.equal(scene.mapBackground.visible,true);
   assert.equal(scene.walls.visible,true);
   assert.equal(scene.uploads,0);
+});
+
+test('unavailable terrain canvas does not disable original walls or fog', () => {
+  const scene = setup('desert');
+  scene.textures.createCanvas = () => null;
+  installBiomeView(scene,0);
+  scene.events.emit('postupdate');
+  assert.ok(scene.mapBackground.visible && scene.walls.visible && scene.fog.graphics.visible);
+  assert.equal(scene.images.length,0);
+  scene.events.emit('shutdown');
+  assert.deepEqual(scene.removed,[]);
 });
