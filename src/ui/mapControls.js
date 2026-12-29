@@ -1,3 +1,4 @@
+import { playUiEffect } from './gameAudio.js';
 // Phaser FIT leaves room beside a phone in landscape and above/below in portrait.
 // Reuse the scene's buttons and movement logic. The original HUD stays on larger screens.
 export function mountMapControls(scene) {
@@ -21,6 +22,7 @@ export function mountMapControls(scene) {
     const item = button(scales.includes(control) ? zoom : menu, control.label.text);
     item.onclick = () => {
       if (available() && control.enabled) {
+        playUiEffect();
         scene.closeFurnitureActions();
         control.onClick();
       }

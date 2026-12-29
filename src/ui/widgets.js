@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { playUiEffect } from './gameAudio.js';
 import { COLORS, textStyle } from './theme.js';
 
 const VARIANTS = {
@@ -35,6 +36,7 @@ export class Button extends Phaser.GameObjects.Container {
     this.on('pointerdown', () => {
       if (!this.enabled) return;
       this.setPressed(true);
+      playUiEffect();
       this.onClick?.();
     });
     this.on('pointerup', () => this.setPressed(false));

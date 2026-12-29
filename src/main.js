@@ -28,6 +28,7 @@ import { TalkScene } from './scenes/TalkScene.js';
 import { TimeScene } from './scenes/TimeScene.js';
 import { BedtimeScene } from './scenes/BedtimeScene.js';
 import { BreakfastScene } from './scenes/BreakfastScene.js';
+import { installGameAudio } from './ui/gameAudio.js';
 import { installParentSettings } from './ui/parentSettings.js';
 import { installHeroStyle } from './ui/heroStyle.js';
 
@@ -66,6 +67,7 @@ async function waitForFont() {
 
 waitForFont().then(() => {
   window.__game = new Phaser.Game(config);
+  installGameAudio(window.__game);
   installParentSettings(window.__game);
   installHeroStyle(window.__game);
 

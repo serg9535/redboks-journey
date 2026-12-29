@@ -3,6 +3,7 @@ import {
   DEV_MODE_KEY, getDevMode, getPlayTimer, matchesParentPin, PLAY_TIMER_KEY, setDevMode, setPlayTimer,
 } from '../data/settings.js';
 import './parentSettings.css';
+import { AUDIO_GROUPS, getAudioSettings, setAudioSetting } from '../data/audioSettings.js';
 
 export const DEV_MODE_CHANGED = 'developer-mode-changed';
 
@@ -55,6 +56,22 @@ export function installParentSettings(game) {
     refreshScales(); game.events.emit(CHARACTER_SCALES_CHANGED);
   });
   scalePanel.append(resetScales); controls.append(scalePanel);
+
+  const audioPanel=document.createElement('fieldset');
+  audioPanel.className='character-settings';
+  const audioLegend=document.createElement('legend');audioLegend.textContent='Громкость звука';audioPanel.append(audioLegend);
+  const audioInputs=AUDIO_GROUPS.map((group,i)=>{
+    const label=document.createElement('label');label.textContent=['Голос','Музыка','Эффекты'][i];
+    const input=document.createElement('input');Object.assign(input,{type:'range',min:'0',max:'100',step:'10',id:'audio-'+group});
+    const output=document.createElement('output');output.htmlFor=input.id;
+    input.addEventListener('input',()=>{
+      if(controls.hidden||!dialog.open)return;
+      setAudioSetting(group,Number(input.value)/100);output.value=input.value+'%';
+    });
+    label.append(input,output);audioPanel.append(label);return {group,input,output};
+  });
+  const refreshAudio=()=>{const values=getAudioSettings();for(const {group,input,output} of audioInputs){input.value=Math.round(values[group]*100);output.value=input.value+'%';}};
+  controls.append(audioPanel);
 
   function openSettings() {
     if (dialog.open) return;
@@ -122,6 +139,7 @@ export function installParentSettings(game) {
     pinForm.hidden = true;
     controls.hidden = false;
     refreshScales();
+    refreshAudio();
     dev.checked = getDevMode();
     minutes.value = getPlayTimer()?.minutes ?? '';
     minutes.setCustomValidity('');

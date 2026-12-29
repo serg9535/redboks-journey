@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { getAudioSettings } from '../data/audioSettings.js';
 import { speak } from '../ui/speech.js';
 import { COLORS, outlinedTextStyle } from '../ui/theme.js';
 import { Button, drawSpeakerIcon } from '../ui/widgets.js';
@@ -150,10 +151,10 @@ export class StoryScene extends Phaser.Scene {
 
   play(line, next) {
     this.silence();
-    if (this.closed || this.game.isPaused) return;
+    if (this.closed || this.game.isPaused || getAudioSettings().voice===0) return;
     const clip=this.voiceKey(line.clip);
     if (this.cache.audio.exists(clip)) {
-      const voice=this.voice=this.sound.add(clip);
+      const voice=this.voice=this.sound.add(clip,{volume:getAudioSettings().voice});
       if (next) voice.once('complete',()=>{
         if (voice===this.voice) this.play(next);
       });
