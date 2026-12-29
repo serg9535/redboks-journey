@@ -37,6 +37,7 @@ import { attachHero } from '../ui/heroActor.js';
 import { paintCharacter, faceNearby } from '../ui/characterArt.js';
 import { loadBackground, backgroundReady } from '../ui/locationArt.js';
 import { mountMapControls } from '../ui/mapControls.js';
+import { locationBadge } from '../ui/locationBadges.js';
 import { entryLesson, encounterLesson } from '../data/lessons.js';
 import { COLORS, fitSprite, hex, outlinedTextStyle, textStyle } from '../ui/theme.js';
 import { Button, drawPanel } from '../ui/widgets.js';
@@ -51,6 +52,7 @@ import { patrolStep, tileDistance, tileKey } from '../world/patrol.js';
 import { drawHouseEntrance, drawHouseFloor, placeHouseFurniture } from '../world/house.js';
 import { addShadow, drawBackground, drawWalls } from '../world/renderMap.js';
 import { installWoodland, loadWoodland } from '../world/woodlandView.js';
+import { installBiomeView, loadBiomeView } from '../world/biomeView.js';
 import { installPeacefulView, loadPeacefulView } from '../world/peacefulView.js';
 import { createWorldSky } from '../world/WorldSky.js';
 import { WorldCamera, MAX_ZOOM } from '../world/WorldCamera.js';
@@ -110,6 +112,7 @@ export class WorldScene extends Phaser.Scene {
   preload() {
     loadBackground(this, this.locationKey);
     loadWoodland(this);
+    loadBiomeView(this);
     loadPeacefulView(this);
   }
 
@@ -186,6 +189,7 @@ export class WorldScene extends Phaser.Scene {
 
     installWoodland(this, Phaser.Textures.FilterMode.LINEAR);
     this.setupCameras(mapW, mapH);
+    installBiomeView(this, Phaser.Textures.FilterMode.LINEAR);
     installPeacefulView(this, Phaser.Textures.FilterMode.LINEAR);
     this.createHud();
     this.worldSky = createWorldSky(this,mapW,mapH);
@@ -1150,6 +1154,7 @@ export class WorldScene extends Phaser.Scene {
     add(this.add.text(w / 2, panelY + 34, title, textStyle(26, COLORS.berryShade, { align: 'center' })).setOrigin(0.5).setDepth(52));
     const caption = add(this.add.text(w / 2, panelY + 70, subtitle, textStyle(18)).setOrigin(0.5).setDepth(52));
 
+    const victories = getDefeatedBosses();
     visibleKeys.forEach((key, i) => {
       const col = i % cols;
       const row = Math.floor(i / cols);
@@ -1157,20 +1162,25 @@ export class WorldScene extends Phaser.Scene {
       const loc = getLocation(key);
       const available = canVisit(key);
       const replay = isCurrent && this.defeatedSprites.includes(bossKey(key));
-      add(
-        new Button(this, {
-          x: w / 2 + (cols === 2 ? (col === 0 ? -150 : 150) : 0),
-          y: panelY + 120 + row * 62,
-          width: 280,
-          height: 46,
-          label: replay ? 'Пройти ещё раз' : loc.label,
-          variant: !available || (isCurrent && !replay) ? 'muted' : loc.peaceful ? 'info' : 'primary',
-          onClick: () => {
-            if (available) this.enterLocation(key);
-            else caption.setText(this.unlockHint(locationRequirement(key)));
-          },
-        }).setDepth(52)
-      );
+      const badge = locationBadge(available, isCurrent && !replay, victories.has(key) || replay);
+      const button = add(new Button(this, {
+        x: w / 2 + (cols === 2 ? (col === 0 ? -150 : 150) : 0),
+        y: panelY + 120 + row * 62,
+        width: 280,
+        height: 46,
+        label: replay ? 'Пройти ещё раз' : loc.label,
+        variant: !available || (isCurrent && !replay) ? 'muted' : loc.peaceful ? 'info' : 'primary',
+        icon: badge && ((g, x, y) => badge(g, x-115, y)),
+        onClick: () => {
+          if (available) return this.enterLocation(key);
+          const left = locationRequirement(key) - victories.size;
+          caption.setText(left === 1 ? 'Победи ещё одного нового босса!' : `Нужно победить ещё ${left} новых боссов!`);
+        },
+      }).setDepth(52));
+      if (badge) {
+        button.label.x = 17;
+        if (button.label.width > 220) button.label.setScale(220 / button.label.width);
+      }
     });
 
     if (pages > 1) {

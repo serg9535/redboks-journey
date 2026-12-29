@@ -2,7 +2,7 @@ import { TILE_SIZE as T } from '../data/maps.js';
 
 // The renderer consumes the final layout (including OPEN). It never advances
 // the dungeon RNG. Moving actors and fog have no bearing on the planting plan.
-function sample(col, row, variant, channel) {
+export function sample(col, row, variant, channel) {
   let n = Math.imul(col + 1, 374761393) ^ Math.imul(row + 1, 668265263)
     ^ Math.imul(variant, 7919) ^ Math.imul(channel + 1, 1000003);
   n = Math.imul(n ^ (n >>> 13), 1274126177);
