@@ -112,3 +112,5 @@
 - Seven approved character studies connected to the existing 2.5D switch; original pixel sprites retained. See [review sheet](docs/2.5d/npc-review-v01/contact.png).
 - Nearby NPCs turn to Redbok; dialogues use front/idle/listening/happy stills; Forest King uses model in map and battle. Teacher and other characters retain their old sprites until further review.
 - 56 Node tests and mobile-sized Chrome scenarios passed. Physical Android and recognition by child still pending.
+
+- Battle art: corrected unscaled placeholder in calm/listen mode; proportional held weapons and compact projectile effects in timed fights. Pixel and 2.5D modes verified; 58 tests passed. APK candidate 1.2.
