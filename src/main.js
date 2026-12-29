@@ -1,3 +1,4 @@
+import { WordQuestScene } from './scenes/WordQuestScene.js';
 import { MistakeStoryScene } from './scenes/MistakeStoryScene.js';
 import { StoryBookScene } from './scenes/StoryBookScene.js';
 import { WorkshopScene } from './scenes/WorkshopScene.js';
@@ -52,7 +53,7 @@ const config = {
   },
   // Presentation/Matching/Collection/Chest/Shop/Garden/Inventory/мини-игры Арены — оверлеи поверх WorldScene, поэтому
   // идут после неё в списке (сцены рисуются в порядке списка).
-  scene: [BootScene, WorldScene, BattleScene, PresentationScene, MatchingScene, CollectionScene, ChestScene, ShopScene, GardenScene, InventoryScene, DictationScene, MemoryScene, WhackScene, StroopScene, SchulteScene, LogicScene, FruitsScene, SimonSaysScene, PhraseScene, RhythmScene, TalkScene, WorkshopScene, TimeScene, WordActionScene, BedtimeScene, BreakfastScene, StoryBookScene, MistakeStoryScene],
+  scene: [BootScene, WorldScene, BattleScene, PresentationScene, MatchingScene, CollectionScene, ChestScene, ShopScene, GardenScene, InventoryScene, DictationScene, MemoryScene, WhackScene, StroopScene, SchulteScene, LogicScene, FruitsScene, SimonSaysScene, PhraseScene, RhythmScene, TalkScene, WorkshopScene, TimeScene, WordActionScene, BedtimeScene, BreakfastScene, StoryBookScene, MistakeStoryScene, WordQuestScene],
 };
 
 // Phaser рисует текст в canvas один раз — если веб-шрифт ещё не загружен,

@@ -25,7 +25,8 @@ export class StoryBookScene extends Phaser.Scene {
       this.add.text(680,310,'Встреть Лесного Короля, чтобы открыть первую страницу!',textStyle(28,COLORS.ink,{wordWrap:{width:320},align:'center'})).setOrigin(.5);
     }
     this.add.text(480,614,'Истории остаются в книге — можно вернуться к ним в любой момент.',outlinedTextStyle(20)).setOrigin(.5);
-    new Button(this,{x:480,y:561,width:340,height:50,label:'Редбок ошибается',fontSize:25,variant:'primary',onClick:()=>{this.scene.stop();this.scene.launch('MistakeStory');}});
+    new Button(this,{x:290,y:561,width:340,height:50,label:'Редбок ошибается',fontSize:25,variant:'primary',onClick:()=>{this.scene.stop();this.scene.launch('MistakeStory');}});
+    new Button(this,{x:670,y:561,width:340,height:50,label:'Волшебная тропа',fontSize:25,variant:'good',onClick:()=>{this.scene.stop();this.scene.launch('WordQuest');}});
     this.events.once('shutdown',()=>window.speechSynthesis?.cancel());
   }
 }
