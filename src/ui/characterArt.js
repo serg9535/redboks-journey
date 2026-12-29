@@ -1,7 +1,12 @@
 // The originals remain authoritative identifiers for quests, combat and saves.
 // These optional texture sheets change only the rendering.
 export const CHARACTER_FRAME = 320;
+const GUARDIANS = {
+  boss_desert: 'guardian-desert', boss_cave: 'guardian-cave', boss_winter: 'guardian-winter',
+  boss_robots: 'guardian-robots', boss_ocean: 'guardian-ocean', boss_farm: 'guardian-farm',
+};
 export const CHARACTER_MODELS = Object.freeze({
+  ...GUARDIANS,
   npc_elder: 'elder', npc_merchant: 'merchant', npc_rabbit: 'rabbit',
   npc_bee: 'bee', npc_butterfly: 'butterfly', npc_melon: 'melon', boss_forest: 'forest',
   forest_00: 'sprout', forest_01: 'mushroom', forest_04: 'leaf',
@@ -20,7 +25,8 @@ const ISLAND_MODELS = new Set(['cow', 'crab', 'robot', 'trail-apple', 'trail-lam
   'trail-plane', 'trail-windup', 'trail-skipper', 'keepsake-cloud', 'keepsake-clock',
   'keepsake-teddy', 'keepsake-shoes', 'keepsake-book']);
 export const characterFrameSize = name => PET_MODELS.has(name) ? 160 : ISLAND_MODELS.has(name) ? 224 : CHARACTER_FRAME;
-const DIRECTION_ONLY = new Set(['forest','sprout','mushroom','leaf','teacher', ...PET_MODELS, ...ISLAND_MODELS]);
+const DIRECTION_ONLY = new Set(['forest','sprout','mushroom','leaf','teacher',
+  ...Object.values(GUARDIANS), ...PET_MODELS, ...ISLAND_MODELS]);
 export const characterFrameCount = name => DIRECTION_ONLY.has(name) ? 4 : 7;
 
 export function characterArt(textures, useModel, sprite, pose = 'front') {

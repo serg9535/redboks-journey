@@ -9,8 +9,8 @@ const textures = {
 };
 test('all character sheets have the selected poses and keep original identity', () => {
   assert.equal(CHARACTER_FRAME, 320);
-  assert.equal(Object.keys(CHARACTER_MODELS).length, 27);
-  assert.equal(new Set(Object.values(CHARACTER_MODELS)).size, 27);
+  assert.equal(Object.keys(CHARACTER_MODELS).length, 33);
+  assert.equal(new Set(Object.values(CHARACTER_MODELS)).size, Object.keys(CHARACTER_MODELS).length);
   for (const [sprite, name] of Object.entries(CHARACTER_MODELS)) {
     assert.ok(fs.statSync('public/assets/characters-2.5d/' + name + '.webp').size > 1000);
     assert.deepEqual(characterArt(textures, true, sprite, 'back'), {key:characterKey(name),frame:2});

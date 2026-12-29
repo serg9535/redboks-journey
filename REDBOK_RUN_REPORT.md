@@ -187,3 +187,11 @@ Independent verification, 30 December: P8-P10 167/167 tests, Vite production bui
 - Просмотрены 20 кадров и композиции боя. Проверены отступы от краёв, 10/10 профильных тестов и 170/170 полного набора, Vite с прежним предупреждением. Все 26 новых игровых WebP в dist совпадают с исходными, 1 085 706 байт. Патч `raw/p11/p12.patch` включает P11 и P12 от 0dd3e2d. Проверка Dot и физическое устройство остаются отдельно.
 
 Independent verification, 30 December: P11-P12 170/170 tests and Vite production build. Real isolated Chrome 844x390 touch: all 22 battle scenes reached via World.startBattle, original forest background, model/pixel touch toggle, initial pixel lazy load verified, exact question/choice keys, positions and health preserved, at most one optional decoded arena, actual five new vocabulary model bindings, three correct touch answers reduced monster health; zero page/asset errors (favicon excluded). Four contact sheets and six live screenshots visually inspected. Physical Android test, GPU and FPS remain unverified.
+
+## P13 · Хранители от d4c81d2
+
+- Пустыня, пещера, зима, роботы, океан и ферма. Сборка `python -B scripts/guardian_models.py`. Два прогона совпали побайтно. Просмотрены четыре ракурса каждого, сравнение в масштабе карты и статические макеты с героем на аренах. В игре 334 366 байт новых WebP, кадр 320 × 320.
+- `npm test` 172/172, включая ID, форму листов, откат к оригиналу и размеры в сценах с заглушками. `npm run build -- --configLoader native` прошёл с прежним предупреждением о размере чанка. WebP в dist сверены. Лесной босс и исходные спрайты совпадают с базой. Патчи от базы `raw/p13/p13a.patch` (первые три) и `raw/p13/p13b.patch`.
+- Dot отдельно проверит в Chrome повороты и касания на карте, смену стиля, фазы, сердца, оружие и эффекты в бою. Android, GPU и FPS здесь не проверялись.
+
+Independent verification, 30 December: 172/172 tests, Vite production build, seven real guardian map and battle scenes in isolated Chrome mobile 844x390; all six new guardians and unchanged forest, exact battle phase sequence and health, logical map positions and max display size, question and choice state preserved by touch pixel/model switching, no page/asset errors. Two contact sheets and four actual battle screenshots reviewed. Physical Android test, GPU and FPS remain unverified.
