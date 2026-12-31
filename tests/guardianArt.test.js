@@ -10,7 +10,8 @@ register('./helpers/sceneLoader.mjs', import.meta.url);
 const { WorldScene } = await import('../src/scenes/WorldScene.js');
 const { BattleScene } = await import('../src/scenes/BattleScene.js');
 
-const guardians = ['desert', 'cave', 'winter', 'robots', 'ocean', 'farm'];
+const p14 = ['colors', 'food', 'home', 'transport', 'toys', 'clothes', 'actions', 'family'];
+const guardians = ['desert', 'cave', 'winter', 'robots', 'ocean', 'farm', ...p14];
 const directions = [[5,7,'front'], [4,6,'left'], [5,5,'back'], [6,6,'right']];
 const display = image => [image.x, image.y, Math.round(image.width*image.scaleX), Math.round(image.height*image.scaleY)];
 
@@ -38,6 +39,17 @@ test('guardian sheets bind only to exact boss IDs and fall back to the original 
     assert.deepEqual(characterArt({...textures,get:()=>({has:()=>false})},true,sprite),original);
     assert.deepEqual(characterArt({...textures,get:()=>({has:i=>i===0})},true,sprite,'right'),{key,frame:0});
     assert.equal(characterArt(textures,true,sprite+'_01').key,sprite+'_01');
+  }
+});
+
+test('P14 keeps the remaining seven guardians on their original art in both modes', () => {
+  const pending = ['body', 'bugs', 'feelings', 'numbers', 'shapes', 'time', 'weather'];
+  assert.deepEqual(Object.keys(BOSSES).filter(id => !CHARACTER_MODELS[BOSSES[id].sprite]).sort(), pending);
+  for (const id of pending) {
+    const {sprite} = BOSSES[id];
+    for (const useModel of [false, true]) {
+      assert.deepEqual(characterArt({},useModel,sprite,'left'), {key:sprite,frame:undefined});
+    }
   }
 });
 

@@ -4,6 +4,9 @@ export const CHARACTER_FRAME = 320;
 const GUARDIANS = {
   boss_desert: 'guardian-desert', boss_cave: 'guardian-cave', boss_winter: 'guardian-winter',
   boss_robots: 'guardian-robots', boss_ocean: 'guardian-ocean', boss_farm: 'guardian-farm',
+  boss_colors: 'guardian-colors', boss_food: 'guardian-food', boss_home: 'guardian-home',
+  boss_transport: 'guardian-transport', boss_toys: 'guardian-toys', boss_clothes: 'guardian-clothes',
+  boss_actions: 'guardian-actions', boss_family: 'guardian-family',
 };
 export const CHARACTER_MODELS = Object.freeze({
   ...GUARDIANS,

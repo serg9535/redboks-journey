@@ -184,3 +184,7 @@ Apple, lamp, plane, wind-up robot and butterfly are mapped to existing vocabular
 ## P13 · Хранители · 30.12.2026
 
 [Сравнение с оригиналами](docs/2.5d/guardians-p13/contact.webp) и [макеты боя](docs/2.5d/guardians-p13/arenas.webp). Пустыня, пещера, зима, роботы, океан и ферма. Четыре ракурса в режиме моделей. Dot проверит переключение в Chrome, размеры и читаемость на телефоне.
+
+## P14 - eight original directional 2.5D guardians - 2026-12-31
+
+[Contact sheet](docs/2.5d/guardians-p14/contact.webp) for colors, food, home, transport, toys, clothes, actions and family. 173 tests, Vite and eight real browser map/battle scenes passed; original pixel mode and gameplay retained. [Verification](REDBOK_P14_RESULT.md). Physical Android check pending.
