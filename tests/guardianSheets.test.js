@@ -124,7 +124,7 @@ function fixture(t, webgl=false) {
   return {game,world,battle,map,fight,textures,sheets,sizes,requests,removed,uploads,step:()=>game.events.emit('poststep')};
 }
 
-test('both cold boots keep all originals and exactly the 35 other character models', t => {
+test('both cold boots keep all originals and exactly the 45 other character models', t => {
   const {requests} = fixture(t);
   for (const useModel of [false,true]) {
     const boot = new BootScene(), images = [], sheets = [];
@@ -134,23 +134,27 @@ test('both cold boots keep all originals and exactly the 35 other character mode
     boot.preload();
     assert.deepEqual(images.filter(([key])=>key.startsWith('boss_')).sort(),
       Object.values(BOSSES).map(({sprite})=>[sprite,pixelURL(sprite)]).sort());
-    assert.equal(sheets.length,35);
+    for (const {sprite} of [...BIOMES.ocean.words,...BIOMES.food.words]) {
+      assert.deepEqual(images.find(([key]) => key === sprite), [sprite,pixelURL(sprite)]);
+    }
+    assert.equal(Object.keys(GUARDIANS).length,22);
+    assert.equal(sheets.length,45);
     assert.deepEqual(sheets,Object.entries(CHARACTER_MODELS).filter(([id])=>!id.startsWith('boss_')).map(([,name])=>characterKey(name)));
   }
   assert.equal(requests.length,0);
 });
 
-test('forest and farm vocabulary loads from boot, preserving ordinary encounters without guardian requests', t => {
+test('forest, farm, ocean and food vocabulary loads from boot without guardian requests', t => {
   const {game,world,battle,map,textures,sizes,requests,step} = fixture(t);
   const boot = new BootScene(), images = new Map(), sheets = new Map();
   boot.cameras = {main:{setBackgroundColor(){}}};
   boot.load = {setBaseURL(){},on(){},image:(key,url)=>images.set(key,url),
     spritesheet:(key,url,config)=>sheets.set(key,{url,config})};
   boot.preload();
-  for (const id of ['forest','farm']) {
+  for (const id of ['forest','farm','ocean','food']) {
     for (const entry of BIOMES[id].words) {
       const {sprite,word} = entry;
-      const name = id+'-'+word;
+      const name = ({ocean_01:'crab',food_00:'trail-apple'})[sprite] ?? id+'-'+word;
       if (['sprout','mushroom','leaf','cow'].includes(word)) continue;
       const key = characterKey(name);
       assert.equal(images.get(sprite),pixelURL(sprite));

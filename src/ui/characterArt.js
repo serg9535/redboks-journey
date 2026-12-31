@@ -12,6 +12,12 @@ export const GUARDIANS = Object.freeze({
   boss_weather: 'guardian-weather', boss_bugs: 'guardian-bugs', boss_time: 'guardian-time',
   boss_shapes: 'guardian-shapes',
 });
+const TIDE_MODELS = Object.freeze({
+  ocean_00: 'ocean-shark', ocean_02: 'ocean-jellyfish', ocean_03: 'ocean-octopus',
+  ocean_04: 'ocean-coral', ocean_05: 'ocean-fish',
+  food_01: 'food-banana', food_02: 'food-egg', food_03: 'food-milk',
+  food_04: 'food-cake', food_05: 'food-carrot',
+});
 export const CHARACTER_MODELS = Object.freeze({
   ...GUARDIANS,
   npc_elder: 'elder', npc_merchant: 'merchant', npc_rabbit: 'rabbit',
@@ -20,6 +26,7 @@ export const CHARACTER_MODELS = Object.freeze({
   forest_02: 'forest-bat', forest_03: 'forest-tree', forest_05: 'forest-bee', forest_06: 'forest-berry',
   farm_00: 'farm-cat', farm_01: 'farm-dog', farm_03: 'farm-pig', farm_04: 'farm-duck', farm_05: 'farm-horse',
   farm_02: 'cow', ocean_01: 'crab', robots_00: 'robot',
+  ...TIDE_MODELS,
   food_00: 'trail-apple', home_03: 'trail-lamp', transport_05: 'trail-plane',
   toys_07: 'trail-windup', bugs_00: 'trail-skipper',
   weather_01: 'keepsake-cloud', time_00: 'keepsake-clock', toys_03: 'keepsake-teddy',
@@ -34,7 +41,8 @@ const ISLAND_MODELS = new Set(['cow', 'crab', 'robot', 'trail-apple', 'trail-lam
   'trail-plane', 'trail-windup', 'trail-skipper', 'keepsake-cloud', 'keepsake-clock',
   'keepsake-teddy', 'keepsake-shoes', 'keepsake-book',
   'forest-bat', 'forest-tree', 'forest-bee', 'forest-berry',
-  'farm-cat', 'farm-dog', 'farm-pig', 'farm-duck', 'farm-horse']);
+  'farm-cat', 'farm-dog', 'farm-pig', 'farm-duck', 'farm-horse',
+  ...Object.values(TIDE_MODELS)]);
 export const characterFrameSize = name => PET_MODELS.has(name) ? 160 : ISLAND_MODELS.has(name) ? 224 : CHARACTER_FRAME;
 const DIRECTION_ONLY = new Set(['sprout','mushroom','leaf','teacher',
   ...Object.values(GUARDIANS), ...PET_MODELS, ...ISLAND_MODELS]);

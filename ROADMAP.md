@@ -200,3 +200,7 @@ Boot keeps all pixel originals and requests zero guardian sheets. The model tour
 ## P17 · Forest and farm vocabulary complete · 2026-12-31
 
 [Nine new four-view figures](docs/2.5d/actors-p17/contact.webp) complete all 13 words across the forest and farm. The sheets add 388,140 encoded bytes and an estimated 6.890625 MiB of base RGBA. All 22 guardians still load on demand. [Render, size review and checks](REDBOK_P17_RESULT.md) cover 183 passing Node tests and a successful native-config Vite build. Independent Chrome checks and a physical Android review of recognition, memory and frame times are pending.
+
+## P18 · Ocean and food vocabulary complete · 2026-12-31
+
+[Ten new four-view figures](docs/2.5d/actors-p18/contact.webp) join the existing crab and apple to cover all twelve words. The new strips add 432,444 encoded bytes and an estimated 7.65625 MiB of base RGBA. Both boot styles queue 45 ordinary character sheets and zero guardian sheets. [Art review and verification](REDBOK_P18_RESULT.md) cover 40 decoded frames, 185 passing Node tests and a successful native-config Vite build. Independent Chrome QA and physical Android checks of recognition, memory and frame times remain pending for the combined release.

@@ -14,13 +14,17 @@ const meadow = {
   forest_02:'bat', forest_03:'tree', forest_05:'bee', forest_06:'berry',
   farm_00:'cat', farm_01:'dog', farm_03:'pig', farm_04:'duck', farm_05:'horse',
 };
-const targets = { ...meadow, farm_02:'cow', ocean_01:'crab', robots_00:'robot',
+const tide = {
+  ocean_00:'shark', ocean_02:'jellyfish', ocean_03:'octopus', ocean_04:'coral', ocean_05:'fish',
+  food_01:'banana', food_02:'egg', food_03:'milk', food_04:'cake', food_05:'carrot',
+};
+const targets = { ...meadow, ...tide, farm_02:'cow', ocean_01:'crab', robots_00:'robot',
   food_00:'apple', home_03:'lamp', transport_05:'plane', toys_07:'robot', bugs_00:'butterfly',
   weather_01:'cloud', time_00:'clock', toys_03:'teddy bear', clothes_03:'shoes', home_04:'book' };
 const sheets = {...targets, food_00:'trail-apple', home_03:'trail-lamp', transport_05:'trail-plane',
   toys_07:'trail-windup', bugs_00:'trail-skipper', weather_01:'keepsake-cloud', time_00:'keepsake-clock',
   toys_03:'keepsake-teddy', clothes_03:'keepsake-shoes', home_04:'keepsake-book'};
-for (const [sprite,word] of Object.entries(meadow)) sheets[sprite] = sprite.split('_')[0]+'-'+word;
+for (const [sprite,word] of Object.entries({...meadow,...tide})) sheets[sprite] = sprite.split('_')[0]+'-'+word;
 const size = image => Math.round(image.width*image.scaleX);
 
 test('forest and farm cover all 13 words while keeping the original NPC and pet identities', () => {
@@ -33,12 +37,50 @@ test('forest and farm cover all 13 words while keeping the original NPC and pet 
   }
 });
 
+test('all twelve ocean and food entries keep their exact sprite, word, order and sheet', () => {
+  for (const id of ['ocean','food']) {
+    const expected = Array.from({length:6},(_,i) => {
+      const sprite = id+'_0'+i;
+      return [sprite,targets[sprite],sheets[sprite]];
+    });
+    assert.deepEqual(BIOMES[id].words.map(({sprite,word}) => [sprite,word,CHARACTER_MODELS[sprite]]),expected);
+  }
+});
+
+test('a missing ocean or food model keeps the pixel map, battle and answer visible at normal size', () => {
+  for (const [sprite,word] of Object.entries(tide)) {
+    const world = new WorldScene(), battle = new BattleScene();
+    const entry = BIOMES[sprite.split('_')[0]].words.find(e=>e.sprite===sprite);
+    for (const scene of [world,battle]) {
+      scene.game.useModel = true;
+      scene.textures.exists = key => key !== characterKey(sheets[sprite]);
+    }
+    Object.assign(world,{worldLayer:{add(){}}, characterScales:{monster:1}, npcs:[],
+      updatePinchZoom(){}, modalOpen:true, playerTile:{col:5,row:5}});
+    const actor = world.placeCharacter(sprite,{col:5,row:6},false);
+    world.monsters = [{...actor,entry}];
+    world.update(0,16);
+    Object.assign(battle,{refreshBattleArena(){}, petIcons:[], propIcons:[], monsterSprite:sprite});
+    const card = battle.createCard();
+    const [picture] = battle.images;
+    battle.cardChoices = [card];
+    card.setEntry(entry);
+    battle.monster = fitSprite(battle.add.image(700,270,sprite),250);
+    battle.update(0,16);
+    assert.deepEqual([card.key,card.source,card.enabled],[word,sprite,true]);
+    for (const [image,pixels] of [[actor.image,58],[battle.monster,250],[picture,100]]) {
+      assert.deepEqual([image.texture.key,size(image),image.visible],[sprite,pixels,true]);
+    }
+  }
+});
+
 test('island models use compact four-view sheets and preserve vocabulary and missing-art fallback', () => {
   for (const [sprite,word] of Object.entries(targets)) {
     const entry = BIOMES[sprite.split('_')[0]].words.find(e=>e.sprite===sprite);
     assert.equal(entry.word,word);
     const name = sheets[sprite];
     const file = readFileSync('public/assets/characters-2.5d/'+name+'.webp');
+    assert.equal(file.readUInt32LE(4)+8,file.length);
     assert.equal(file.toString('ascii',12,16),'VP8X');
     assert.equal(file[20] & 16,16);
     assert.ok(file.length <= 60*1024);
