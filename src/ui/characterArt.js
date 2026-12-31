@@ -7,6 +7,9 @@ const GUARDIANS = {
   boss_colors: 'guardian-colors', boss_food: 'guardian-food', boss_home: 'guardian-home',
   boss_transport: 'guardian-transport', boss_toys: 'guardian-toys', boss_clothes: 'guardian-clothes',
   boss_actions: 'guardian-actions', boss_family: 'guardian-family',
+  boss_feelings: 'guardian-feelings', boss_body: 'guardian-body', boss_numbers: 'guardian-numbers',
+  boss_weather: 'guardian-weather', boss_bugs: 'guardian-bugs', boss_time: 'guardian-time',
+  boss_shapes: 'guardian-shapes',
 };
 export const CHARACTER_MODELS = Object.freeze({
   ...GUARDIANS,

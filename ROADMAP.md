@@ -188,3 +188,7 @@ Apple, lamp, plane, wind-up robot and butterfly are mapped to existing vocabular
 ## P14 - eight original directional 2.5D guardians - 2026-12-31
 
 [Contact sheet](docs/2.5d/guardians-p14/contact.webp) for colors, food, home, transport, toys, clothes, actions and family. 173 tests, Vite and eight real browser map/battle scenes passed; original pixel mode and gameplay retained. [Verification](REDBOK_P14_RESULT.md). Physical Android check pending.
+
+## P15 · All 22 guardians have directional art · 2026-12-31
+
+[Seven new guardians](docs/2.5d/guardians-p15/contact.webp) cover feelings, body, numbers, weather, bugs, time and shapes. All 173 tests and the sandboxed Vite build passed. [Source, checks and limitations](REDBOK_P15_RESULT.md). Next steps are independent browser checks and a phone review of map readability and texture memory during the combined release.
