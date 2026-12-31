@@ -45,6 +45,12 @@ const MOBILITY_MODELS = Object.freeze({
   robots_01: 'robots-shield', robots_02: 'robots-wing', robots_03: 'robots-antenna',
   robots_04: 'robots-rocket', robots_05: 'robots-laser',
 });
+const GARDEN_MODELS = Object.freeze({
+  bugs_01: 'bugs-ladybug', bugs_02: 'bugs-bee', bugs_03: 'bugs-grasshopper',
+  bugs_04: 'bugs-dragonfly', bugs_05: 'bugs-caterpillar', bugs_06: 'bugs-ant',
+  weather_00: 'weather-sun', weather_02: 'weather-rain', weather_03: 'weather-wind',
+  weather_04: 'weather-rainbow', weather_05: 'weather-lightning',
+});
 export const CHARACTER_MODELS = Object.freeze({
   ...GUARDIANS,
   npc_elder: 'elder', npc_merchant: 'merchant', npc_rabbit: 'rabbit',
@@ -58,6 +64,7 @@ export const CHARACTER_MODELS = Object.freeze({
   ...DUNE_MODELS,
   ...PLAYROOM_MODELS,
   ...MOBILITY_MODELS,
+  ...GARDEN_MODELS,
   food_00: 'trail-apple', home_03: 'trail-lamp', transport_05: 'trail-plane',
   toys_07: 'trail-windup', bugs_00: 'trail-skipper',
   weather_01: 'keepsake-cloud', time_00: 'keepsake-clock', toys_03: 'keepsake-teddy',
@@ -74,7 +81,7 @@ const ISLAND_MODELS = new Set(['cow', 'crab', 'robot', 'trail-apple', 'trail-lam
   'forest-bat', 'forest-tree', 'forest-bee', 'forest-berry',
   'farm-cat', 'farm-dog', 'farm-pig', 'farm-duck', 'farm-horse',
   ...Object.values(TIDE_MODELS), ...Object.values(FROST_MODELS), ...Object.values(DUNE_MODELS),
-  ...Object.values(PLAYROOM_MODELS), ...Object.values(MOBILITY_MODELS)]);
+  ...Object.values(PLAYROOM_MODELS), ...Object.values(MOBILITY_MODELS), ...Object.values(GARDEN_MODELS)]);
 export const characterFrameSize = name => PET_MODELS.has(name) ? 160 : ISLAND_MODELS.has(name) ? 224 : CHARACTER_FRAME;
 const DIRECTION_ONLY = new Set(['sprout','mushroom','leaf','teacher',
   ...Object.values(GUARDIANS), ...PET_MODELS, ...ISLAND_MODELS]);
