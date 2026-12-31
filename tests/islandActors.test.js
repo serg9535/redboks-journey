@@ -18,13 +18,18 @@ const tide = {
   ocean_00:'shark', ocean_02:'jellyfish', ocean_03:'octopus', ocean_04:'coral', ocean_05:'fish',
   food_01:'banana', food_02:'egg', food_03:'milk', food_04:'cake', food_05:'carrot',
 };
-const targets = { ...meadow, ...tide, farm_02:'cow', ocean_01:'crab', robots_00:'robot',
+const frost = {
+  winter_00:'snowman', winter_01:'penguin', winter_02:'snowflake',
+  winter_03:'bear', winter_04:'ice', winter_05:'fox',
+  home_00:'ball', home_01:'cup', home_02:'bed', home_05:'chair',
+};
+const targets = { ...meadow, ...tide, ...frost, farm_02:'cow', ocean_01:'crab', robots_00:'robot',
   food_00:'apple', home_03:'lamp', transport_05:'plane', toys_07:'robot', bugs_00:'butterfly',
   weather_01:'cloud', time_00:'clock', toys_03:'teddy bear', clothes_03:'shoes', home_04:'book' };
 const sheets = {...targets, food_00:'trail-apple', home_03:'trail-lamp', transport_05:'trail-plane',
   toys_07:'trail-windup', bugs_00:'trail-skipper', weather_01:'keepsake-cloud', time_00:'keepsake-clock',
   toys_03:'keepsake-teddy', clothes_03:'keepsake-shoes', home_04:'keepsake-book'};
-for (const [sprite,word] of Object.entries({...meadow,...tide})) sheets[sprite] = sprite.split('_')[0]+'-'+word;
+for (const [sprite,word] of Object.entries({...meadow,...tide,...frost})) sheets[sprite] = sprite.split('_')[0]+'-'+word;
 const size = image => Math.round(image.width*image.scaleX);
 
 test('forest and farm cover all 13 words while keeping the original NPC and pet identities', () => {
@@ -37,8 +42,8 @@ test('forest and farm cover all 13 words while keeping the original NPC and pet 
   }
 });
 
-test('all twelve ocean and food entries keep their exact sprite, word, order and sheet', () => {
-  for (const id of ['ocean','food']) {
+test('ocean, food, winter and home keep their exact sprite, word, order and sheet', () => {
+  for (const id of ['ocean','food','winter','home']) {
     const expected = Array.from({length:6},(_,i) => {
       const sprite = id+'_0'+i;
       return [sprite,targets[sprite],sheets[sprite]];
@@ -47,8 +52,8 @@ test('all twelve ocean and food entries keep their exact sprite, word, order and
   }
 });
 
-test('a missing ocean or food model keeps the pixel map, battle and answer visible at normal size', () => {
-  for (const [sprite,word] of Object.entries(tide)) {
+test('missing ocean, food, winter or home models keep the pixel map, battle and answer visible at normal size', () => {
+  for (const [sprite,word] of Object.entries({...tide,...frost})) {
     const world = new WorldScene(), battle = new BattleScene();
     const entry = BIOMES[sprite.split('_')[0]].words.find(e=>e.sprite===sprite);
     for (const scene of [world,battle]) {

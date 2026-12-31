@@ -1,0 +1,60 @@
+"""Inspect the shipped winter and home art without Blender or renderer imports."""
+from itertools import combinations
+from pathlib import Path
+import unittest
+
+import numpy as np
+from PIL import Image, ImageChops, ImageDraw
+
+ASSETS = Path(__file__).resolve().parents[1] / 'public/assets'
+WORDS = {'winter': ('snowman', 'penguin', 'snowflake', 'bear', 'ice', 'fox'),
+         'home': ('ball', 'cup', 'bed', 'lamp', 'book', 'chair')}
+
+
+class FrostSheets(unittest.TestCase):
+    def test_art(self):
+        for biome, words in WORDS.items():
+            for i, word in enumerate(words):
+                with self.subTest(word=word):
+                    sprite = f'{biome}_{i:02d}'
+                    with Image.open(ASSETS/'sprites'/f'{sprite}.png') as png, \
+                         Image.open(ASSETS/'optimized/sprites'/f'{sprite}.webp') as pixel:
+                        self.assertIsNone(ImageChops.difference(
+                            png.convert('RGBa'),pixel.convert('RGBa')).getbbox(alpha_only=False))
+                    if word in ('lamp', 'book'):
+                        continue
+                    path = ASSETS/'characters-2.5d'/f'{biome}-{word}.webp'
+                    self.assertLessEqual(path.stat().st_size, 60*1024)
+                    with Image.open(path) as sheet:
+                        self.assertEqual((sheet.format, sheet.mode, sheet.size, sheet.n_frames),
+                                         ('WEBP', 'RGBA', (896,224), 1))
+                        frames = np.hsplit(np.asarray(sheet, dtype=np.int16), 4)
+                    for frame in frames:
+                        alpha = frame[:,:,3]
+                        self.assertGreater((alpha == 255).sum(), 5000)
+                        self.assertGreater(((alpha > 0) & (alpha < 255)).sum(), 100)
+                        y,x = alpha.nonzero()
+                        self.assertGreaterEqual(min(x.min(), y.min(), 223-x.max(), 223-y.max()), 3)
+                        mask = Image.fromarray((alpha > 127).astype('uint8')).copy()
+                        y,x = (alpha > 127).nonzero()
+                        ImageDraw.floodfill(mask, (int(x[0]),int(y[0])), 0)
+                        self.assertIsNone(mask.getbbox(), 'Detached clay or highlight')
+                    for a,b in combinations(frames,2):
+                        changed = np.abs(a-b).max(axis=2) > 40
+                        visible = np.maximum(a[:,:,3], b[:,:,3]) > 127
+                        self.assertGreater((changed & visible).sum(), 1500)
+
+    def test_six_spokes_at_map_size(self):
+        with Image.open(ASSETS/'characters-2.5d/winter-snowflake.webp') as strip:
+            for i in [0,2]:
+                alpha = strip.crop((i*224,0,i*224+224,224)).getchannel('A')
+                mask = np.asarray(alpha.resize((58,58), Image.Resampling.LANCZOS)) > 127
+                # Count separate arm crossings between the face and the forks.
+                angle = np.linspace(0, 2*np.pi, 360, endpoint=False)
+                x,y = np.floor(29 + 12*np.array([np.cos(angle),np.sin(angle)])).astype(int)
+                ring = mask[y,x]
+                self.assertEqual((ring & ~np.roll(ring,1)).sum(), 6)
+
+
+if __name__ == '__main__':
+    unittest.main()

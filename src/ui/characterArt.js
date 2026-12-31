@@ -20,6 +20,11 @@ const TIDE_MODELS = Object.freeze({
   food_01: 'food-banana', food_02: 'food-egg', food_03: 'food-milk',
   food_04: 'food-cake', food_05: 'food-carrot',
 });
+const FROST_MODELS = Object.freeze({
+  winter_00: 'winter-snowman', winter_01: 'winter-penguin', winter_02: 'winter-snowflake',
+  winter_03: 'winter-bear', winter_04: 'winter-ice', winter_05: 'winter-fox',
+  home_00: 'home-ball', home_01: 'home-cup', home_02: 'home-bed', home_05: 'home-chair',
+});
 export const CHARACTER_MODELS = Object.freeze({
   ...GUARDIANS,
   npc_elder: 'elder', npc_merchant: 'merchant', npc_rabbit: 'rabbit',
@@ -29,6 +34,7 @@ export const CHARACTER_MODELS = Object.freeze({
   farm_00: 'farm-cat', farm_01: 'farm-dog', farm_03: 'farm-pig', farm_04: 'farm-duck', farm_05: 'farm-horse',
   farm_02: 'cow', ocean_01: 'crab', robots_00: 'robot',
   ...TIDE_MODELS,
+  ...FROST_MODELS,
   food_00: 'trail-apple', home_03: 'trail-lamp', transport_05: 'trail-plane',
   toys_07: 'trail-windup', bugs_00: 'trail-skipper',
   weather_01: 'keepsake-cloud', time_00: 'keepsake-clock', toys_03: 'keepsake-teddy',
@@ -44,7 +50,7 @@ const ISLAND_MODELS = new Set(['cow', 'crab', 'robot', 'trail-apple', 'trail-lam
   'keepsake-teddy', 'keepsake-shoes', 'keepsake-book',
   'forest-bat', 'forest-tree', 'forest-bee', 'forest-berry',
   'farm-cat', 'farm-dog', 'farm-pig', 'farm-duck', 'farm-horse',
-  ...Object.values(TIDE_MODELS)]);
+  ...Object.values(TIDE_MODELS), ...Object.values(FROST_MODELS)]);
 export const characterFrameSize = name => PET_MODELS.has(name) ? 160 : ISLAND_MODELS.has(name) ? 224 : CHARACTER_FRAME;
 const DIRECTION_ONLY = new Set(['sprout','mushroom','leaf','teacher',
   ...Object.values(GUARDIANS), ...PET_MODELS, ...ISLAND_MODELS]);
