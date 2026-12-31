@@ -1,4 +1,4 @@
-"""Inspect the shipped P20 through P22 art without Blender or renderer imports."""
+"""Inspect the shipped P20 through P23 art without Blender or renderer imports."""
 from itertools import combinations
 from pathlib import Path
 import unittest
@@ -12,8 +12,10 @@ WORDS = {'winter': ('snowman', 'penguin', 'snowflake', 'bear', 'ice', 'fox'),
          'desert': ('sand', 'scorpion', 'sun', 'rock', 'cactus', 'wind'),
          'cave': ('rock', 'bat', 'crystal', 'spider', 'troll', 'mole', 'worm'),
          'toys': ('balloon', 'doll', 'kite', 'teddy bear', 'block', 'puzzle', 'drum', 'robot'),
-         'clothes': ('hat', 'shirt', 'dress', 'shoes', 'socks', 'coat', 'trousers', 'skirt')}
-EXISTING = {'lamp', 'book', 'teddy bear', 'robot', 'shoes'}
+         'clothes': ('hat', 'shirt', 'dress', 'shoes', 'socks', 'coat', 'trousers', 'skirt'),
+         'transport': ('car', 'bus', 'train', 'bike', 'boat', 'plane', 'stop', 'go'),
+         'robots': ('robot', 'shield', 'wing', 'antenna', 'rocket', 'laser')}
+EXISTING = {'lamp', 'book', 'teddy bear', 'robot', 'shoes', 'plane'}
 
 
 class FrostSheets(unittest.TestCase):
@@ -57,6 +59,12 @@ class FrostSheets(unittest.TestCase):
         names = [f'{biome}-{word}' for biome in ('toys', 'clothes')
                  for word in WORDS[biome] if word not in EXISTING]
         self.assertEqual(len(names), 13)
+        self.check_silhouettes(names)
+
+    def test_distinct_transport_and_robots_at_map_size(self):
+        names = [f'{biome}-{word}' for biome in ('transport', 'robots')
+                 for word in WORDS[biome] if word not in EXISTING]
+        self.assertEqual(len(names), 12)
         self.check_silhouettes(names)
 
     def check_silhouettes(self, names):

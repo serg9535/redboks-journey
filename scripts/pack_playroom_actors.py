@@ -13,9 +13,9 @@ WORDS = dict(toys_00='balloon', toys_01='doll', toys_02='kite', toys_04='block',
              clothes_06='trousers', clothes_07='skirt')
 
 
-def publish(folder):
+def publish(folder, words=WORDS, contact=CONTACT):
     rows, paths = [], []
-    for sprite, word in WORDS.items():
+    for sprite, word in words.items():
         data, frames = pack(folder, word)
         print(sprite, word, len(data), [frame.getbbox() for frame in frames])
         assert 1000 < len(data) <= 60*1024
@@ -24,9 +24,9 @@ def publish(folder):
         path = OUT/f"{sprite.split('_')[0]}-{word}.webp"
         (folder/path.name).write_bytes(data)
         paths.append(path)
-    review(rows).save(folder/CONTACT.name, lossless=True, method=6)
-    CONTACT.parent.mkdir(parents=True, exist_ok=True)
-    for path in [*paths, CONTACT]:
+    review(rows).save(folder/contact.name, lossless=True, method=6)
+    contact.parent.mkdir(parents=True, exist_ok=True)
+    for path in [*paths, contact]:
         (folder/path.name).replace(path)
     print('Total WebP bytes', sum(p.stat().st_size for p in paths))
 

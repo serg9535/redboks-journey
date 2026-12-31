@@ -38,6 +38,13 @@ const PLAYROOM_MODELS = Object.freeze({
   clothes_04: 'clothes-socks', clothes_05: 'clothes-coat', clothes_06: 'clothes-trousers',
   clothes_07: 'clothes-skirt',
 });
+const MOBILITY_MODELS = Object.freeze({
+  transport_00: 'transport-car', transport_01: 'transport-bus', transport_02: 'transport-train',
+  transport_03: 'transport-bike', transport_04: 'transport-boat',
+  transport_06: 'transport-stop', transport_07: 'transport-go',
+  robots_01: 'robots-shield', robots_02: 'robots-wing', robots_03: 'robots-antenna',
+  robots_04: 'robots-rocket', robots_05: 'robots-laser',
+});
 export const CHARACTER_MODELS = Object.freeze({
   ...GUARDIANS,
   npc_elder: 'elder', npc_merchant: 'merchant', npc_rabbit: 'rabbit',
@@ -50,6 +57,7 @@ export const CHARACTER_MODELS = Object.freeze({
   ...FROST_MODELS,
   ...DUNE_MODELS,
   ...PLAYROOM_MODELS,
+  ...MOBILITY_MODELS,
   food_00: 'trail-apple', home_03: 'trail-lamp', transport_05: 'trail-plane',
   toys_07: 'trail-windup', bugs_00: 'trail-skipper',
   weather_01: 'keepsake-cloud', time_00: 'keepsake-clock', toys_03: 'keepsake-teddy',
@@ -66,7 +74,7 @@ const ISLAND_MODELS = new Set(['cow', 'crab', 'robot', 'trail-apple', 'trail-lam
   'forest-bat', 'forest-tree', 'forest-bee', 'forest-berry',
   'farm-cat', 'farm-dog', 'farm-pig', 'farm-duck', 'farm-horse',
   ...Object.values(TIDE_MODELS), ...Object.values(FROST_MODELS), ...Object.values(DUNE_MODELS),
-  ...Object.values(PLAYROOM_MODELS)]);
+  ...Object.values(PLAYROOM_MODELS), ...Object.values(MOBILITY_MODELS)]);
 export const characterFrameSize = name => PET_MODELS.has(name) ? 160 : ISLAND_MODELS.has(name) ? 224 : CHARACTER_FRAME;
 const DIRECTION_ONLY = new Set(['sprout','mushroom','leaf','teacher',
   ...Object.values(GUARDIANS), ...PET_MODELS, ...ISLAND_MODELS]);
