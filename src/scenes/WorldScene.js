@@ -34,7 +34,7 @@ import { questMarker, talkQuest } from '../data/quests.js';
 import { rescuedNpcs } from '../data/npcs.js';
 import { drawHat, placeHat } from '../ui/hats.js';
 import { attachHero } from '../ui/heroActor.js';
-import { paintCharacter, faceNearby } from '../ui/characterArt.js';
+import { paintCharacter, faceNearby, isVocabularyModel } from '../ui/characterArt.js';
 import { prepareGuardian, requestGuardian } from '../ui/guardianSheets.js';
 import { loadBackground, backgroundReady } from '../ui/locationArt.js';
 import { mountMapControls } from '../ui/mapControls.js';
@@ -343,6 +343,7 @@ export class WorldScene extends Phaser.Scene {
     const { x, y } = this.tileCenter(tile);
     const shadow = addShadow(this, this.worldLayer, x, y + 19);
     const image = fitSprite(this.add.image(x, y, textureKey), CHARACTER_SIZE * this.characterScales[idle ? 'npc' : 'monster']).setDepth(2);
+    if (isVocabularyModel(textureKey)) paintCharacter(this, image, textureKey, faceNearby(tile, this.playerTile));
     this.worldLayer.add(image);
     // Лёгкое «дыхание» с разной фазой, чтобы персонажи не стояли статуэтками.
     if (idle) this.tweens.add({

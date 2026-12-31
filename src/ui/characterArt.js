@@ -1,3 +1,5 @@
+import { deferScaleSwap, trackVocabulary } from './vocabularySheets.js';
+
 // The originals remain authoritative identifiers for quests, combat and saves.
 // These optional texture sheets change only the rendering.
 export const CHARACTER_FRAME = 320;
@@ -48,6 +50,13 @@ const DIRECTION_ONLY = new Set(['sprout','mushroom','leaf','teacher',
   ...Object.values(GUARDIANS), ...PET_MODELS, ...ISLAND_MODELS]);
 export const characterFrameCount = name => DIRECTION_ONLY.has(name) ? 4 : 7;
 
+const vocabulary = new Map(Object.entries(CHARACTER_MODELS)
+  .filter(([, name]) => ISLAND_MODELS.has(name))
+  .map(([sprite, name]) => [sprite, {
+    sprite, name, key: characterKey(name), size: characterFrameSize(name), count: characterFrameCount(name),
+  }]));
+export const isVocabularyModel = sprite => vocabulary.has(sprite);
+
 export function characterArt(textures, useModel, sprite, pose = 'front') {
   const name = Object.hasOwn(CHARACTER_MODELS, sprite) ? CHARACTER_MODELS[sprite] : null;
   if (!useModel || !name) return { key: sprite, frame: undefined };
@@ -71,11 +80,15 @@ export function faceNearby(tile, playerTile) {
 // Static lesson and inventory images use the same safe art lookup as the map.
 export function characterImage(scene, x, y, sprite, pose = 'front') {
   const { key, frame } = characterArt(scene.textures, scene.game.useModel, sprite, pose);
-  return scene.add.image(x,y,key,frame);
+  const image = scene.add.image(x,y,key,frame);
+  trackVocabulary(scene, image, vocabulary.get(sprite), pose, paintCharacter);
+  return image;
 }
 export function setCharacterTexture(scene, image, sprite, pose = 'front') {
   const { key, frame } = characterArt(scene.textures, scene.game.useModel, sprite, pose);
-  return image.setTexture(key,frame);
+  image.setTexture(key,frame);
+  trackVocabulary(scene, image, vocabulary.get(sprite), pose, paintCharacter);
+  return image;
 }
 
 // Preserve current display scale (including user scaling and tweens), position,
@@ -93,5 +106,8 @@ export function paintSizedTexture(image, key, frame) {
 export function paintCharacter(scene, image, sprite, pose = 'front') {
   if (!image?.active || !sprite) return;
   const { key, frame } = characterArt(scene.textures, scene.game.useModel, sprite, pose);
+  const model = vocabulary.get(sprite);
+  trackVocabulary(scene, image, model, pose, paintCharacter);
+  if (model && image.texture.key !== key && deferScaleSwap(scene, image)) return;
   paintSizedTexture(image,key,frame);
 }

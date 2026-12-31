@@ -1,205 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { register } from 'node:module';
-import Texture from 'phaser/src/textures/Texture.js';
-import parseSheet from 'phaser/src/textures/parsers/SpriteSheet.js';
 import { BOSSES, BIOME_BOSS_PLANS } from '../src/data/bosses.js';
-import { BIOMES } from '../src/data/vocab.js';
-import optimized from '../src/data/optimizedAssets.json' with { type: 'json' };
-import { GUARDIANS, CHARACTER_MODELS, characterKey } from '../src/ui/characterArt.js';
+import { GUARDIANS, characterKey } from '../src/ui/characterArt.js';
+import { display, fixture } from './helpers/characterSheets.mjs';
 
-register('./helpers/sceneLoader.mjs', import.meta.url);
-const { BootScene } = await import('../src/scenes/BootScene.js');
-const { WorldScene } = await import('../src/scenes/WorldScene.js');
-const { BattleScene } = await import('../src/scenes/BattleScene.js');
 const model = id => characterKey(GUARDIANS[BOSSES[id].sprite]);
-const pixelURL = sprite => optimized['sprites/'+sprite] ?? 'assets/sprites/'+sprite+'.png';
-
-function pixelSize(sprite) {
-  const data = readFileSync('public/'+pixelURL(sprite));
-  if (data.toString('ascii',12,16) === 'IHDR') return [data.readUInt32BE(16), data.readUInt32BE(20)];
-  assert.equal(data.toString('ascii',12,16),'VP8L');
-  const bits = data.readUInt32LE(21);
-  return [(bits & 16383)+1, ((bits >>> 14) & 16383)+1];
-}
-
-function display(image) {
-  assert.ok(image.visible && image.active);
-  return [image.x, image.y, Math.round(Math.max(image.width*image.scaleX, image.height*image.scaleY))];
-}
-
-// Use the checked-in headers and Phaser's Texture, TextureSource and frame
-// parser with synthetic renderer calls. Even cancelled callbacks can be run.
-function fixture(t, webgl=false) {
-  const requests = [], writes = [], sheets = new Map(), removed = [];
-  const sizes = new Map(Object.keys(GUARDIANS).map(sprite => [sprite, pixelSize(sprite)]));
-  const originals = new Map(['Image','localStorage','window','HTMLCanvasElement'].map(k => [k,Object.getOwnPropertyDescriptor(globalThis,k)]));
-  t.after(() => {
-    for (const [k,d] of originals) {
-      if (d) Object.defineProperty(globalThis,k,d);
-      else delete globalThis[k];
-    }
-    assert.deepEqual(writes, []);
-  });
-  Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{
-    getItem:()=>null, setItem:key=>writes.push(key), removeItem:key=>writes.push(key),
-  }});
-  globalThis.window = {};
-  globalThis.HTMLCanvasElement = class {};
-  globalThis.Image = class {
-    set src(url) {
-      this.url = url;
-      const file = readFileSync('public'+url);
-      this.width = file.readUIntLE(24,3)+1;
-      this.height = file.readUIntLE(27,3)+1;
-      this.bytes = file.length;
-      requests.push(this);
-    }
-    removeAttribute(attr) { assert.equal(attr,'src'); this.cancelled = true; }
-  };
-  const world = new WorldScene(), battle = new BattleScene(), game = world.game;
-  const uploads = new Set();
-  game.config = {antialias:false};
-  game.renderer = {
-    gl:webgl ? {} : null,
-    createTextureFromSource(image,width,height) {
-      assert.deepEqual([width,height],[1280,320]);
-      const handle = {image};
-      uploads.add(handle);
-      return handle;
-    },
-    setTextureFilter(handle,mode) { handle.filter=mode; },
-    deleteTexture(handle) { assert.ok(uploads.delete(handle)); },
-  };
-  const textures = {
-    game,
-    exists:key => sizes.has(key) || key.startsWith('background_') || sheets.has(key),
-    get:key => sheets.get(key),
-    addSpriteSheet(key, image, config) {
-      assert.equal(this.exists(key),false);
-      const sheet = new Texture(this,key,image);
-      parseSheet(sheet,0,0,0,image.width,image.height,config);
-      sheets.set(key,sheet);
-      return sheet;
-    },
-    remove(key) { sheets.get(key).destroy(); },
-    removeKey(key) {
-      assert.ok(sheets.delete(key), 'unexpected eviction '+key);
-      removed.push(key);
-    },
-  };
-  for (const scene of [world,battle]) {
-    Object.assign(scene,{game,textures,registry:new Map(),time:{delayedCall(){}},
-      load:{setBaseURL(){}, image(){}, start(){}, spritesheet(key){ assert.ok(key.startsWith('map-')); }}});
-    const addImage = scene.add.image;
-    scene.add.image = (x,y,key,frame) => {
-      const image = addImage(x,y,key,frame);
-      const set = image.setTexture.bind(image);
-      image.setTexture = (key,frame) => {
-        set(key,frame);
-        const cut = sheets.get(key)?.frames[frame];
-        const size = sizes.get(key) ?? (cut && [cut.width,cut.height]);
-        if (size) [image.width,image.height] = size;
-        return image;
-      };
-      return image.setTexture(key,frame);
-    };
-  }
-  function map(id, spawn=true) {
-    Object.assign(world,{locationKey:id, location:{map:{monsterTiles:[{col:5,row:6}]},bossEntry:BIOMES[id].words[0]},
-      boss:null, worldLayer:{add(){}}, characterScales:{monster:1.5}, playerTile:{col:5,row:5},
-      npcs:[],monsters:[],modalOpen:true,updatePinchZoom(){},addTrialMarker(){},showToast(){}});
-    world.preload();
-    if (spawn) world.spawnBoss();
-    return world.boss?.image;
-  }
-  function fight(id, boss=true) {
-    const entries = BIOMES[id].words.slice(0,5);
-    battle.init({biomeKey:id,boss,wordEntry:entries[0],bossEntries:entries});
-    battle.preload();
-    battle.create();
-    return battle.monster;
-  }
-  return {game,world,battle,map,fight,textures,sheets,sizes,requests,removed,uploads,step:()=>game.events.emit('poststep')};
-}
-
-test('both cold boots keep all originals and exactly the 45 other character models', t => {
-  const {requests} = fixture(t);
-  for (const useModel of [false,true]) {
-    const boot = new BootScene(), images = [], sheets = [];
-    boot.game.useModel = useModel;
-    boot.cameras = {main:{setBackgroundColor(){}}};
-    boot.load = {setBaseURL(){},on(){},image:(...args)=>images.push(args),spritesheet:key=>sheets.push(key)};
-    boot.preload();
-    assert.deepEqual(images.filter(([key])=>key.startsWith('boss_')).sort(),
-      Object.values(BOSSES).map(({sprite})=>[sprite,pixelURL(sprite)]).sort());
-    for (const {sprite} of [...BIOMES.ocean.words,...BIOMES.food.words]) {
-      assert.deepEqual(images.find(([key]) => key === sprite), [sprite,pixelURL(sprite)]);
-    }
-    assert.equal(Object.keys(GUARDIANS).length,22);
-    assert.equal(sheets.length,45);
-    assert.deepEqual(sheets,Object.entries(CHARACTER_MODELS).filter(([id])=>!id.startsWith('boss_')).map(([,name])=>characterKey(name)));
-  }
-  assert.equal(requests.length,0);
-});
-
-test('forest, farm, ocean and food vocabulary loads from boot without guardian requests', t => {
-  const {game,world,battle,map,textures,sizes,requests,step} = fixture(t);
-  const boot = new BootScene(), images = new Map(), sheets = new Map();
-  boot.cameras = {main:{setBackgroundColor(){}}};
-  boot.load = {setBaseURL(){},on(){},image:(key,url)=>images.set(key,url),
-    spritesheet:(key,url,config)=>sheets.set(key,{url,config})};
-  boot.preload();
-  for (const id of ['forest','farm','ocean','food']) {
-    for (const entry of BIOMES[id].words) {
-      const {sprite,word} = entry;
-      const name = ({ocean_01:'crab',food_00:'trail-apple'})[sprite] ?? id+'-'+word;
-      if (['sprout','mushroom','leaf','cow'].includes(word)) continue;
-      const key = characterKey(name);
-      assert.equal(images.get(sprite),pixelURL(sprite));
-      sizes.set(sprite,pixelSize(sprite));
-      const {url,config} = sheets.get(key);
-      assert.equal(url,'assets/characters-2.5d/'+name+'.webp');
-      assert.deepEqual(config,{frameWidth:224,frameHeight:224,endFrame:3});
-      const data = readFileSync('public/'+url);
-      const sheet = textures.addSpriteSheet(key,{
-        width:data.readUIntLE(24,3)+1,height:data.readUIntLE(27,3)+1,
-      },config);
-      assert.equal(sheet.get(3).cutX,672);
-      map(id,false);
-      world.characterScales.monster = 1;
-      const actor = world.placeCharacter(sprite,{col:5,row:6},false);
-      world.monsters = [{...actor,entry}];
-      battle.init({biomeKey:id,wordEntry:entry});
-      battle.preload();
-      battle.create();
-      const state = () => [battle.question,battle.activeChoices.map(c=>[c.key,c.enabled]),
-        battle.plan,battle.monsterHP,battle.playerHP];
-      const initial = structuredClone(state());
-      for (const enabled of [true,false,true]) {
-        game.useModel = enabled;
-        world.update(0,16);
-        battle.update(0,16);
-        assert.deepEqual(display(actor.image),[264,312,58]);
-        assert.deepEqual(display(battle.monster),[700,270,250]);
-        for (const image of [actor.image,battle.monster]) {
-          assert.equal(image.texture.key,enabled ? key : sprite);
-          assert.deepEqual([image.width,image.height],enabled ? [224,224] : sizes.get(sprite));
-        }
-        assert.equal(battle.monsterSprite,sprite);
-        assert.deepEqual(state(),initial);
-      }
-      world.events.emit('shutdown');
-      battle.events.emit('shutdown');
-      step();
-    }
-  }
-  assert.equal(requests.length,0);
-});
 
 test('pixel encounters, ordinary maps and ordinary fights need no guardian sheets', t => {
-  const {game,world,battle,map,fight,requests,step} = fixture(t);
+  const {game,world,battle,map,fight,requests,vocabularyRequests,step} = fixture(t);
   map('forest',false);
   world.update(0,16);
   world.events.emit('shutdown');
@@ -219,6 +27,7 @@ test('pixel encounters, ordinary maps and ordinary fights need no guardian sheet
     step();
   }
   assert.equal(requests.length,0);
+  assert.equal(vocabularyRequests.length,0);
 });
 
 for (const webgl of [false,true]) test(`${webgl?'WebGL':'Canvas'} stub: 22 map to battle handoffs preserve live combat and reload an evicted biome`, t => {

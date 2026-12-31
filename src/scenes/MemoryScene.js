@@ -67,7 +67,7 @@ export class MemoryScene extends Phaser.Scene {
       const g = this.add.graphics();
       const img = fitSprite(characterImage(this,x,y,entry.sprite), CARD - 30);
       const zone = this.add.zone(x, y, CARD, CARD).setInteractive({ useHandCursor: true });
-      const card = { entry, img, baseScale: img.scale };
+      const card = { entry, img };
       card.draw = (fill) => {
         g.clear();
         drawPanel(g, x - CARD / 2, y - CARD / 2, CARD, CARD, { fill, radius: 18 });
@@ -83,7 +83,8 @@ export class MemoryScene extends Phaser.Scene {
     const card = this.cards[i];
     card.draw(fill);
     speak(card.entry.word);
-    this.tweens.add({ targets: card.img, scale: card.baseScale * 1.15, y: card.img.y - 10, duration: 180, yoyo: true });
+    const baseScale = (CARD - 30) / Math.max(card.img.width, card.img.height);
+    this.tweens.add({ targets: card.img, scale: baseScale * 1.15, y: card.img.y - 10, duration: 180, yoyo: true });
     this.time.delayedCall(SHOW_MS - 200, () => card.draw(COLORS.creamShade));
   }
 

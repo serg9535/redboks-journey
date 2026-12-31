@@ -193,7 +193,8 @@ export class BattleScene extends Phaser.Scene {
       this.bubble.fillStyle(COLORS.ink, 1).fillCircle(BUBBLE.x, BUBBLE.y, BUBBLE.r + 4);
       this.bubble.fillStyle(COLORS.cream, 0.95).fillCircle(BUBBLE.x, BUBBLE.y, BUBBLE.r);
       this.bubble.fillStyle(COLORS.cream, 0.95).fillCircle(BUBBLE.x + 110, BUBBLE.y + 40, 14).fillCircle(BUBBLE.x + 145, BUBBLE.y + 62, 9);
-      this.summon = characterImage(this,BUBBLE.x,BUBBLE.y,this.bossEntries[0].sprite);
+      // Only a word round assigns a visible summon and needs its model.
+      this.summon = this.add.image(BUBBLE.x, BUBBLE.y, this.bossEntries[0].sprite);
       this.paint = this.add.graphics();
       this.bubbleMark = this.add.text(BUBBLE.x, BUBBLE.y, '?', outlinedTextStyle(72, COLORS.berry)).setOrigin(0.5).setVisible(false);
     }

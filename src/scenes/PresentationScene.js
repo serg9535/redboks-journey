@@ -83,6 +83,7 @@ export class PresentationScene extends Phaser.Scene {
     this.lesson.index = this.index;
     saveLesson(this.lesson);
     const entry = this.words[this.index];
+    this.pop?.stop();
     setCharacterTexture(this,this.sprite,entry.sprite);
     fitSprite(this.sprite, SPRITE_SIZE);
     this.wordText.setText(entry.word.toUpperCase());
@@ -97,7 +98,7 @@ export class PresentationScene extends Phaser.Scene {
     // Карточка «выпрыгивает» — привлекает внимание к новому слову.
     const scale = this.sprite.scale;
     this.sprite.setScale(scale * 0.7);
-    this.tweens.add({ targets: this.sprite, scale, duration: 280, ease: 'Back.easeOut' });
+    this.pop = this.tweens.add({ targets: this.sprite, scale, duration: 280, ease: 'Back.easeOut' });
     this.sayCurrent();
   }
 

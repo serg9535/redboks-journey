@@ -13,11 +13,11 @@ import { BOSSES } from '../data/bosses.js';
 import { COLORS, textStyle } from '../ui/theme.js';
 import { drawPanel } from '../ui/widgets.js';
 import optimizedAssets from '../data/optimizedAssets.json';
-import { CHARACTER_MODELS, GUARDIANS, characterFrameSize, characterKey, characterFrameCount } from '../ui/characterArt.js';
+import { CHARACTER_MODELS, GUARDIANS, isVocabularyModel, characterFrameSize, characterKey, characterFrameCount } from '../ui/characterArt.js';
 import { PROP_MODELS, propKey, FOREST_ARENA } from '../ui/approvedBattleArt.js';
 
 const bootModels = Object.entries(CHARACTER_MODELS)
-  .filter(([sprite]) => !Object.hasOwn(GUARDIANS, sprite))
+  .filter(([sprite]) => !Object.hasOwn(GUARDIANS, sprite) && !isVocabularyModel(sprite))
   .map(([, name]) => name);
 
 export class BootScene extends Phaser.Scene {
