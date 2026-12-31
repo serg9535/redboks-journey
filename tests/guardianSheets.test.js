@@ -121,10 +121,10 @@ function fixture(t, webgl=false) {
     battle.create();
     return battle.monster;
   }
-  return {game,world,battle,map,fight,textures,sheets,requests,removed,uploads,step:()=>game.events.emit('poststep')};
+  return {game,world,battle,map,fight,textures,sheets,sizes,requests,removed,uploads,step:()=>game.events.emit('poststep')};
 }
 
-test('both cold boots keep all originals and exactly the 26 other character models', t => {
+test('both cold boots keep all originals and exactly the 35 other character models', t => {
   const {requests} = fixture(t);
   for (const useModel of [false,true]) {
     const boot = new BootScene(), images = [], sheets = [];
@@ -134,8 +134,62 @@ test('both cold boots keep all originals and exactly the 26 other character mode
     boot.preload();
     assert.deepEqual(images.filter(([key])=>key.startsWith('boss_')).sort(),
       Object.values(BOSSES).map(({sprite})=>[sprite,pixelURL(sprite)]).sort());
-    assert.equal(sheets.length,26);
+    assert.equal(sheets.length,35);
     assert.deepEqual(sheets,Object.entries(CHARACTER_MODELS).filter(([id])=>!id.startsWith('boss_')).map(([,name])=>characterKey(name)));
+  }
+  assert.equal(requests.length,0);
+});
+
+test('forest and farm vocabulary loads from boot, preserving ordinary encounters without guardian requests', t => {
+  const {game,world,battle,map,textures,sizes,requests,step} = fixture(t);
+  const boot = new BootScene(), images = new Map(), sheets = new Map();
+  boot.cameras = {main:{setBackgroundColor(){}}};
+  boot.load = {setBaseURL(){},on(){},image:(key,url)=>images.set(key,url),
+    spritesheet:(key,url,config)=>sheets.set(key,{url,config})};
+  boot.preload();
+  for (const id of ['forest','farm']) {
+    for (const entry of BIOMES[id].words) {
+      const {sprite,word} = entry;
+      const name = id+'-'+word;
+      if (['sprout','mushroom','leaf','cow'].includes(word)) continue;
+      const key = characterKey(name);
+      assert.equal(images.get(sprite),pixelURL(sprite));
+      sizes.set(sprite,pixelSize(sprite));
+      const {url,config} = sheets.get(key);
+      assert.equal(url,'assets/characters-2.5d/'+name+'.webp');
+      assert.deepEqual(config,{frameWidth:224,frameHeight:224,endFrame:3});
+      const data = readFileSync('public/'+url);
+      const sheet = textures.addSpriteSheet(key,{
+        width:data.readUIntLE(24,3)+1,height:data.readUIntLE(27,3)+1,
+      },config);
+      assert.equal(sheet.get(3).cutX,672);
+      map(id,false);
+      world.characterScales.monster = 1;
+      const actor = world.placeCharacter(sprite,{col:5,row:6},false);
+      world.monsters = [{...actor,entry}];
+      battle.init({biomeKey:id,wordEntry:entry});
+      battle.preload();
+      battle.create();
+      const state = () => [battle.question,battle.activeChoices.map(c=>[c.key,c.enabled]),
+        battle.plan,battle.monsterHP,battle.playerHP];
+      const initial = structuredClone(state());
+      for (const enabled of [true,false,true]) {
+        game.useModel = enabled;
+        world.update(0,16);
+        battle.update(0,16);
+        assert.deepEqual(display(actor.image),[264,312,58]);
+        assert.deepEqual(display(battle.monster),[700,270,250]);
+        for (const image of [actor.image,battle.monster]) {
+          assert.equal(image.texture.key,enabled ? key : sprite);
+          assert.deepEqual([image.width,image.height],enabled ? [224,224] : sizes.get(sprite));
+        }
+        assert.equal(battle.monsterSprite,sprite);
+        assert.deepEqual(state(),initial);
+      }
+      world.events.emit('shutdown');
+      battle.events.emit('shutdown');
+      step();
+    }
   }
   assert.equal(requests.length,0);
 });

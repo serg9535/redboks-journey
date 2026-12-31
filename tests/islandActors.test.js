@@ -3,20 +3,35 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { register } from 'node:module';
 import { BIOMES } from '../src/data/vocab.js';
-import { characterArt, characterFrameSize, characterFrameCount, characterKey } from '../src/ui/characterArt.js';
+import { CHARACTER_MODELS, characterArt, characterFrameSize, characterFrameCount, characterKey } from '../src/ui/characterArt.js';
 import { fitSprite } from '../src/ui/theme.js';
 
 register('./helpers/sceneLoader.mjs', import.meta.url);
 const { WorldScene } = await import('../src/scenes/WorldScene.js');
 const { BattleScene } = await import('../src/scenes/BattleScene.js');
 
-const targets = { farm_02:'cow', ocean_01:'crab', robots_00:'robot',
+const meadow = {
+  forest_02:'bat', forest_03:'tree', forest_05:'bee', forest_06:'berry',
+  farm_00:'cat', farm_01:'dog', farm_03:'pig', farm_04:'duck', farm_05:'horse',
+};
+const targets = { ...meadow, farm_02:'cow', ocean_01:'crab', robots_00:'robot',
   food_00:'apple', home_03:'lamp', transport_05:'plane', toys_07:'robot', bugs_00:'butterfly',
   weather_01:'cloud', time_00:'clock', toys_03:'teddy bear', clothes_03:'shoes', home_04:'book' };
 const sheets = {...targets, food_00:'trail-apple', home_03:'trail-lamp', transport_05:'trail-plane',
   toys_07:'trail-windup', bugs_00:'trail-skipper', weather_01:'keepsake-cloud', time_00:'keepsake-clock',
   toys_03:'keepsake-teddy', clothes_03:'keepsake-shoes', home_04:'keepsake-book'};
+for (const [sprite,word] of Object.entries(meadow)) sheets[sprite] = sprite.split('_')[0]+'-'+word;
 const size = image => Math.round(image.width*image.scaleX);
+
+test('forest and farm cover all 13 words while keeping the original NPC and pet identities', () => {
+  const expected = {forest_00:'sprout',forest_01:'mushroom',forest_04:'leaf',farm_02:'cow'};
+  for (const id of Object.keys(meadow)) expected[id] = sheets[id];
+  const words = [...BIOMES.forest.words,...BIOMES.farm.words];
+  assert.deepEqual(Object.fromEntries(words.map(({sprite})=>[sprite,CHARACTER_MODELS[sprite]])),expected);
+  for (const [id,name] of Object.entries({npc_bee:'bee',pet_kitten:'kitten',pet_puppy:'puppy',pet_chick:'chick'})) {
+    assert.equal(CHARACTER_MODELS[id],name);
+  }
+});
 
 test('island models use compact four-view sheets and preserve vocabulary and missing-art fallback', () => {
   for (const [sprite,word] of Object.entries(targets)) {
@@ -32,6 +47,8 @@ test('island models use compact four-view sheets and preserve vocabulary and mis
     assert.deepEqual([file.readUIntLE(24,3)+1,file.readUIntLE(27,3)+1],[896,224]);
     const front = {exists:()=>true,get:()=>({has:i=>i===0})};
     assert.deepEqual(characterArt(front,true,sprite,'right'),{key:characterKey(name),frame:0});
+    const empty = {exists:()=>true,get:()=>({has:()=>false})};
+    assert.deepEqual(characterArt(empty,true,sprite,'left'),{key:sprite,frame:undefined});
     assert.deepEqual(characterArt({exists:()=>false},true,sprite),{key:sprite,frame:undefined});
   }
   for (const {sprite} of BIOMES.colors.words) {

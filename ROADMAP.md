@@ -196,3 +196,7 @@ Apple, lamp, plane, wind-up robot and butterfly are mapped to existing vocabular
 ## P16 · Load guardian models on demand · 2026-12-31
 
 Boot keeps all pixel originals and requests zero guardian sheets. The model tour held one sheet across each map and battle, with two needed only for overlapping scenes using different guardians. [Request counts, RGBA estimates and verification](REDBOK_P16_RESULT.md) cover 181 passing tests and the native Vite build. Next, verify real browser transitions and measure frame times and memory on Android.
+
+## P17 · Forest and farm vocabulary complete · 2026-12-31
+
+[Nine new four-view figures](docs/2.5d/actors-p17/contact.webp) complete all 13 words across the forest and farm. The sheets add 388,140 encoded bytes and an estimated 6.890625 MiB of base RGBA. All 22 guardians still load on demand. [Render, size review and checks](REDBOK_P17_RESULT.md) cover 183 passing Node tests and a successful native-config Vite build. Independent Chrome checks and a physical Android review of recognition, memory and frame times are pending.

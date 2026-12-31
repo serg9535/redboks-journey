@@ -17,6 +17,8 @@ export const CHARACTER_MODELS = Object.freeze({
   npc_elder: 'elder', npc_merchant: 'merchant', npc_rabbit: 'rabbit',
   npc_bee: 'bee', npc_butterfly: 'butterfly', npc_melon: 'melon',
   forest_00: 'sprout', forest_01: 'mushroom', forest_04: 'leaf',
+  forest_02: 'forest-bat', forest_03: 'forest-tree', forest_05: 'forest-bee', forest_06: 'forest-berry',
+  farm_00: 'farm-cat', farm_01: 'farm-dog', farm_03: 'farm-pig', farm_04: 'farm-duck', farm_05: 'farm-horse',
   farm_02: 'cow', ocean_01: 'crab', robots_00: 'robot',
   food_00: 'trail-apple', home_03: 'trail-lamp', transport_05: 'trail-plane',
   toys_07: 'trail-windup', bugs_00: 'trail-skipper',
@@ -30,7 +32,9 @@ export const characterKey = name => 'character-model-' + name;
 const PET_MODELS = new Set(['puppy', 'kitten', 'chick']);
 const ISLAND_MODELS = new Set(['cow', 'crab', 'robot', 'trail-apple', 'trail-lamp',
   'trail-plane', 'trail-windup', 'trail-skipper', 'keepsake-cloud', 'keepsake-clock',
-  'keepsake-teddy', 'keepsake-shoes', 'keepsake-book']);
+  'keepsake-teddy', 'keepsake-shoes', 'keepsake-book',
+  'forest-bat', 'forest-tree', 'forest-bee', 'forest-berry',
+  'farm-cat', 'farm-dog', 'farm-pig', 'farm-duck', 'farm-horse']);
 export const characterFrameSize = name => PET_MODELS.has(name) ? 160 : ISLAND_MODELS.has(name) ? 224 : CHARACTER_FRAME;
 const DIRECTION_ONLY = new Set(['sprout','mushroom','leaf','teacher',
   ...Object.values(GUARDIANS), ...PET_MODELS, ...ISLAND_MODELS]);
