@@ -11,9 +11,11 @@ test('pixel encounters, ordinary maps and ordinary fights need no guardian sheet
   map('forest',false);
   world.update(0,16);
   world.events.emit('shutdown');
+  assert.equal(vocabularyRequests.length,0);
   fight('cave',false);
   battle.update(0,16);
   battle.events.emit('shutdown');
+  assert.deepEqual(vocabularyRequests.map(r=>r.url),['/assets/characters-2.5d/cave-rock.webp']);
   game.useModel = false;
   for (const id of Object.keys(BOSSES)) {
     const image = map(id);
@@ -27,7 +29,7 @@ test('pixel encounters, ordinary maps and ordinary fights need no guardian sheet
     step();
   }
   assert.equal(requests.length,0);
-  assert.equal(vocabularyRequests.length,0);
+  assert.equal(vocabularyRequests.length,1);
 });
 
 for (const webgl of [false,true]) test(`${webgl?'WebGL':'Canvas'} stub: 22 map to battle handoffs preserve live combat and reload an evicted biome`, t => {

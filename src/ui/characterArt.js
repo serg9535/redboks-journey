@@ -25,6 +25,12 @@ const FROST_MODELS = Object.freeze({
   winter_03: 'winter-bear', winter_04: 'winter-ice', winter_05: 'winter-fox',
   home_00: 'home-ball', home_01: 'home-cup', home_02: 'home-bed', home_05: 'home-chair',
 });
+const DUNE_MODELS = Object.freeze({
+  desert_00: 'desert-sand', desert_01: 'desert-scorpion', desert_02: 'desert-sun',
+  desert_03: 'desert-rock', desert_04: 'desert-cactus', desert_05: 'desert-wind',
+  cave_00: 'cave-rock', cave_01: 'cave-bat', cave_02: 'cave-crystal', cave_03: 'cave-spider',
+  cave_04: 'cave-troll', cave_05: 'cave-mole', cave_06: 'cave-worm',
+});
 export const CHARACTER_MODELS = Object.freeze({
   ...GUARDIANS,
   npc_elder: 'elder', npc_merchant: 'merchant', npc_rabbit: 'rabbit',
@@ -35,6 +41,7 @@ export const CHARACTER_MODELS = Object.freeze({
   farm_02: 'cow', ocean_01: 'crab', robots_00: 'robot',
   ...TIDE_MODELS,
   ...FROST_MODELS,
+  ...DUNE_MODELS,
   food_00: 'trail-apple', home_03: 'trail-lamp', transport_05: 'trail-plane',
   toys_07: 'trail-windup', bugs_00: 'trail-skipper',
   weather_01: 'keepsake-cloud', time_00: 'keepsake-clock', toys_03: 'keepsake-teddy',
@@ -50,7 +57,7 @@ const ISLAND_MODELS = new Set(['cow', 'crab', 'robot', 'trail-apple', 'trail-lam
   'keepsake-teddy', 'keepsake-shoes', 'keepsake-book',
   'forest-bat', 'forest-tree', 'forest-bee', 'forest-berry',
   'farm-cat', 'farm-dog', 'farm-pig', 'farm-duck', 'farm-horse',
-  ...Object.values(TIDE_MODELS), ...Object.values(FROST_MODELS)]);
+  ...Object.values(TIDE_MODELS), ...Object.values(FROST_MODELS), ...Object.values(DUNE_MODELS)]);
 export const characterFrameSize = name => PET_MODELS.has(name) ? 160 : ISLAND_MODELS.has(name) ? 224 : CHARACTER_FRAME;
 const DIRECTION_ONLY = new Set(['sprout','mushroom','leaf','teacher',
   ...Object.values(GUARDIANS), ...PET_MODELS, ...ISLAND_MODELS]);

@@ -1,4 +1,4 @@
-"""Inspect the shipped winter and home art without Blender or renderer imports."""
+"""Inspect the shipped P20 and P21 art without Blender or renderer imports."""
 from itertools import combinations
 from pathlib import Path
 import unittest
@@ -8,14 +8,16 @@ from PIL import Image, ImageChops, ImageDraw
 
 ASSETS = Path(__file__).resolve().parents[1] / 'public/assets'
 WORDS = {'winter': ('snowman', 'penguin', 'snowflake', 'bear', 'ice', 'fox'),
-         'home': ('ball', 'cup', 'bed', 'lamp', 'book', 'chair')}
+         'home': ('ball', 'cup', 'bed', 'lamp', 'book', 'chair'),
+         'desert': ('sand', 'scorpion', 'sun', 'rock', 'cactus', 'wind'),
+         'cave': ('rock', 'bat', 'crystal', 'spider', 'troll', 'mole', 'worm')}
 
 
 class FrostSheets(unittest.TestCase):
     def test_art(self):
         for biome, words in WORDS.items():
             for i, word in enumerate(words):
-                with self.subTest(word=word):
+                with self.subTest(biome=biome, word=word):
                     sprite = f'{biome}_{i:02d}'
                     with Image.open(ASSETS/'sprites'/f'{sprite}.png') as png, \
                          Image.open(ASSETS/'optimized/sprites'/f'{sprite}.webp') as pixel:
@@ -43,6 +45,18 @@ class FrostSheets(unittest.TestCase):
                         changed = np.abs(a-b).max(axis=2) > 40
                         visible = np.maximum(a[:,:,3], b[:,:,3]) > 127
                         self.assertGreater((changed & visible).sum(), 1500)
+
+    def test_distinct_desert_and_cave_silhouettes_at_map_size(self):
+        names = [f'{biome}-{word}' for biome in ('desert', 'cave') for word in WORDS[biome]]
+        masks = {}
+        for name in [*names, 'forest-bat']:
+            with Image.open(ASSETS/'characters-2.5d'/f'{name}.webp') as strip:
+                alpha = strip.crop((0,0,224,224)).getchannel('A')
+                masks[name] = np.asarray(alpha.resize((58,58), Image.Resampling.LANCZOS)) > 127
+        # A recolor of the same outline would fail even with a unique asset key.
+        for a,b in combinations(masks,2):
+            with self.subTest(a=a,b=b):
+                self.assertGreater((masks[a] ^ masks[b]).sum(), 300)
 
     def test_six_spokes_at_map_size(self):
         with Image.open(ASSETS/'characters-2.5d/winter-snowflake.webp') as strip:

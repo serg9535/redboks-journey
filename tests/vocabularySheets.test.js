@@ -31,7 +31,7 @@ for (const enabled of [false,true]) test('cold boot, useModel='+enabled+' keeps 
     assert.deepEqual(images.filter(([key])=>key===sprite), [[sprite,pixelURL(sprite)]]);
   }
   assert.equal(Object.keys(GUARDIANS).length,22);
-  assert.equal(compact.length,42);
+  assert.equal(compact.length,55);
   assert.deepEqual(queued.map(([key])=>key),Object.entries(CHARACTER_MODELS)
     .filter(([id,name])=>!Object.hasOwn(GUARDIANS,id) && characterFrameSize(name)!==224)
     .map(([,name])=>characterKey(name)));
@@ -59,7 +59,7 @@ for (const enabled of [false,true]) test('cold boot, useModel='+enabled+' keeps 
   t.diagnostic('Boot queued '+queued.length+', registered '+sheets.size+', compact 0, guardians 0, base RGBA '+rgba);
 });
 
-for (const webgl of [false,true]) test((webgl?'WebGL':'Canvas')+' stub: all 42 words share map, Listen battle and answer requests', t => {
+for (const webgl of [false,true]) test((webgl?'WebGL':'Canvas')+' stub: all 55 words share map, Listen battle and answer requests', t => {
   const {game,world,battle,map,sheets,sizes,requests,vocabularyRequests,step,uploads} = fixture(t,webgl);
   localStorage.getItem = key => key==='redbok_mode' ? 'listen' : null;
   t.mock.method(Math,'random',()=>0); // fixed non-compact distractors
@@ -119,13 +119,16 @@ for (const webgl of [false,true]) test((webgl?'WebGL':'Canvas')+' stub: all 42 w
     step();
   }
   assert.equal(requests.length,0);
-  assert.equal(uploads.size,webgl ? 42 : 0);
-  assert.deepEqual([vocabularyRequests.length,sheets.size],[42,42]);
-  const prior = vocabularyRequests.filter(r=>!/(winter|home)-/.test(r.url));
+  assert.equal(uploads.size,webgl ? 55 : 0);
+  assert.deepEqual([vocabularyRequests.length,sheets.size],[55,55]);
+  const p20 = vocabularyRequests.filter(r=>!/(desert|cave)-/.test(r.url));
+  assert.equal(p20.length,42);
+  assert.equal(p20.reduce((sum,r)=>sum+r.bytes,0),1806182);
+  const prior = p20.filter(r=>!/(winter|home)-/.test(r.url));
   assert.equal(prior.length,32);
   assert.equal(prior.reduce((sum,r)=>sum+r.bytes,0),1370690);
-  assert.equal(vocabularyRequests.reduce((sum,r)=>sum+r.bytes,0),1806182);
-  t.diagnostic('Compact tour requested 42, registered and retained 42, guardian 0');
+  assert.equal(vocabularyRequests.reduce((sum,r)=>sum+r.bytes,0),2365554);
+  t.diagnostic('Compact tour requested 55, registered and retained 55, guardian 0');
 });
 
 test('Presentation reuses an interactive image and waits for the current pop, without replaying the lesson', t => {
@@ -222,7 +225,7 @@ test('Whack and Rhythm reuse the same images before either download resolves', t
   assert.deepEqual([display(hole.img)[2],display(rhythm.picture)[2]],[96,200]);
 });
 
-test('pixel-only collection tour including all 42 words never starts a download', t => {
+test('pixel-only collection tour including all 55 words never starts a download', t => {
   const {attach,game,sheets,vocabularyRequests,requests}=fixture(t);
   game.useModel=false;
   const seen=new Set();
@@ -353,21 +356,22 @@ test('shutdown, restart, pixel completion and game destruction discard obsolete 
   assert.equal(world.events.listenerCount('postupdate'),0);
 });
 
-for (const id of ['ocean','winter','home']) test('cold '+id+' map loads each placed word once and reuses it in battle', t => {
+for (const id of ['ocean','winter','home','desert','cave']) test('cold '+id+' map loads each placed word once and reuses it in battle', t => {
   const {world,map,fight,sheets,vocabularyRequests:loads,requests}=fixture(t);
+  const count = id==='cave' ? 7 : 6;
   map(id,false);
   world.monsters=BIOMES[id].words.map((entry,col)=>({
     entry,...world.placeCharacter(entry.sprite,{col,row:4},false),
   }));
-  assert.deepEqual([loads.length,sheets.size],[6,0]);
+  assert.deepEqual([loads.length,sheets.size],[count,0]);
   for (const r of loads) r.onload();
   world.update(0,16);
   update(world);
-  assert.equal(sheets.size,6);
+  assert.equal(sheets.size,count);
   world.events.emit('shutdown');
   const target=fight(id,false);
   assert.equal(target.texture.key,model(id+'_00'));
-  assert.deepEqual([loads.length,sheets.size,requests.length],[6,6,0]);
+  assert.deepEqual([loads.length,sheets.size,requests.length],[count,count,0]);
 });
 
 test('static Matching and Collection share a delayed word, including locked silhouettes and a paused scene', t => {
@@ -390,11 +394,11 @@ test('static Matching and Collection share a delayed word, including locked silh
   assert.equal(loads.length,3);
   matching.events.emit('pause');
   update(book);
-  assert.equal(loads.length,11);
-  assert.equal(new Set(loads.map(r=>r.url)).size,11);
+  assert.equal(loads.length,24);
+  assert.equal(new Set(loads.map(r=>r.url)).size,24);
   for (const r of loads) r.onload();
   update(book);
-  assert.equal(sheets.size,11);
+  assert.equal(sheets.size,24);
   assert.equal(shadow.texture.key,model('ocean_00'));
   assert.deepEqual(display(shadow),before);
   assert.deepEqual([shadow.tint,shadow.alpha],[COLORS.ink,0.75]);
@@ -411,8 +415,8 @@ test('static Matching and Collection share a delayed word, including locked silh
     assert.equal(img.texture.key,model(id));
   }
   matching.events.emit('shutdown');
-  assert.equal(sheets.size,11);
-  t.diagnostic('Matching 3, first Collection page 11 including those 3, total requests 11, retained 11');
+  assert.equal(sheets.size,24);
+  t.diagnostic('Matching 3, first Collection page 24 including those 3, total requests 24, retained 24');
 });
 
 test('Memory emphasis uses the new frame size and waits for an old scale tween', t => {
@@ -463,10 +467,10 @@ test('reused answers, destroyed images and unrelated texture assignments never r
   assert.deepEqual([image.texture.key,display(image)[2],image.alpha,card.enabled,card.key],
     [model(crab.sprite),100,0.4,false,crab.word]);
   card.setEntry(jellyfish);
-  card.setEntry(BIOMES.desert.words[0]);
+  card.setEntry(BIOMES.colors.words[0]);
   loads[2].onload();
   update(battle);
-  assert.equal(image.texture.key,BIOMES.desert.words[0].sprite);
+  assert.equal(image.texture.key,BIOMES.colors.words[0].sprite);
   assert.equal(image.listenerCount('destroy'),0);
   assert.equal(sheets.size,1);
 });

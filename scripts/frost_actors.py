@@ -276,7 +276,7 @@ HOME = [ball, cup, bed, chair]
 WINTER = [snowman, penguin, snowflake, bear, ice, fox]
 
 
-def render(output, models):
+def render(output, models, *, views=None):
     global root, coll
     scene = bpy.context.scene
     scene.view_settings.view_transform = 'Standard'
@@ -291,12 +291,16 @@ def render(output, models):
         root.scale = (.02,)*3
         model()
         camera = scene.camera
-        pitch = {ice:17, cup:19, bed:31, chair:18}.get(model,8)
+        if views is None:
+            pitch = {ice:17, cup:19, bed:31, chair:18}.get(model,8)
+            front = {ice:-21, cup:-9, bed:-24, chair:-19}.get(model,0)
+            side = {snowflake:42, cup:36, bed:53}.get(model,59)
+            scale = 2.45 if model is bed else 2.2
+        else:
+            pitch, front, side, scale = views[model]
         camera.rotation_euler.x = radians(90-pitch)
         camera.location = Vector((0,0,1))+camera.rotation_euler.to_matrix() @ Vector((0,0,8))
-        front = {ice:-21, cup:-9, bed:-24, chair:-19}.get(model,0)
-        side = {snowflake:42, cup:36, bed:53}.get(model,59)
-        camera.data.ortho_scale = 2.45 if model is bed else 2.2
+        camera.data.ortho_scale = scale
         for i,angle in enumerate([front,-side,180+front,side]):
             root.rotation_euler.z = radians(angle)
             scene.render.filepath = str(output / f'{model.__name__}-{i}.png')
