@@ -10,6 +10,7 @@ class Display extends EventEmitter {
   setVisible(value) { this.visible=value; return this; }
   setInteractive() { this.input = { enabled: true, hitArea: { setTo(){} } }; return this; }
   setPosition(x,y) { this.x=x; this.y=y; return this; }
+  setX(x) { this.x=x; return this; }
   setSize(width,height) { this.width=width; this.height=height; return this; }
   setDisplaySize(w,h) { this.displayWidth=w; this.displayHeight=h; return this; }
   setTexture(key, name) {
@@ -21,7 +22,7 @@ class Display extends EventEmitter {
   setText(text) { this.text=text; return this; }
   destroy() { this.active=false; }
 }
-for (const fn of ['add','removeAll','setDepth','setOrigin','setY','setColor','setAlpha','arc','lineBetween','setTintFill',
+for (const fn of ['add','removeAll','setDepth','setOrigin','setY','setColor','setAlpha','setFillStyle','setAngle','arc','lineBetween','setTintFill',
   'clear','fillStyle','fillRoundedRect','fillRect','fillCircle','fillEllipse','fillTriangle','lineStyle',
   'strokeCircle','strokeRoundedRect','beginPath','moveTo','lineTo','strokePath','setRotation']) {
   Display.prototype[fn] = function() { return this; };
@@ -35,7 +36,7 @@ class Scene {
     this.game = { useModel:true, events:new EventEmitter() };
     this.buttons = [];
     this.images = [];
-    this.tweens = { add: config => config.onComplete?.() };
+    this.tweens = { add: config => config.onComplete?.(), isTweening: () => false };
     this.add = {
       image: (x,y,key,frame) => {
         const image = new Display(this,x,y).setTexture(key,frame);
@@ -54,5 +55,6 @@ class Scene {
 
 export default {
   Scene, GameObjects: { Container: Display }, Textures: { FilterMode: { LINEAR:0 } },
-  Utils: { Array: { GetRandom: entries => entries[0] } },
+  Utils: { Array: { GetRandom: entries => entries[0], Shuffle: entries => entries } },
+  Math: { Clamp: (value,min,max) => Math.max(min, Math.min(max,value)), Linear: (a,b,t) => a+(b-a)*t },
 };

@@ -192,3 +192,7 @@ Apple, lamp, plane, wind-up robot and butterfly are mapped to existing vocabular
 ## P15 · All 22 guardians have directional art · 2026-12-31
 
 [Seven new guardians](docs/2.5d/guardians-p15/contact.webp) cover feelings, body, numbers, weather, bugs, time and shapes. All 173 tests and the sandboxed Vite build passed. [Source, checks and limitations](REDBOK_P15_RESULT.md). Next steps are independent browser checks and a phone review of map readability and texture memory during the combined release.
+
+## P16 · Load guardian models on demand · 2026-12-31
+
+Boot keeps all pixel originals and requests zero guardian sheets. The model tour held one sheet across each map and battle, with two needed only for overlapping scenes using different guardians. [Request counts, RGBA estimates and verification](REDBOK_P16_RESULT.md) cover 181 passing tests and the native Vite build. Next, verify real browser transitions and measure frame times and memory on Android.

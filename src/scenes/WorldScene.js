@@ -35,6 +35,7 @@ import { rescuedNpcs } from '../data/npcs.js';
 import { drawHat, placeHat } from '../ui/hats.js';
 import { attachHero } from '../ui/heroActor.js';
 import { paintCharacter, faceNearby } from '../ui/characterArt.js';
+import { prepareGuardian, requestGuardian } from '../ui/guardianSheets.js';
 import { loadBackground, backgroundReady } from '../ui/locationArt.js';
 import { mountMapControls } from '../ui/mapControls.js';
 import { locationBadge } from '../ui/locationBadges.js';
@@ -110,6 +111,7 @@ export class WorldScene extends Phaser.Scene {
   }
 
   preload() {
+    prepareGuardian(this, BOSSES[this.locationKey]?.sprite);
     loadBackground(this, this.locationKey);
     loadWoodland(this);
     loadBiomeView(this);
@@ -539,6 +541,7 @@ export class WorldScene extends Phaser.Scene {
     const crown = sprite === special?.sprite ? null : drawHat(this.add.graphics(), 'crown', 34).setDepth(2.5);
     if (crown) this.worldLayer.add(crown);
     this.boss = { tile, image, crown, sprite, entry: this.location.bossEntry };
+    requestGuardian(this, sprite);
     this.addTrialMarker(this.boss, true);
     this.showToast(`Появился ${special?.name ?? this.location.bossName ?? 'Босс'}! Найди его ★`);
   }
@@ -814,7 +817,10 @@ export class WorldScene extends Phaser.Scene {
       // Approved directional models already have separate left and right frames.
       image.setFlipX(image.texture.key === entry.sprite && !!pixelFlip);
     }
-    if (this.boss) paintCharacter(this, this.boss.image, this.boss.sprite, faceNearby(this.boss.tile, this.playerTile));
+    if (this.boss) {
+      requestGuardian(this, this.boss.sprite);
+      paintCharacter(this, this.boss.image, this.boss.sprite, faceNearby(this.boss.tile, this.playerTile));
+    }
     if (this.boss?.crown) placeHat(this.boss.crown, this.boss.image);
     if (this.isMoving || this.modalOpen) return;
 

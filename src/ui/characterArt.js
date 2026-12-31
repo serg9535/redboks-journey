@@ -1,7 +1,8 @@
 // The originals remain authoritative identifiers for quests, combat and saves.
 // These optional texture sheets change only the rendering.
 export const CHARACTER_FRAME = 320;
-const GUARDIANS = {
+export const GUARDIANS = Object.freeze({
+  boss_forest: 'forest',
   boss_desert: 'guardian-desert', boss_cave: 'guardian-cave', boss_winter: 'guardian-winter',
   boss_robots: 'guardian-robots', boss_ocean: 'guardian-ocean', boss_farm: 'guardian-farm',
   boss_colors: 'guardian-colors', boss_food: 'guardian-food', boss_home: 'guardian-home',
@@ -10,11 +11,11 @@ const GUARDIANS = {
   boss_feelings: 'guardian-feelings', boss_body: 'guardian-body', boss_numbers: 'guardian-numbers',
   boss_weather: 'guardian-weather', boss_bugs: 'guardian-bugs', boss_time: 'guardian-time',
   boss_shapes: 'guardian-shapes',
-};
+});
 export const CHARACTER_MODELS = Object.freeze({
   ...GUARDIANS,
   npc_elder: 'elder', npc_merchant: 'merchant', npc_rabbit: 'rabbit',
-  npc_bee: 'bee', npc_butterfly: 'butterfly', npc_melon: 'melon', boss_forest: 'forest',
+  npc_bee: 'bee', npc_butterfly: 'butterfly', npc_melon: 'melon',
   forest_00: 'sprout', forest_01: 'mushroom', forest_04: 'leaf',
   farm_02: 'cow', ocean_01: 'crab', robots_00: 'robot',
   food_00: 'trail-apple', home_03: 'trail-lamp', transport_05: 'trail-plane',
@@ -31,7 +32,7 @@ const ISLAND_MODELS = new Set(['cow', 'crab', 'robot', 'trail-apple', 'trail-lam
   'trail-plane', 'trail-windup', 'trail-skipper', 'keepsake-cloud', 'keepsake-clock',
   'keepsake-teddy', 'keepsake-shoes', 'keepsake-book']);
 export const characterFrameSize = name => PET_MODELS.has(name) ? 160 : ISLAND_MODELS.has(name) ? 224 : CHARACTER_FRAME;
-const DIRECTION_ONLY = new Set(['forest','sprout','mushroom','leaf','teacher',
+const DIRECTION_ONLY = new Set(['sprout','mushroom','leaf','teacher',
   ...Object.values(GUARDIANS), ...PET_MODELS, ...ISLAND_MODELS]);
 export const characterFrameCount = name => DIRECTION_ONLY.has(name) ? 4 : 7;
 

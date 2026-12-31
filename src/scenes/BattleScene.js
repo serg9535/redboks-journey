@@ -30,6 +30,7 @@ import { BOSSES, BOSS_PHASES } from '../data/bosses.js';
 import { drawHat } from '../ui/hats.js';
 import { attachHero } from '../ui/heroActor.js';
 import { paintCharacter, characterImage, setCharacterTexture } from '../ui/characterArt.js';
+import { prepareGuardian, requestGuardian } from '../ui/guardianSheets.js';
 import { arenaAppearance, prepareArena, requestArena, propTexture, propAppearance, paintProp } from '../ui/approvedBattleArt.js';
 import { BATTLE_WEAPON_ART, projectileBurstScale, projectileSize } from '../ui/battleWeaponArt.js';
 import { COLORS, fitSprite, hex, outlinedTextStyle, textStyle } from '../ui/theme.js';
@@ -143,6 +144,7 @@ export class BattleScene extends Phaser.Scene {
   }
 
   preload() {
+    prepareGuardian(this, this.special?.sprite);
     loadBackground(this, this.locationKey);
     prepareArena(this);
   }
@@ -179,6 +181,7 @@ export class BattleScene extends Phaser.Scene {
     const monsterSize = this.boss ? (this.special?.battleSize ?? 290) : 250;
     this.monsterSprite = monsterSprite;
     this.monster = fitSprite(this.add.image(MONSTER_POS.x, MONSTER_POS.y, monsterSprite), monsterSize);
+    if (this.special) requestGuardian(this, monsterSprite);
     paintCharacter(this, this.monster, monsterSprite);
     if (this.elite || this.tower) this.monster.preFX?.addGlow(COLORS.sun, 4, 0, false, 0.1, 12);
     const wornHat = getWornHat();
@@ -440,6 +443,7 @@ export class BattleScene extends Phaser.Scene {
     this.refreshBattleArena();
     for (const icon of this.petIcons) paintCharacter(this, icon, this.petHelper.sprite);
     if (!this.finished) {
+      if (this.special) requestGuardian(this, this.monsterSprite);
       paintCharacter(this, this.monster, this.monsterSprite);
       if (this.weaponImg) paintProp(this,this.weaponImg,weaponSprite(this.weapon));
       if (this.bossWeapon) paintProp(this,this.bossWeapon,this.bossWeaponSource);

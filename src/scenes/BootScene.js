@@ -13,8 +13,12 @@ import { BOSSES } from '../data/bosses.js';
 import { COLORS, textStyle } from '../ui/theme.js';
 import { drawPanel } from '../ui/widgets.js';
 import optimizedAssets from '../data/optimizedAssets.json';
-import { CHARACTER_MODELS, characterFrameSize, characterKey, characterFrameCount } from '../ui/characterArt.js';
+import { CHARACTER_MODELS, GUARDIANS, characterFrameSize, characterKey, characterFrameCount } from '../ui/characterArt.js';
 import { PROP_MODELS, propKey, FOREST_ARENA } from '../ui/approvedBattleArt.js';
+
+const bootModels = Object.entries(CHARACTER_MODELS)
+  .filter(([sprite]) => !Object.hasOwn(GUARDIANS, sprite))
+  .map(([, name]) => name);
 
 export class BootScene extends Phaser.Scene {
   constructor() {
@@ -24,7 +28,7 @@ export class BootScene extends Phaser.Scene {
   preload() {
     this.queuedImages = new Set();
     // BASE_URL — '/' локально и '/redboks-journey/' на GitHub Pages (см. vite.config.js)
-    this.load.setBaseURL(import.meta.env.BASE_URL);
+    this.load.setBaseURL(import.meta.env?.BASE_URL ?? '/');
 
     const w = this.scale.width;
     const h = this.scale.height;
@@ -55,7 +59,7 @@ export class BootScene extends Phaser.Scene {
       this.queueImage(key);
     }
     for (const npc of ALL_NPCS) this.queueImage(npc.sprite);
-    for (const name of Object.values(CHARACTER_MODELS)) {
+    for (const name of bootModels) {
       this.load.spritesheet(characterKey(name), 'assets/characters-2.5d/' + name + '.webp', {
         frameWidth: characterFrameSize(name), frameHeight: characterFrameSize(name),
         endFrame: characterFrameCount(name) - 1,
@@ -77,7 +81,7 @@ export class BootScene extends Phaser.Scene {
   }
 
   create() {
-    for (const name of Object.values(CHARACTER_MODELS)) {
+    for (const name of bootModels) {
       const key = characterKey(name);
       if (this.textures.exists(key)) this.textures.get(key).setFilter(Phaser.Textures.FilterMode.LINEAR);
     }
