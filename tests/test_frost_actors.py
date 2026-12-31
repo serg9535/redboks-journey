@@ -1,4 +1,4 @@
-"""Inspect the shipped P20 and P21 art without Blender or renderer imports."""
+"""Inspect the shipped P20 through P22 art without Blender or renderer imports."""
 from itertools import combinations
 from pathlib import Path
 import unittest
@@ -10,7 +10,10 @@ ASSETS = Path(__file__).resolve().parents[1] / 'public/assets'
 WORDS = {'winter': ('snowman', 'penguin', 'snowflake', 'bear', 'ice', 'fox'),
          'home': ('ball', 'cup', 'bed', 'lamp', 'book', 'chair'),
          'desert': ('sand', 'scorpion', 'sun', 'rock', 'cactus', 'wind'),
-         'cave': ('rock', 'bat', 'crystal', 'spider', 'troll', 'mole', 'worm')}
+         'cave': ('rock', 'bat', 'crystal', 'spider', 'troll', 'mole', 'worm'),
+         'toys': ('balloon', 'doll', 'kite', 'teddy bear', 'block', 'puzzle', 'drum', 'robot'),
+         'clothes': ('hat', 'shirt', 'dress', 'shoes', 'socks', 'coat', 'trousers', 'skirt')}
+EXISTING = {'lamp', 'book', 'teddy bear', 'robot', 'shoes'}
 
 
 class FrostSheets(unittest.TestCase):
@@ -23,7 +26,7 @@ class FrostSheets(unittest.TestCase):
                          Image.open(ASSETS/'optimized/sprites'/f'{sprite}.webp') as pixel:
                         self.assertIsNone(ImageChops.difference(
                             png.convert('RGBa'),pixel.convert('RGBa')).getbbox(alpha_only=False))
-                    if word in ('lamp', 'book'):
+                    if word in EXISTING:
                         continue
                     path = ASSETS/'characters-2.5d'/f'{biome}-{word}.webp'
                     self.assertLessEqual(path.stat().st_size, 60*1024)
@@ -48,8 +51,17 @@ class FrostSheets(unittest.TestCase):
 
     def test_distinct_desert_and_cave_silhouettes_at_map_size(self):
         names = [f'{biome}-{word}' for biome in ('desert', 'cave') for word in WORDS[biome]]
+        self.check_silhouettes([*names, 'forest-bat'])
+
+    def test_distinct_toys_and_clothes_at_map_size(self):
+        names = [f'{biome}-{word}' for biome in ('toys', 'clothes')
+                 for word in WORDS[biome] if word not in EXISTING]
+        self.assertEqual(len(names), 13)
+        self.check_silhouettes(names)
+
+    def check_silhouettes(self, names):
         masks = {}
-        for name in [*names, 'forest-bat']:
+        for name in names:
             with Image.open(ASSETS/'characters-2.5d'/f'{name}.webp') as strip:
                 alpha = strip.crop((0,0,224,224)).getchannel('A')
                 masks[name] = np.asarray(alpha.resize((58,58), Image.Resampling.LANCZOS)) > 127

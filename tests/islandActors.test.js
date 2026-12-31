@@ -27,13 +27,18 @@ const dune = {
   desert_00:'sand', desert_01:'scorpion', desert_02:'sun', desert_03:'rock', desert_04:'cactus', desert_05:'wind',
   cave_00:'rock', cave_01:'bat', cave_02:'crystal', cave_03:'spider', cave_04:'troll', cave_05:'mole', cave_06:'worm',
 };
-const targets = { ...meadow, ...tide, ...frost, ...dune, farm_02:'cow', ocean_01:'crab', robots_00:'robot',
+const playroom = {
+  toys_00:'balloon', toys_01:'doll', toys_02:'kite', toys_04:'block', toys_05:'puzzle', toys_06:'drum',
+  clothes_00:'hat', clothes_01:'shirt', clothes_02:'dress', clothes_04:'socks', clothes_05:'coat',
+  clothes_06:'trousers', clothes_07:'skirt',
+};
+const targets = { ...meadow, ...tide, ...frost, ...dune, ...playroom, farm_02:'cow', ocean_01:'crab', robots_00:'robot',
   food_00:'apple', home_03:'lamp', transport_05:'plane', toys_07:'robot', bugs_00:'butterfly',
   weather_01:'cloud', time_00:'clock', toys_03:'teddy bear', clothes_03:'shoes', home_04:'book' };
 const sheets = {...targets, food_00:'trail-apple', home_03:'trail-lamp', transport_05:'trail-plane',
   toys_07:'trail-windup', bugs_00:'trail-skipper', weather_01:'keepsake-cloud', time_00:'keepsake-clock',
   toys_03:'keepsake-teddy', clothes_03:'keepsake-shoes', home_04:'keepsake-book'};
-for (const [sprite,word] of Object.entries({...meadow,...tide,...frost,...dune})) sheets[sprite] = sprite.split('_')[0]+'-'+word;
+for (const [sprite,word] of Object.entries({...meadow,...tide,...frost,...dune,...playroom})) sheets[sprite] = sprite.split('_')[0]+'-'+word;
 const size = image => Math.round(image.width*image.scaleX);
 
 test('forest and farm cover all 13 words while keeping the original NPC and pet identities', () => {
@@ -46,9 +51,9 @@ test('forest and farm cover all 13 words while keeping the original NPC and pet 
   }
 });
 
-test('ocean, food, winter, home, desert and cave keep their exact sprite, word, order and sheet', () => {
-  for (const id of ['ocean','food','winter','home','desert','cave']) {
-    const expected = Array.from({length:id==='cave' ? 7 : 6},(_,i) => {
+test('completed islands keep their exact sprite, word, order and sheet', () => {
+  for (const [id,length] of Object.entries({ocean:6,food:6,winter:6,home:6,desert:6,cave:7,toys:8,clothes:8})) {
+    const expected = Array.from({length},(_,i) => {
       const sprite = id+'_0'+i;
       return [sprite,targets[sprite],sheets[sprite]];
     });
@@ -56,8 +61,8 @@ test('ocean, food, winter, home, desert and cave keep their exact sprite, word, 
   }
 });
 
-test('missing tide, frost or dune models keep the pixel map, battle and answer visible at normal size', () => {
-  for (const [sprite,word] of Object.entries({...tide,...frost,...dune})) {
+test('missing island models keep the pixel map, battle and answer visible at normal size', () => {
+  for (const [sprite,word] of Object.entries({...tide,...frost,...dune,...playroom})) {
     const world = new WorldScene(), battle = new BattleScene();
     const entry = BIOMES[sprite.split('_')[0]].words.find(e=>e.sprite===sprite);
     for (const scene of [world,battle]) {

@@ -31,7 +31,7 @@ for (const enabled of [false,true]) test('cold boot, useModel='+enabled+' keeps 
     assert.deepEqual(images.filter(([key])=>key===sprite), [[sprite,pixelURL(sprite)]]);
   }
   assert.equal(Object.keys(GUARDIANS).length,22);
-  assert.equal(compact.length,55);
+  assert.equal(compact.length,68);
   assert.deepEqual(queued.map(([key])=>key),Object.entries(CHARACTER_MODELS)
     .filter(([id,name])=>!Object.hasOwn(GUARDIANS,id) && characterFrameSize(name)!==224)
     .map(([,name])=>characterKey(name)));
@@ -59,7 +59,7 @@ for (const enabled of [false,true]) test('cold boot, useModel='+enabled+' keeps 
   t.diagnostic('Boot queued '+queued.length+', registered '+sheets.size+', compact 0, guardians 0, base RGBA '+rgba);
 });
 
-for (const webgl of [false,true]) test((webgl?'WebGL':'Canvas')+' stub: all 55 words share map, Listen battle and answer requests', t => {
+for (const webgl of [false,true]) test((webgl?'WebGL':'Canvas')+' stub: all 68 words share map, Listen battle and answer requests', t => {
   const {game,world,battle,map,sheets,sizes,requests,vocabularyRequests,step,uploads} = fixture(t,webgl);
   localStorage.getItem = key => key==='redbok_mode' ? 'listen' : null;
   t.mock.method(Math,'random',()=>0); // fixed non-compact distractors
@@ -119,16 +119,18 @@ for (const webgl of [false,true]) test((webgl?'WebGL':'Canvas')+' stub: all 55 w
     step();
   }
   assert.equal(requests.length,0);
-  assert.equal(uploads.size,webgl ? 55 : 0);
-  assert.deepEqual([vocabularyRequests.length,sheets.size],[55,55]);
-  const p20 = vocabularyRequests.filter(r=>!/(desert|cave)-/.test(r.url));
+  assert.equal(uploads.size,webgl ? 68 : 0);
+  assert.deepEqual([vocabularyRequests.length,sheets.size],[68,68]);
+  const p21 = vocabularyRequests.filter(r=>!/(toys|clothes)-/.test(r.url));
+  assert.equal(p21.length,55);
+  assert.equal(p21.reduce((sum,r)=>sum+r.bytes,0),2365554);
+  const p20 = p21.filter(r=>!/(desert|cave)-/.test(r.url));
   assert.equal(p20.length,42);
   assert.equal(p20.reduce((sum,r)=>sum+r.bytes,0),1806182);
   const prior = p20.filter(r=>!/(winter|home)-/.test(r.url));
   assert.equal(prior.length,32);
   assert.equal(prior.reduce((sum,r)=>sum+r.bytes,0),1370690);
-  assert.equal(vocabularyRequests.reduce((sum,r)=>sum+r.bytes,0),2365554);
-  t.diagnostic('Compact tour requested 55, registered and retained 55, guardian 0');
+  t.diagnostic('Compact tour requested 68, registered and retained 68, guardian 0');
 });
 
 test('Presentation reuses an interactive image and waits for the current pop, without replaying the lesson', t => {
@@ -225,7 +227,7 @@ test('Whack and Rhythm reuse the same images before either download resolves', t
   assert.deepEqual([display(hole.img)[2],display(rhythm.picture)[2]],[96,200]);
 });
 
-test('pixel-only collection tour including all 55 words never starts a download', t => {
+test('pixel-only collection tour including all 68 words never starts a download', t => {
   const {attach,game,sheets,vocabularyRequests,requests}=fixture(t);
   game.useModel=false;
   const seen=new Set();
@@ -356,9 +358,9 @@ test('shutdown, restart, pixel completion and game destruction discard obsolete 
   assert.equal(world.events.listenerCount('postupdate'),0);
 });
 
-for (const id of ['ocean','winter','home','desert','cave']) test('cold '+id+' map loads each placed word once and reuses it in battle', t => {
+for (const id of ['ocean','winter','home','desert','cave','toys','clothes']) test('cold '+id+' map loads each placed word once and reuses it in battle', t => {
   const {world,map,fight,sheets,vocabularyRequests:loads,requests}=fixture(t);
-  const count = id==='cave' ? 7 : 6;
+  const count = BIOMES[id].words.length;
   map(id,false);
   world.monsters=BIOMES[id].words.map((entry,col)=>({
     entry,...world.placeCharacter(entry.sprite,{col,row:4},false),
@@ -372,6 +374,50 @@ for (const id of ['ocean','winter','home','desert','cave']) test('cold '+id+' ma
   const target=fight(id,false);
   assert.equal(target.texture.key,model(id+'_00'));
   assert.deepEqual([loads.length,sheets.size,requests.length],[count,count,0]);
+});
+
+for (const biomeKey of ['toys','clothes']) test(biomeKey+' Presentation and Matching keep each picture and lesson stable', t => {
+  const {attach,game,vocabularyRequests:loads,writes}=fixture(t);
+  const scene=attach(new PresentationScene());
+  scene.init({biomeKey});
+  scene.tweens.add = config => {
+    if (config.scale) config.targets.setScale(config.scale);
+    return {stop(){}};
+  };
+  scene.create();
+  for (const [i,{sprite,word}] of BIOMES[biomeKey].words.entries()) {
+    if (i) scene.show(i);
+    assert.deepEqual(writes.splice(0),['redbok_lesson']);
+    const saved=structuredClone(scene.lesson);
+    assert.equal(scene.sprite.texture.key,sprite);
+    loads[i].onload();
+    for (const enabled of [true,false,true]) {
+      game.useModel=enabled;
+      update(scene);
+      assert.equal(scene.sprite.texture.key,enabled ? model(sprite) : sprite);
+      assert.deepEqual(display(scene.sprite),[560,240,220]);
+      assert.equal(scene.wordText.text,word.toUpperCase());
+      assert.deepEqual(scene.lesson,saved);
+    }
+  }
+  scene.events.emit('shutdown');
+  const ids=scene.words.map(e=>e.sprite);
+  for (const round of [ids.slice(0,3),ids.slice(3,6),ids.slice(5)]) {
+    const matching=attach(new MatchingScene());
+    matching.init({biomeKey,lesson:{kind:'full',stage:'practice',round:0,rounds:[round],matched:[]}});
+    matching.create();
+    for (const enabled of [true,false,true]) {
+      game.useModel=enabled;
+      update(matching);
+      for (const [i,id] of round.entries()) {
+        const pic=matching.images[i+1];
+        assert.deepEqual([pic.texture.key,...display(pic)],[enabled ? model(id) : id,0,0,100]);
+      }
+      assert.equal(matching.remaining,3);
+    }
+    matching.events.emit('shutdown');
+  }
+  assert.equal(loads.length,8);
 });
 
 test('static Matching and Collection share a delayed word, including locked silhouettes and a paused scene', t => {

@@ -31,6 +31,13 @@ const DUNE_MODELS = Object.freeze({
   cave_00: 'cave-rock', cave_01: 'cave-bat', cave_02: 'cave-crystal', cave_03: 'cave-spider',
   cave_04: 'cave-troll', cave_05: 'cave-mole', cave_06: 'cave-worm',
 });
+const PLAYROOM_MODELS = Object.freeze({
+  toys_00: 'toys-balloon', toys_01: 'toys-doll', toys_02: 'toys-kite',
+  toys_04: 'toys-block', toys_05: 'toys-puzzle', toys_06: 'toys-drum',
+  clothes_00: 'clothes-hat', clothes_01: 'clothes-shirt', clothes_02: 'clothes-dress',
+  clothes_04: 'clothes-socks', clothes_05: 'clothes-coat', clothes_06: 'clothes-trousers',
+  clothes_07: 'clothes-skirt',
+});
 export const CHARACTER_MODELS = Object.freeze({
   ...GUARDIANS,
   npc_elder: 'elder', npc_merchant: 'merchant', npc_rabbit: 'rabbit',
@@ -42,6 +49,7 @@ export const CHARACTER_MODELS = Object.freeze({
   ...TIDE_MODELS,
   ...FROST_MODELS,
   ...DUNE_MODELS,
+  ...PLAYROOM_MODELS,
   food_00: 'trail-apple', home_03: 'trail-lamp', transport_05: 'trail-plane',
   toys_07: 'trail-windup', bugs_00: 'trail-skipper',
   weather_01: 'keepsake-cloud', time_00: 'keepsake-clock', toys_03: 'keepsake-teddy',
@@ -57,7 +65,8 @@ const ISLAND_MODELS = new Set(['cow', 'crab', 'robot', 'trail-apple', 'trail-lam
   'keepsake-teddy', 'keepsake-shoes', 'keepsake-book',
   'forest-bat', 'forest-tree', 'forest-bee', 'forest-berry',
   'farm-cat', 'farm-dog', 'farm-pig', 'farm-duck', 'farm-horse',
-  ...Object.values(TIDE_MODELS), ...Object.values(FROST_MODELS), ...Object.values(DUNE_MODELS)]);
+  ...Object.values(TIDE_MODELS), ...Object.values(FROST_MODELS), ...Object.values(DUNE_MODELS),
+  ...Object.values(PLAYROOM_MODELS)]);
 export const characterFrameSize = name => PET_MODELS.has(name) ? 160 : ISLAND_MODELS.has(name) ? 224 : CHARACTER_FRAME;
 const DIRECTION_ONLY = new Set(['sprout','mushroom','leaf','teacher',
   ...Object.values(GUARDIANS), ...PET_MODELS, ...ISLAND_MODELS]);
