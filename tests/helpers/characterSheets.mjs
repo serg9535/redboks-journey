@@ -6,6 +6,7 @@ import parseSheet from 'phaser/src/textures/parsers/SpriteSheet.js';
 import Size from 'phaser/src/gameobjects/components/Size.js';
 import { BOSSES } from '../../src/data/bosses.js';
 import { BIOMES } from '../../src/data/vocab.js';
+import { createShapeTextures } from '../../src/ui/shapeTextures.js';
 import optimized from '../../src/data/optimizedAssets.json' with { type: 'json' };
 import { GUARDIANS, CHARACTER_MODELS, characterFrameSize } from '../../src/ui/characterArt.js';
 
@@ -33,8 +34,19 @@ export function display(image) {
 export function fixture(t, webgl=false) {
   const requests = [], vocabularyRequests = [], writes = [], sheets = new Map(), removed = [];
   const sizes = new Map(Object.keys(GUARDIANS).map(sprite => [sprite, pixelSize(sprite)]));
+  // The six shape originals are Canvas textures. Read their actual boot dimensions.
+  createShapeTextures({textures:{
+    exists:key=>sizes.has(key),
+    createCanvas(key,w,h) {
+      return {
+        context:{beginPath(){}, arc(){}, rect(){}, moveTo(){}, lineTo(){}, bezierCurveTo(){},
+          closePath(){}, fill(){}, stroke(){}},
+        refresh(){ sizes.set(key,[w,h]); },
+      };
+    },
+  }});
   for (const [sprite, name] of Object.entries(CHARACTER_MODELS)) {
-    if (characterFrameSize(name) === 224) sizes.set(sprite, pixelSize(sprite));
+    if (characterFrameSize(name) === 224 && !sizes.has(sprite)) sizes.set(sprite, pixelSize(sprite));
   }
   const originals = new Map(['Image','localStorage','window','HTMLCanvasElement'].map(k => [k,Object.getOwnPropertyDescriptor(globalThis,k)]));
   t.after(() => {

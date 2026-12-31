@@ -21,17 +21,23 @@ const model = sprite => characterKey(CHARACTER_MODELS[sprite]);
 const update = scene => scene.events.emit('postupdate');
 
 for (const enabled of [false,true]) test('cold boot, useModel='+enabled+' keeps originals and registers only 13 ordinary sheets', t => {
-  const {attach,game,textures,sheets,requests,vocabularyRequests} = fixture(t);
+  const {attach,game,textures,sheets,sizes,requests,vocabularyRequests} = fixture(t);
   game.useModel = enabled;
   const boot = attach(new BootScene()), images = [], queued = [];
   boot.cameras = {main:{setBackgroundColor(){}}};
   boot.load = {setBaseURL(){},on(){},image:(...args)=>images.push(args),spritesheet:(...args)=>queued.push(args)};
   boot.preload();
   for (const sprite of Object.keys(CHARACTER_MODELS)) {
-    assert.deepEqual(images.filter(([key])=>key===sprite), [[sprite,pixelURL(sprite)]]);
+    const queuedPixel = images.filter(([key])=>key===sprite);
+    if (sprite.startsWith('shapes_')) {
+      assert.deepEqual(queuedPixel, []);
+      assert.deepEqual(sizes.get(sprite), [256,256]);
+    } else {
+      assert.deepEqual(queuedPixel, [[sprite,pixelURL(sprite)]]);
+    }
   }
   assert.equal(Object.keys(GUARDIANS).length,22);
-  assert.equal(compact.length,91);
+  assert.equal(compact.length,104);
   assert.deepEqual(queued.map(([key])=>key),Object.entries(CHARACTER_MODELS)
     .filter(([id,name])=>!Object.hasOwn(GUARDIANS,id) && characterFrameSize(name)!==224)
     .map(([,name])=>characterKey(name)));
@@ -45,7 +51,7 @@ for (const enabled of [false,true]) test('cold boot, useModel='+enabled+' keeps 
     assert.ok(sheet.has(config.endFrame));
     assert.equal(sheet.has(config.endFrame+1),false);
   }
-  // Procedural numbers and shapes are outside the character budget.
+  // Canvas originals do not need a file request.
   const generated = new Set(ALL_ENTRIES.filter(e=>e.quantity || e.shape).map(e=>e.sprite));
   boot.textures = {...textures, exists:key=>textures.exists(key) || generated.has(key)};
   const graphics = boot.add.graphics();
@@ -59,7 +65,7 @@ for (const enabled of [false,true]) test('cold boot, useModel='+enabled+' keeps 
   t.diagnostic('Boot queued '+queued.length+', registered '+sheets.size+', compact 0, guardians 0, base RGBA '+rgba);
 });
 
-for (const webgl of [false,true]) test((webgl?'WebGL':'Canvas')+' stub: all 91 words share map, Listen battle and answer requests', t => {
+for (const webgl of [false,true]) test((webgl?'WebGL':'Canvas')+' stub: all 104 words share map, Listen battle and answer requests', t => {
   const {game,world,battle,map,sheets,sizes,requests,vocabularyRequests,step,uploads} = fixture(t,webgl);
   localStorage.getItem = key => key==='redbok_mode' ? 'listen' : null;
   t.mock.method(Math,'random',()=>0); // fixed non-compact distractors
@@ -119,10 +125,13 @@ for (const webgl of [false,true]) test((webgl?'WebGL':'Canvas')+' stub: all 91 w
     step();
   }
   assert.equal(requests.length,0);
-  assert.equal(uploads.size,webgl ? 91 : 0);
-  assert.deepEqual([vocabularyRequests.length,sheets.size],[91,91]);
-  assert.equal(vocabularyRequests.reduce((sum,r)=>sum+r.bytes,0),3897762);
-  const p23 = vocabularyRequests.filter(r=>!/(bugs|weather)-/.test(r.url));
+  assert.equal(uploads.size,webgl ? 104 : 0);
+  assert.deepEqual([vocabularyRequests.length,sheets.size],[104,104]);
+  assert.equal(vocabularyRequests.reduce((sum,r)=>sum+r.bytes,0),4387688);
+  const p24 = vocabularyRequests.filter(r=>!/(shapes|time)-/.test(r.url));
+  assert.equal(p24.length,91);
+  assert.equal(p24.reduce((sum,r)=>sum+r.bytes,0),3897762);
+  const p23 = p24.filter(r=>!/(bugs|weather)-/.test(r.url));
   assert.equal(p23.length,80);
   assert.equal(p23.reduce((sum,r)=>sum+r.bytes,0),3392658);
   const p22 = p23.filter(r=>!/(transport|robots)-/.test(r.url));
@@ -137,7 +146,7 @@ for (const webgl of [false,true]) test((webgl?'WebGL':'Canvas')+' stub: all 91 w
   const prior = p20.filter(r=>!/(winter|home)-/.test(r.url));
   assert.equal(prior.length,32);
   assert.equal(prior.reduce((sum,r)=>sum+r.bytes,0),1370690);
-  t.diagnostic('Compact tour requested 91, registered and retained 91, guardian 0');
+  t.diagnostic('Compact tour requested 104, registered and retained 104, guardian 0');
 });
 
 test('Presentation reuses an interactive image and waits for the current pop, without replaying the lesson', t => {
@@ -234,7 +243,7 @@ test('Whack and Rhythm reuse the same images before either download resolves', t
   assert.deepEqual([display(hole.img)[2],display(rhythm.picture)[2]],[96,200]);
 });
 
-test('pixel-only collection tour including all 91 words never starts a download', t => {
+test('pixel-only collection tour including all 104 words never starts a download', t => {
   const {attach,game,sheets,vocabularyRequests,requests}=fixture(t);
   game.useModel=false;
   const seen=new Set();
@@ -365,7 +374,7 @@ test('shutdown, restart, pixel completion and game destruction discard obsolete 
   assert.equal(world.events.listenerCount('postupdate'),0);
 });
 
-for (const id of ['ocean','winter','home','desert','cave','toys','clothes','transport','robots','bugs','weather']) test('cold '+id+' map loads each placed word once and reuses it in battle', t => {
+for (const id of ['ocean','winter','home','desert','cave','toys','clothes','transport','robots','bugs','weather','shapes','time']) test('cold '+id+' map loads each placed word once and reuses it in battle', t => {
   const {world,map,fight,sheets,vocabularyRequests:loads,requests}=fixture(t);
   const count = BIOMES[id].words.length;
   map(id,false);
@@ -383,7 +392,7 @@ for (const id of ['ocean','winter','home','desert','cave','toys','clothes','tran
   assert.deepEqual([loads.length,sheets.size,requests.length],[count,count,0]);
 });
 
-for (const biomeKey of ['toys','clothes','transport','robots','bugs','weather']) test(biomeKey+' Presentation and Matching keep each picture and lesson stable', t => {
+for (const biomeKey of ['toys','clothes','transport','robots','bugs','weather','shapes','time']) test(biomeKey+' Presentation and Matching keep each picture and lesson stable', t => {
   const {attach,game,vocabularyRequests:loads,writes}=fixture(t);
   const scene=attach(new PresentationScene());
   scene.init({biomeKey});

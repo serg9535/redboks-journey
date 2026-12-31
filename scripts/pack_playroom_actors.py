@@ -13,7 +13,7 @@ WORDS = dict(toys_00='balloon', toys_01='doll', toys_02='kite', toys_04='block',
              clothes_06='trousers', clothes_07='skirt')
 
 
-def publish(folder, words=WORDS, contact=CONTACT):
+def publish(folder, words=WORDS, contact=CONTACT, *, originals=None):
     rows, paths = [], []
     for sprite, word in words.items():
         data, frames = pack(folder, word)
@@ -24,7 +24,7 @@ def publish(folder, words=WORDS, contact=CONTACT):
         path = OUT/f"{sprite.split('_')[0]}-{word}.webp"
         (folder/path.name).write_bytes(data)
         paths.append(path)
-    review(rows).save(folder/contact.name, lossless=True, method=6)
+    review(rows, originals).save(folder/contact.name, lossless=True, method=6)
     contact.parent.mkdir(parents=True, exist_ok=True)
     for path in [*paths, contact]:
         (folder/path.name).replace(path)

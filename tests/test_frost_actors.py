@@ -1,4 +1,5 @@
-"""Inspect the shipped P20 through P24 art without Blender or renderer imports."""
+"""Inspect the shipped P20 through P25 art without Blender or renderer imports."""
+from hashlib import sha256
 from itertools import combinations
 from pathlib import Path
 import unittest
@@ -16,20 +17,32 @@ WORDS = {'winter': ('snowman', 'penguin', 'snowflake', 'bear', 'ice', 'fox'),
          'transport': ('car', 'bus', 'train', 'bike', 'boat', 'plane', 'stop', 'go'),
          'robots': ('robot', 'shield', 'wing', 'antenna', 'rocket', 'laser'),
          'bugs': ('butterfly', 'ladybug', 'bee', 'grasshopper', 'dragonfly', 'caterpillar', 'ant'),
-         'weather': ('sun', 'cloud', 'rain', 'wind', 'rainbow', 'lightning')}
-EXISTING = {'lamp', 'book', 'teddy bear', 'robot', 'shoes', 'plane', 'butterfly', 'cloud'}
+         'weather': ('sun', 'cloud', 'rain', 'wind', 'rainbow', 'lightning'),
+         'shapes': ('circle', 'square', 'triangle', 'rectangle', 'star', 'heart'),
+         'time': ('clock', 'watch', 'hourglass', 'calendar', 'morning', 'afternoon', 'evening', 'night')}
+EXISTING = {'lamp', 'book', 'teddy bear', 'robot', 'shoes', 'plane', 'butterfly', 'cloud', 'clock'}
 
 
 class FrostSheets(unittest.TestCase):
     def test_art(self):
+        # Time ships the original PNGs directly. Pin all eight P24 RGBA buffers in order.
+        time_pixels = sha256()
         for biome, words in WORDS.items():
             for i, word in enumerate(words):
                 with self.subTest(biome=biome, word=word):
                     sprite = f'{biome}_{i:02d}'
-                    with Image.open(ASSETS/'sprites'/f'{sprite}.png') as png, \
-                         Image.open(ASSETS/'optimized/sprites'/f'{sprite}.webp') as pixel:
-                        self.assertIsNone(ImageChops.difference(
-                            png.convert('RGBa'),pixel.convert('RGBa')).getbbox(alpha_only=False))
+                    if biome == 'shapes':  # Generated on Canvas in BootScene.
+                        self.assertFalse((ASSETS/'sprites'/f'{sprite}.png').exists())
+                        self.assertFalse((ASSETS/'optimized/sprites'/f'{sprite}.webp').exists())
+                    elif biome == 'time':
+                        with Image.open(ASSETS/'sprites'/f'{sprite}.png') as png:
+                            self.assertEqual((png.mode, png.size), ('RGBA', (256,256)))
+                            time_pixels.update(png.tobytes())
+                    else:
+                        with Image.open(ASSETS/'sprites'/f'{sprite}.png') as png, \
+                             Image.open(ASSETS/'optimized/sprites'/f'{sprite}.webp') as pixel:
+                            self.assertIsNone(ImageChops.difference(
+                                png.convert('RGBa'),pixel.convert('RGBa')).getbbox(alpha_only=False))
                     if word in EXISTING:
                         continue
                     path = ASSETS/'characters-2.5d'/f'{biome}-{word}.webp'
@@ -52,6 +65,8 @@ class FrostSheets(unittest.TestCase):
                         changed = np.abs(a-b).max(axis=2) > 40
                         visible = np.maximum(a[:,:,3], b[:,:,3]) > 127
                         self.assertGreater((changed & visible).sum(), 1500)
+        self.assertEqual(time_pixels.hexdigest(),
+                         '0bc4bc8f5b245b8cbcfc55ef5572ca356d124879af9ab7fba01fb15acdf1bf42')
 
     def test_distinct_desert_and_cave_silhouettes_at_map_size(self):
         names = [f'{biome}-{word}' for biome in ('desert', 'cave') for word in WORDS[biome]]
@@ -75,6 +90,12 @@ class FrostSheets(unittest.TestCase):
         self.assertEqual(len(names), 11)
         self.check_silhouettes([*names, 'trail-skipper', 'keepsake-cloud',
                                 'forest-bee', 'desert-sun', 'desert-wind'])
+
+    def test_distinct_shapes_and_time_at_map_size(self):
+        names = [f'{biome}-{word}' for biome in ('shapes', 'time')
+                 for word in WORDS[biome] if word not in EXISTING]
+        self.assertEqual(len(names), 13)
+        self.check_silhouettes([*names, 'keepsake-clock', 'weather-sun', 'desert-sun'])
 
     def check_silhouettes(self, names):
         masks = {}

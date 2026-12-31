@@ -320,7 +320,7 @@ def sheet(model, scale, farm=False):
     return data,frames
 
 
-def review(rows):
+def review(rows, originals=None):
     page = Image.new('RGB',(1164,62+174*len(rows)),'#fff8eb')
     pen = ImageDraw.Draw(page)
     title = ImageFont.load_default(size=20)
@@ -336,7 +336,8 @@ def review(rows):
     for row,(sprite,name,frames) in enumerate(rows):
         y = 62+174*row
         pen.line((16,y,1148,y),'#e9d9c7')
-        original = Image.open('public/assets/sprites/'+sprite+'.png').convert('RGBA')
+        original = (originals[sprite].copy() if originals and sprite in originals else
+                    Image.open('public/assets/sprites/'+sprite+'.png').convert('RGBA'))
         original.thumbnail((100,100),Image.Resampling.LANCZOS)
         page.paste(original,(67-original.width//2,y+61-original.height//2),original)
         pen.text((67,y+124),name,'#493951',title,anchor='mm')

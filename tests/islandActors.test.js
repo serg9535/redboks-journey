@@ -42,7 +42,12 @@ const garden = {
   bugs_05:'caterpillar', bugs_06:'ant', weather_00:'sun', weather_02:'rain',
   weather_03:'wind', weather_04:'rainbow', weather_05:'lightning',
 };
-const themed = {...tide,...frost,...dune,...playroom,...mobility,...garden};
+const classroom = {
+  shapes_00:'circle', shapes_01:'square', shapes_02:'triangle', shapes_03:'rectangle',
+  shapes_04:'star', shapes_05:'heart', time_01:'watch', time_02:'hourglass', time_03:'calendar',
+  time_04:'morning', time_05:'afternoon', time_06:'evening', time_07:'night',
+};
+const themed = {...tide,...frost,...dune,...playroom,...mobility,...garden,...classroom};
 const targets = { ...meadow, ...themed, farm_02:'cow', ocean_01:'crab', robots_00:'robot',
   food_00:'apple', home_03:'lamp', transport_05:'plane', toys_07:'robot', bugs_00:'butterfly',
   weather_01:'cloud', time_00:'clock', toys_03:'teddy bear', clothes_03:'shoes', home_04:'book' };
@@ -64,7 +69,7 @@ test('forest and farm cover all 13 words while keeping the original NPC and pet 
 
 test('completed islands keep their exact sprite, word, order and sheet', () => {
   for (const [id,length] of Object.entries({ocean:6,food:6,winter:6,home:6,desert:6,cave:7,
-    toys:8,clothes:8,transport:8,robots:6,bugs:7,weather:6})) {
+    toys:8,clothes:8,transport:8,robots:6,bugs:7,weather:6,shapes:6,time:8})) {
     const expected = Array.from({length},(_,i) => {
       const sprite = id+'_0'+i;
       return [sprite,targets[sprite],sheets[sprite]];
