@@ -38,6 +38,7 @@ import { paintCharacter, faceNearby, isVocabularyModel } from '../ui/characterAr
 import { prepareGuardian, requestGuardian } from '../ui/guardianSheets.js';
 import { loadBackground, backgroundReady } from '../ui/locationArt.js';
 import { mountMapControls } from '../ui/mapControls.js';
+import { expandWorld, mountWorldViewport, restoreFixedViewport } from '../ui/worldViewport.js';
 import { locationBadge } from '../ui/locationBadges.js';
 import { entryLesson, encounterLesson } from '../data/lessons.js';
 import { COLORS, fitSprite, hex, outlinedTextStyle, textStyle } from '../ui/theme.js';
@@ -95,6 +96,7 @@ export class WorldScene extends Phaser.Scene {
     // Phaser переиспользует инстанс сцены между scene.start() — всё состояние
     // сбрасываем здесь, иначе оно «протекает» из прошлого захода.
     this.modalOpen = false;
+    this.viewportSuspended = false;
     this.modalObjects = [];
     this.locationPicker = null;
     this.facingBack = false;
@@ -122,6 +124,7 @@ export class WorldScene extends Phaser.Scene {
     this.location = getLocation(this.locationKey, this.mapVariant);
     this.waitingForArt = !backgroundReady(this, this.location);
     if (this.waitingForArt) return;
+    expandWorld(this.game);
     const { map, palette } = this.location;
     const secret = this.location.peaceful ? null : secretPassage(map.layout);
     this.secretId = `secret:${this.locationKey}:${this.mapVariant}`;
@@ -209,6 +212,7 @@ export class WorldScene extends Phaser.Scene {
     });
     this.setupPointerControls();
     mountMapControls(this);
+    mountWorldViewport(this);
 
     if (this.retreat) this.showToast('Redbok отдохнул и снова готов!');
     if (this.incomingToast) this.showToast(this.incomingToast);
@@ -593,7 +597,7 @@ export class WorldScene extends Phaser.Scene {
     cam.setBackgroundColor(this.location.palette.edge);
     cam.ignore(this.uiLayer);
 
-    this.worldCamera = new WorldCamera(cam, this.player, mapW, mapH, this.scale.width, this.scale.height);
+    this.worldCamera = new WorldCamera(cam, this.player, mapW, mapH, this.scale.width, this.scale.height, 0);
     this.worldCamera.setZoom(this.worldCamera.defaultZoom * getWorldZoom());
 
     this.uiCamera = this.cameras.add(0, 0, this.scale.width, this.scale.height);
@@ -763,11 +767,13 @@ export class WorldScene extends Phaser.Scene {
       },
     }).setDepth(11).setVisible(getDevMode());
     this.uiLayer.add([starBtn, resetBtn]);
+    starBtn.devOnly = resetBtn.devOnly = true;
+    this.mapButtons.push(starBtn, resetBtn);
     const refreshDev = () => {
       if (this.scene.isActive() && !canVisit(this.locationKey)) return this.enterLocation('village');
       const enabled = getDevMode();
-      starBtn.setVisible(enabled);
-      resetBtn.setVisible(enabled);
+      starBtn.setVisible(false).setEnabled(enabled);
+      resetBtn.setVisible(false).setEnabled(enabled);
       modeButton.setLabel(labels[activePlayMode()]);
       this.stations.forEach((station) => station.refreshAccess());
       if (this.locationPicker) {
@@ -1091,6 +1097,8 @@ export class WorldScene extends Phaser.Scene {
     this.gestures.reset();
     this.trackedMonster = null;
     this.touch.reset();
+    this.viewportSuspended = true;
+    restoreFixedViewport(this.game);
     this.scene.launch(key, data);
     this.scene.pause();
   }

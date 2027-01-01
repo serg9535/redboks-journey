@@ -13,6 +13,7 @@ export function installParentSettings(game) {
   const dialog = byId('game-settings');
   const title = byId('game-settings-title');
   const close = byId('close-game-settings');
+  const parentSection = byId('parent-settings-section');
   const pinForm = byId('parent-pin-form');
   const pin = byId('parent-pin');
   const pinError = byId('parent-pin-error');
@@ -88,8 +89,10 @@ export function installParentSettings(game) {
     controls.hidden = true;
     game.pause();
     window.speechSynthesis?.cancel();
+    parentSection.open = !expiredMessage.hidden;
     dialog.showModal();
-    pin.focus();
+    if (!expiredMessage.hidden) pin.focus();
+    else { title.focus({ preventScroll: true }); dialog.scrollTop = 0; }
   }
 
   function refreshClock() {
@@ -104,10 +107,10 @@ export function installParentSettings(game) {
       if (!expired) clockTimeout = setTimeout(refreshClock, remaining % 1000 || 1000);
     }
     expiredMessage.hidden = !expired;
-    title.textContent = expired ? 'Время вышло' : 'Настройки';
+    title.textContent = expired ? 'Время вышло' : 'Меню';
     close.hidden = expired;
     disable.disabled = !timer;
-    if (expired) openSettings();
+    if (expired) { parentSection.open = true; openSettings(); }
     return expired;
   }
 

@@ -28,7 +28,6 @@
       #app {
         position: fixed;
         inset: 0;
-        top: var(--toolbar-height, 0px);
       }
       #app canvas {
         touch-action: none;
@@ -37,7 +36,13 @@
   </head>
   <body>
     <header class="game-toolbar">
-      <button id="open-game-settings" type="button" aria-haspopup="dialog">Настройки</button>
+      <button id="open-game-settings" type="button" aria-haspopup="dialog" aria-label="Меню и настройки" title="Меню и настройки">⚙</button>
+    </header>
+    <div id="app"></div>
+    <p class="orientation-hint">Поверни телефон боком — кнопки станут крупнее.</p>
+    <dialog id="game-settings" aria-labelledby="game-settings-title">
+      <header class="settings-heading"><h1 id="game-settings-title" tabindex="-1">Меню</h1><button id="close-game-settings" type="button" aria-label="Закрыть настройки">✕</button></header>
+      <section id="quick-settings" aria-label="Игровое меню">
       <div id="hero-style" role="group" aria-label="Стиль персонажей" hidden>
         <button type="button" value="pixel">Пиксели</button>
         <button type="button" value="model">2.5D</button>
@@ -46,12 +51,10 @@
         <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 5v5l3 2"/></svg>
         <span>Осталось</span> <span id="play-time-value"></span>
       </div>
-    </header>
-    <div id="app"></div>
-    <p class="orientation-hint">Поверни телефон боком — кнопки станут крупнее.</p>
-    <dialog id="game-settings" aria-labelledby="game-settings-title">
-      <h1 id="game-settings-title">Настройки</h1>
+        <section id="map-menu" aria-label="Действия на карте" hidden><nav></nav><div class="zoom"></div></section>
+      </section>
       <p id="play-time-expired" hidden>Пора отдохнуть. Взрослый может добавить время или отключить лимит.</p>
+      <details id="parent-settings-section"><summary>Родительские настройки</summary>
       <form id="parent-pin-form">
         <label for="parent-pin">Пароль</label>
         <div class="settings-actions">
@@ -74,7 +77,7 @@
           </div>
         </form>
       </section>
-      <button id="close-game-settings" type="button">Закрыть</button>
+      </details>
     </dialog>
     <script type="module" src="/src/main.js"></script>
   </body>

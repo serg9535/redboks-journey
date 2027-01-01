@@ -5,6 +5,7 @@ import { recordAnswer, getLearning } from '../data/progress.js';
 import { reviewOrder } from '../data/learning.js';
 import { loadBackground, backgroundReady } from '../ui/locationArt.js';
 import Phaser from 'phaser';
+import { BASE_WIDTH, BASE_HEIGHT, mountBattleViewport } from '../ui/worldViewport.js';
 import { ALL_ENTRIES, BIOMES, randomChoices, randomEntries } from '../data/vocab.js';
 import { bossKey, getLocation } from '../data/locations.js';
 import { getShowTranslation } from '../data/settings.js';
@@ -150,8 +151,8 @@ export class BattleScene extends Phaser.Scene {
   }
 
   create() {
-    const w = this.scale.width;
-    const h = this.scale.height;
+    const w = BASE_WIDTH;
+    const h = BASE_HEIGHT;
     const location = getLocation(this.locationKey);
     this.waitingForArt = !backgroundReady(this, location);
     if (this.waitingForArt) return;
@@ -163,6 +164,7 @@ export class BattleScene extends Phaser.Scene {
     this.battleBackground = this.add.image(w / 2, h / 2, location.background);
     this.battleDim = this.add.rectangle(0, 0, w, h, COLORS.night, 0.3).setOrigin(0, 0);
     this.refreshBattleArena(true);
+    mountBattleViewport(this);
 
     this.add.ellipse(PLAYER_POS.x, PLAYER_POS.y + 95, 170, 40, 0x000000, 0.3);
     this.add.ellipse(MONSTER_POS.x, MONSTER_POS.y + 115, 220, 50, 0x000000, 0.3);
@@ -249,7 +251,7 @@ export class BattleScene extends Phaser.Scene {
     const choice = { key: '' };
     choice.button = new Button(this, {
       x: 0,
-      y: this.scale.height - 64,
+      y: BASE_HEIGHT - 64,
       width: wordW,
       height: 60,
       fontSize: 22,
@@ -259,7 +261,7 @@ export class BattleScene extends Phaser.Scene {
     if (canSpeak) {
       choice.speaker = new Button(this, {
         x: 0,
-        y: this.scale.height - 64,
+        y: BASE_HEIGHT - 64,
         width: 50,
         height: 60,
         variant: 'info',
@@ -291,7 +293,7 @@ export class BattleScene extends Phaser.Scene {
 
   // Карточка-картинка (режимы «на слух» и «что лишнее»): контейнер, двигается целиком.
   createCard() {
-    const box = this.add.container(0, this.scale.height - CARD / 2 - 24);
+    const box = this.add.container(0, BASE_HEIGHT - CARD / 2 - 24);
     const g = this.add.graphics();
     const img = this.add.image(0, 0, 'redbok_00');
     const zone = this.add.zone(0, 0, CARD, CARD).setInteractive({ useHandCursor: true });
@@ -521,7 +523,7 @@ export class BattleScene extends Phaser.Scene {
   }
 
   newRound(retry = false) {
-    const w = this.scale.width;
+    const w = BASE_WIDTH;
     const q = (this.question = retry && this.question ? this.question : this.makeQuestion(this.questionType));
     if (q.keys?.length > this.optionCount) q.keys = Phaser.Utils.Array.Shuffle([q.entry.word, ...q.keys.filter(key => key !== q.entry.word).slice(0, this.optionCount - 1)]);
     if (['ear', 'theme'].includes(q.type) && q.entries.length > this.optionCount && this.optionCount < 3) q.entries = Phaser.Utils.Array.Shuffle([q.entry, ...q.entries.filter(entry => entry.word !== q.entry.word).slice(0, this.optionCount - 1)]);
@@ -735,7 +737,7 @@ export class BattleScene extends Phaser.Scene {
   flash(text, color = COLORS.sun) {
     // У Босса сверху пузырь с вопросом — надпись ниже, над кнопками.
     const y = this.boss ? 430 : 150;
-    const t = this.add.text(this.scale.width / 2, y, text, outlinedTextStyle(34, color)).setOrigin(0.5).setDepth(15);
+    const t = this.add.text(BASE_WIDTH / 2, y, text, outlinedTextStyle(34, color)).setOrigin(0.5).setDepth(15);
     this.tweens.add({ targets: t, y: y - 30, alpha: 0, delay: 700, duration: 500, onComplete: () => t.destroy() });
   }
 
